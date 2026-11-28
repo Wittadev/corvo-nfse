@@ -124,12 +124,10 @@ export class TypeOrmOutboxRepository implements IOutboxRepository {
            AND ((status = 'pending' AND available_at <= $1)
              OR (status = 'claimed' AND lease_until < $1))
        ),
-       picked AS (
-         SELECT id FROM ranked ORDER BY rn, available_at LIMIT $2
-       ),
        due AS (
-         SELECT o.id FROM ${this.table()} o JOIN picked p ON p.id = o.id
-         ORDER BY o.available_at
+         SELECT o.id FROM ${this.table()} o JOIN ranked r ON r.id = o.id
+         ORDER BY r.rn, o.available_at
+         LIMIT $2
          FOR UPDATE OF o SKIP LOCKED
        )
        UPDATE ${this.table()} m
