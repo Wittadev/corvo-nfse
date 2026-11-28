@@ -2368,6 +2368,8 @@
     "connection_webhook_secret_missing": "Cole o segredo do webhook (whsec_...) para ativar.",
     "stripe_secret_key_rejected": "Não use a chave secreta (sk_). Crie uma chave restrita (rk_) só de leitura no Stripe.",
     "connection_state_invalid": "Essa ação não é possível no estado atual da conexão.",
+    "connection_state_changed": "A conexão mudou enquanto isso rodava. Tente de novo.",
+    "test_queue_busy": "Você já tem muitas notas de teste na fila. Tente de novo em instantes.",
     "operation_has_invoice": "Esta operação já tem uma nota.",
     "operation_not_found": "Operação não encontrada.",
     "operation_not_resolvable": "Esta venda não está esperando dados. Atualize a página.",

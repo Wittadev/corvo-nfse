@@ -21,7 +21,6 @@ import {
   ServiceUnavailableException,
   ConflictException,
   UnprocessableEntityException,
-  HttpException,
   Optional,
 } from '@nestjs/common';
 import { RedisRateLimiter } from '@/shared/http/redis-rate-limiter';
