@@ -22,20 +22,22 @@ export class FiscalSituationReaderImpl implements FiscalSituationReader {
   ) {}
 
   async situation(q: FiscalSituationQuery): Promise<FiscalSituation> {
-    const [breakerOpen, authorityReachable, network] = await Promise.all([
-      this.breaker
-        .status(q.environment, q.authority)
-        .then((status) => !status.available)
-        .catch(() => false),
-      this.probes
-        .get(q.authority)
-        .then((found) => found?.reachable ?? null)
-        .catch(() => null),
-      this.monitor
-        .current()
-        .then((current) => current.state)
-        .catch((): FiscalSituation['network'] => 'ok'),
-    ]);
-    return { breakerOpen, authorityReachable, network };
+    const [breakerOpen, authorityReachable, network, breakerTenants] =
+      await Promise.all([
+        this.breaker
+          .status(q.environment, q.authority)
+          .then((status) => !status.available)
+          .catch(() => false),
+        this.probes
+          .get(q.authority)
+          .then((found) => found?.reachable ?? null)
+          .catch(() => null),
+        this.monitor
+          .current()
+          .then((current) => current.state)
+          .catch((): FiscalSituation['network'] => 'ok'),
+        this.breaker.failingTenants(q.environment, q.authority).catch(() => 0),
+      ]);
+    return { breakerOpen, breakerTenants, authorityReachable, network };
   }
 }

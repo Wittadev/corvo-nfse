@@ -128,7 +128,11 @@ Production uses an external S3 bucket. The endpoint must also be reachable by cl
 
 Route the frontend domain to service `web`, internal port `3000`, and the API domain to service `api`, internal port `3000`. Enable HTTPS in your hosting platform. The worker does not need a public domain.
 
-The frontend reaches the backend internally through `http://api:3000`. Browser requests go through the frontend's same-origin API proxy. `APP_ORIGIN` must match the public browser origin exactly so mutations pass the origin check and secure session cookies work.
+The frontend reaches the backend internally through `http://api:3000` (plain Compose) or, with Dokploy, through the unique network name `http://corvo-nfse-api:3000`, so another app on the shared `dokploy-network` that also has a service called `api` can never receive the web's cookies and proxy secret. Dokploy needs `PROXY_SHARED_SECRET` set; `check-deploy-env` refuses to continue without it. Browser requests go through the frontend's same-origin API proxy. `APP_ORIGIN` must match the public browser origin exactly so mutations pass the origin check and secure session cookies work.
+
+### Government portal pause and certificates
+
+The shared pause (circuit breaker) for the government portal opens only when failures come from at least `NFSE_PORTAL_BREAKER_MIN_TENANTS` different accounts (default `2`), so one account with a bad certificate cannot stop everybody. If you run Corvo for a single account, set it to `1`. Certificate upload only accepts A1 certificates issued by an ICP-Brasil authority.
 
 ### Dokploy
 

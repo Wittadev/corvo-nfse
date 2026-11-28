@@ -18,7 +18,7 @@ export interface SoapRequest {
 export type SoapResult =
   | { kind: 'ok'; bodyXml: string; durationMs: number }
   | { kind: 'uncertain'; reason: 'timeout' | 'network' | 'server' }
-  | { kind: 'unavailable' };
+  | { kind: 'unavailable'; tenantFault?: boolean };
 
 /** The only thing the client ever logs: no XML, no certificate, no CPF. */
 export interface SoapLogEntry {
@@ -66,6 +66,16 @@ const NOT_SENT_CODES = new Set([
   'CERT_NOT_YET_VALID',
   'ERR_SSL_TLSV1_ALERT_UNKNOWN_CA',
   'ERR_SSL_SSLV3_ALERT_BAD_CERTIFICATE',
+]);
+
+/** The server refused our client certificate: the company's problem, not a SEFAZ outage. */
+const CERTIFICATE_REFUSED_CODES = new Set([
+  'ERR_SSL_TLSV1_ALERT_UNKNOWN_CA',
+  'ERR_SSL_SSLV3_ALERT_BAD_CERTIFICATE',
+  'ERR_SSL_SSLV3_ALERT_CERTIFICATE_EXPIRED',
+  'ERR_SSL_SSLV3_ALERT_CERTIFICATE_REVOKED',
+  'ERR_SSL_SSLV3_ALERT_CERTIFICATE_UNKNOWN',
+  'ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED',
 ]);
 
 const TIMEOUT_CODES = new Set([
@@ -119,6 +129,11 @@ function classifyTransportError(code: string | undefined): {
   result: SoapResult;
   outcome: string;
 } {
+  if (code && CERTIFICATE_REFUSED_CODES.has(code))
+    return {
+      result: { kind: 'unavailable', tenantFault: true },
+      outcome: `not-sent:${code}`,
+    };
   if (code && NOT_SENT_CODES.has(code))
     return { result: { kind: 'unavailable' }, outcome: `not-sent:${code}` };
   if (code && TIMEOUT_CODES.has(code))
@@ -198,7 +213,12 @@ export class SefazSoapClient {
           status,
         );
       if (status >= 300)
-        return finish({ kind: 'unavailable' }, 'http-non-success', status);
+        // 3xx and 4xx are an answer (often about our own request or certificate), not an outage.
+        return finish(
+          { kind: 'unavailable', tenantFault: status < 500 },
+          'http-non-success',
+          status,
+        );
       const result = extractSoapResult(text);
       if (result === null)
         return finish(

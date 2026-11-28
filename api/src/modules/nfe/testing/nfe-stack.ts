@@ -130,6 +130,7 @@ export function createNfeStack(
     NFE_PRODUCTION_ENABLED: options.production ?? false,
     fiscalPortal: {
       breakerThreshold: 2,
+      breakerMinTenants: 1,
       breakerCooldownMs: 60_000,
       uncertainMaxHours: options.uncertainMaxHours ?? 6,
     },

@@ -109,7 +109,12 @@ services:
     build:
       context: ../
       dockerfile: deploy/Dockerfile.api
-    networks: [default, dokploy-network]
+    networks:
+      default: {}
+      dokploy-network:
+        # Other apps share dokploy-network and may also have a service called `api`.
+        # The web reaches this API by this unique name, never by the bare `api`.
+        aliases: [corvo-nfse-api]
 
   worker:
     <<: *backend
@@ -138,7 +143,7 @@ services:
         NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
         NEXT_PUBLIC_META_PIXEL_ID: ${NEXT_PUBLIC_META_PIXEL_ID:-}
     environment:
-      API_BASE_URL: http://api:3000
+      API_BASE_URL: http://corvo-nfse-api:3000
       APP_ORIGIN: ${APP_ORIGIN:?Configure APP_ORIGIN}
       SITE_ACCESS_MODE: open
       NFE_PRODUCTION_ENABLED: ${NFE_PRODUCTION_ENABLED:-false}

@@ -11,7 +11,7 @@ const required = [
   'APP_ORIGIN', 'PUBLIC_API_URL',
   'STORAGE_S3_BUCKET', 'STORAGE_S3_ENDPOINT', 'STORAGE_S3_REGION',
   'STORAGE_S3_ACCESS_KEY_ID', 'STORAGE_S3_SECRET_ACCESS_KEY',
-  'RESEND_API_KEY',
+  'RESEND_API_KEY', 'PROXY_SHARED_SECRET',
 ];
 // Stripe is only needed where billing is on (cloud, the default).
 if (config.DEPLOYMENT_MODE !== 'self_hosted') required.push('STRIPE_SECRET_KEY', 'STRIPE_PLATFORM_WEBHOOK_SECRET');

@@ -37,6 +37,10 @@ export const AUDIT_ACTIONS = [
   "accountant.email_changed",
   "integration.sale_resolved",
   "integration.sale_ignored",
+  "integration.connection_activated",
+  "integration.connection_paused",
+  "integration.connection_disconnected",
+  "integration.credentials_changed",
 ] as const;
 
 export type AuditActorFilter = "all" | "user" | "agent" | "api_key" | "system";

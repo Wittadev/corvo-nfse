@@ -109,10 +109,20 @@ export class NfeOutcomeService {
         await this.breaker.recordSuccess(env, breakerAuthority);
         return this.denied(doc, outcome.code, outcome.message);
       case 'uncertain':
-        await this.breaker.recordFailure(env, breakerAuthority);
+        await this.breaker.recordCommunication(
+          outcome,
+          env,
+          breakerAuthority,
+          doc.tenantId,
+        );
         return { kind: 'uncertain', reason: outcome.reason };
       case 'unavailable':
-        await this.breaker.recordFailure(env, breakerAuthority);
+        await this.breaker.recordCommunication(
+          outcome,
+          env,
+          breakerAuthority,
+          doc.tenantId,
+        );
         return { kind: 'unavailable', retryAfterMs: outcome.retryAfterMs };
     }
   }

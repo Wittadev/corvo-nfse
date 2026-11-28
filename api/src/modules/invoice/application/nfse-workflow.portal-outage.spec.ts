@@ -84,6 +84,7 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
     },
     assertAvailable: jest.fn(),
     recordFailure: jest.fn(),
+    recordOutage: jest.fn(),
     recordSuccess: jest.fn(),
   };
   const fakes = {
@@ -201,7 +202,11 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
 
     await expect(run(invoice)).resolves.toBeUndefined();
 
-    expect(breaker.recordFailure).toHaveBeenCalledWith('live');
+    expect(breaker.recordOutage).toHaveBeenCalledWith(
+      expect.any(NetworkError),
+      'live',
+      tenantId,
+    );
     expect(invoice.status).toBe('reconciliation_required');
     expect(reconciliationJobs()).toHaveLength(1);
     expect(reconciliationJobs()[0][2]).toMatchObject({
@@ -499,7 +504,11 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
         'Discard not confirmed: no answer',
       );
       expect(fakes.invoices.save).toHaveBeenCalledWith(invoice, tenantId);
-      expect(breaker.recordFailure).toHaveBeenCalledWith('live');
+      expect(breaker.recordOutage).toHaveBeenCalledWith(
+        expect.anything(),
+        'live',
+        tenantId,
+      );
     });
 
     it('ignores an invoice that left manual review meanwhile', async () => {

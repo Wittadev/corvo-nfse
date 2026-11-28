@@ -155,14 +155,24 @@ export class NfeInutilizeHandler implements OutboxHandler, OnModuleInit {
           { cStat: outcome.code, xMotivo: outcome.message },
         );
       case 'uncertain':
-        await this.breaker.recordFailure(environment, authority);
+        await this.breaker.recordCommunication(
+          outcome,
+          environment,
+          authority,
+          tenantId,
+        );
         return this.again(
           inut,
           attempt,
           new Date(Date.now() + reconciliationDelayMs(attempt + 1)),
         );
       case 'unavailable':
-        await this.breaker.recordFailure(environment, authority);
+        await this.breaker.recordCommunication(
+          outcome,
+          environment,
+          authority,
+          tenantId,
+        );
         return this.again(
           inut,
           attempt,

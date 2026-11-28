@@ -103,6 +103,7 @@ export default function configuration(): AppConfiguration {
     },
     fiscalPortal: {
       breakerThreshold: env.NFSE_PORTAL_BREAKER_THRESHOLD,
+      breakerMinTenants: env.NFSE_PORTAL_BREAKER_MIN_TENANTS,
       breakerCooldownMs: env.NFSE_PORTAL_BREAKER_COOLDOWN_MS,
       uncertainMaxHours: env.NFSE_UNCERTAIN_MAX_HOURS,
     },

@@ -47,6 +47,11 @@ export interface InvoiceWorkRef {
 }
 
 export interface IInvoiceRepository {
+  /** Invoices of the tenant still waiting in the queue (status `queued`) in this environment. */
+  countQueued(
+    tenantId: string,
+    environment: ExecutionEnvironment,
+  ): Promise<number>;
   /** True when the company already has a note registered at the government in this environment. */
   hasIssuedNote(
     companyId: string,
@@ -159,6 +164,8 @@ export interface IInvoiceRepository {
     tenantId: string,
     olderThan: Date,
     limit: number,
+    /** Invoices authorized before this are given up on (the sweep stops retrying them). */
+    notOlderThan?: Date,
   ): Promise<
     Array<{
       id: string;

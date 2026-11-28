@@ -326,7 +326,11 @@ export class NfseWorkflowService {
       if (isPortalLookupRejected(error))
         return this.stopOnRejectedLookup(invoice, error, 'reconciliation');
       if (isPortalOutage(error))
-        await this.breaker?.recordFailure(invoice.environment);
+        await this.breaker?.recordOutage(
+          error,
+          invoice.environment,
+          invoice.tenantId,
+        );
       this.logReconciliation('warn', invoice, failureKind(error), {
         attempt: data.attemptCount ?? 0,
         nextDelayMs: reconciliationDelayMs((data.attemptCount ?? 0) + 1),
@@ -355,7 +359,11 @@ export class NfseWorkflowService {
       return;
     }
     if (result.requiresReconciliation)
-      await this.breaker?.recordFailure(invoice.environment);
+      await this.breaker?.recordFailure(
+        invoice.environment,
+        undefined,
+        invoice.tenantId,
+      );
     else await this.breaker?.recordSuccess(invoice.environment);
     if (result.success) {
       this.logReconciliation('log', invoice, 'authorized', {
@@ -871,7 +879,11 @@ export class NfseWorkflowService {
         .queryByDps(idDps, payload);
     } catch (error: unknown) {
       if (isPortalOutage(error))
-        await this.breaker?.recordFailure(invoice.environment);
+        await this.breaker?.recordOutage(
+          error,
+          invoice.environment,
+          invoice.tenantId,
+        );
       this.logReconciliation('warn', invoice, failureKind(error), {
         source: 'manual_review_sweep',
         errorName: error instanceof Error ? error.name : undefined,
@@ -976,7 +988,11 @@ export class NfseWorkflowService {
         .queryByDps(idDps, payload);
     } catch (error: unknown) {
       if (isPortalOutage(error))
-        await this.breaker?.recordFailure(invoice.environment);
+        await this.breaker?.recordOutage(
+          error,
+          invoice.environment,
+          invoice.tenantId,
+        );
       const reason = error instanceof Error ? error.message : 'no answer';
       const body = portalBodyOf(error);
       this.logReconciliation('warn', invoice, failureKind(error), {

@@ -656,12 +656,13 @@ export class NfeGateway {
     answer: Exclude<SoapResult, { kind: 'ok' }>,
   ): GatewayOutcome<never> {
     return answer.kind === 'unavailable'
-      ? { kind: 'unavailable' }
+      ? { kind: 'unavailable', tenantFault: answer.tenantFault }
       : { kind: 'uncertain', reason: answer.reason };
   }
 
   private toStatus(answer: SoapResult): GatewayOutcome<StatusDetail> {
-    if (answer.kind === 'unavailable') return { kind: 'unavailable' };
+    if (answer.kind === 'unavailable')
+      return { kind: 'unavailable', tenantFault: answer.tenantFault };
     if (answer.kind === 'uncertain')
       return { kind: 'uncertain', reason: answer.reason };
 

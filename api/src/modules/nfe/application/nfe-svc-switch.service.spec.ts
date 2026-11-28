@@ -38,6 +38,7 @@ function setup(opts: {
   situations?: Record<string, FiscalSituation>;
   up?: Record<string, boolean>;
   wins?: boolean;
+  counters?: Map<string, number>;
 }) {
   let mode = opts.mode ?? 'none';
   const states = {
@@ -73,16 +74,54 @@ function setup(opts: {
     entered: jest.fn(() => Promise.resolve()),
     exited: jest.fn(() => Promise.resolve()),
   };
+  const counters = opts.counters ?? new Map<string, number>();
+  const redis = {
+    incr: jest.fn((k: string) => {
+      counters.set(k, (counters.get(k) ?? 0) + 1);
+      return Promise.resolve(counters.get(k));
+    }),
+    pexpire: jest.fn(() => Promise.resolve(1)),
+    del: jest.fn((...keys: string[]) => {
+      keys.forEach((k) => counters.delete(k));
+      return Promise.resolve(keys.length);
+    }),
+  };
   const service = new NfeSvcSwitchService(
     states as never,
     reader,
     status,
     announcer as never,
+    redis as never,
   );
-  return { service, states, reader, status, announcer };
+  return { service, states, reader, status, announcer, counters, redis };
 }
 
 describe('NfeSvcSwitchService', () => {
+  describe('streaks kept in Redis', () => {
+    it('counts minutes across workers: a second worker finishes what the first started', async () => {
+      const counters = new Map<string, number>();
+      const first = setup({ situations: { 'nfe-sp-2': DOWN }, counters });
+      for (let i = 0; i < ENTER_AFTER - 1; i++)
+        expect(await first.service.evaluate('SP', 2, NOW)).toBe('unchanged');
+      const second = setup({ situations: { 'nfe-sp-2': DOWN }, counters });
+      expect(await second.service.evaluate('SP', 2, NOW)).toBe('entered');
+    });
+
+    it('keeps the enter and the leave streak apart', async () => {
+      const counters = new Map<string, number>();
+      const t = setup({ situations: { 'nfe-sp-2': DOWN }, counters });
+      await t.service.evaluate('SP', 2, NOW);
+      expect([...counters.keys()]).toEqual(['nfe:svc:streak:enter:SP-2']);
+    });
+
+    it('a Redis failure never moves a UF', async () => {
+      const t = setup({ situations: { 'nfe-sp-2': DOWN } });
+      (t.redis.incr as jest.Mock).mockRejectedValue(new Error('redis down'));
+      for (let i = 0; i < ENTER_AFTER + 2; i++)
+        expect(await t.service.evaluate('SP', 2, NOW)).toBe('unchanged');
+    });
+  });
+
   describe('entering', () => {
     it('enters when only the origin is down and the SVC answers', async () => {
       const t = setup({ situations: { 'nfe-sp-2': DOWN } });

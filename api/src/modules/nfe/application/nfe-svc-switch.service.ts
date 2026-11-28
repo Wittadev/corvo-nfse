@@ -1,4 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import type Redis from 'ioredis';
+import { REDIS_CLIENT } from '@/infra/redis/redis.constants';
 import { dhEmiFor, UF_TABLE } from '@/infra/external/nfe/sefaz/uf';
 import {
   adviseContingency,
@@ -27,6 +29,8 @@ export const ENTER_AFTER = 3;
 /** Consecutive healthy minutes (breaker closed, origin answering) before a UF leaves the SVC. */
 export const LEAVE_AFTER = 3;
 
+const STREAK_TTL_MS = 10 * 60_000;
+
 const environmentOf = (tpAmb: 1 | 2): ExecutionEnvironment =>
   tpAmb === 1 ? 'live' : 'test';
 
@@ -43,16 +47,44 @@ const environmentOf = (tpAmb: 1 | 2): ExecutionEnvironment =>
 export class NfeSvcSwitchService {
   private readonly logger = new Logger(NfeSvcSwitchService.name);
 
-  /** Consecutive evaluations that went the same way, per `uf-tpAmb` (memory of this process). */
-  private readonly streaks = new Map<string, number>();
-
   constructor(
     private readonly states: TypeormNfeContingencyStates,
     @Inject(FISCAL_SITUATION_READER)
     private readonly reader: FiscalSituationReader,
     @Inject(SEFAZ_STATUS) private readonly status: SefazStatusPort,
     private readonly announcer: NfeSvcAnnouncer,
+    @Inject(REDIS_CLIENT) private readonly redis: Redis,
   ) {}
+
+  /**
+   * Consecutive evaluations that went the same way, kept in Redis per direction (`enter` or `leave`)
+   * and per `uf-tpAmb`, so every worker counts the same minutes and a restart does not reset them.
+   * A Redis failure counts as 0: it never moves a UF by accident.
+   */
+  private async streak(
+    direction: 'enter' | 'leave',
+    key: string,
+    agrees: boolean,
+  ): Promise<number> {
+    const redisKey = `nfe:svc:streak:${direction}:${key}`;
+    try {
+      if (!agrees) {
+        await this.redis.del(redisKey);
+        return 0;
+      }
+      const next = await this.redis.incr(redisKey);
+      await this.redis.pexpire(redisKey, STREAK_TTL_MS);
+      return next;
+    } catch {
+      return 0;
+    }
+  }
+
+  private async clearStreaks(key: string): Promise<void> {
+    await this.redis
+      .del(`nfe:svc:streak:enter:${key}`, `nfe:svc:streak:leave:${key}`)
+      .catch(() => undefined);
+  }
 
   async evaluate(
     uf: Uf,
@@ -69,16 +101,13 @@ export class NfeSvcSwitchService {
     const advice = adviseContingency(origin);
 
     const key = `${uf}-${tpAmb}`;
-    // Counts only the evaluations that point the same way as the current state wants to change.
-    const streak = (agrees: boolean): number => {
-      const next = agrees ? (this.streaks.get(key) ?? 0) + 1 : 0;
-      this.streaks.set(key, next);
-      return next;
-    };
-
     if (current.mode === 'none') {
       // "Unknown" (no probe, not enough signal) is `normal` here: it never counts as down.
-      if (streak(advice === 'authority_down') < ENTER_AFTER) return 'unchanged';
+      if (
+        (await this.streak('enter', key, advice === 'authority_down')) <
+        ENTER_AFTER
+      )
+        return 'unchanged';
       const svc = await this.reader.situation({
         authority: nfeBreakerAuthority(info.svc, tpAmb),
         environment,
@@ -94,7 +123,7 @@ export class NfeSvcSwitchService {
         now,
       );
       if (!won) return 'unchanged';
-      this.streaks.delete(key);
+      await this.clearStreaks(key);
       this.logger.warn(
         { uf, tpAmb, authority: info.svc },
         'NF-e entered the SVC',
@@ -110,8 +139,9 @@ export class NfeSvcSwitchService {
 
     const healthy =
       advice === 'normal' && (await this.status.isUp(uf, tpAmb, 1));
-    if (streak(healthy) < LEAVE_AFTER) return 'unchanged';
-    this.streaks.delete(key);
+    if ((await this.streak('leave', key, healthy)) < LEAVE_AFTER)
+      return 'unchanged';
+    await this.clearStreaks(key);
     return this.leave(uf, tpAmb, now);
   }
 
@@ -124,7 +154,7 @@ export class NfeSvcSwitchService {
     tpAmb: 1 | 2,
     now: Date = new Date(),
   ): Promise<boolean> {
-    this.streaks.delete(`${uf}-${tpAmb}`);
+    await this.clearStreaks(`${uf}-${tpAmb}`);
     if (!(await this.states.exit(uf, tpAmb, now))) return false;
     this.logger.warn(
       { uf, tpAmb },

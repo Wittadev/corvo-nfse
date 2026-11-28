@@ -163,7 +163,12 @@ export class NfeEventSender {
           outcome.message,
         );
       case 'uncertain':
-        await this.breaker.recordFailure(environment, authority);
+        await this.breaker.recordCommunication(
+          outcome,
+          environment,
+          authority,
+          tenantId,
+        );
         return this.outcomes.pendingCheck(
           event,
           doc,
@@ -175,7 +180,12 @@ export class NfeEventSender {
           ),
         );
       case 'unavailable': {
-        await this.breaker.recordFailure(environment, authority);
+        await this.breaker.recordCommunication(
+          outcome,
+          environment,
+          authority,
+          tenantId,
+        );
         const retryAt = new Date(
           Date.now() + (outcome.retryAfterMs ?? RETRY_DELAY_MS),
         );

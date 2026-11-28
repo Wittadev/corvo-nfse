@@ -149,6 +149,7 @@ function setup(
     assertAvailable: jest.fn().mockResolvedValue(undefined),
     recordSuccess: jest.fn().mockResolvedValue(undefined),
     recordFailure: jest.fn().mockResolvedValue(undefined),
+    recordOutage: jest.fn().mockResolvedValue(undefined),
   };
   const processor = { process: jest.fn().mockResolvedValue(undefined) };
   const service = new PortalSyncService(
@@ -496,7 +497,11 @@ describe('PortalSyncService', () => {
       provider.fetchPortalDocuments.mockRejectedValue(new NetworkError('down'));
 
       await service.sync(TENANT, target, NOW);
-      expect(breaker.recordFailure).toHaveBeenCalledWith('live');
+      expect(breaker.recordOutage).toHaveBeenCalledWith(
+        expect.any(NetworkError),
+        'live',
+        TENANT,
+      );
       expect(cursorOf(repository)).toMatchObject({ failures: 1, lastNsu: 0 });
       expect(cursorOf(repository).nextRunAt).toEqual(
         new Date(NOW.getTime() + HOUR),

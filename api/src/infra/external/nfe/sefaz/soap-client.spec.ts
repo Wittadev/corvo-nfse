@@ -125,11 +125,26 @@ describe('SefazSoapClient', () => {
     expect(await call()).toEqual({ kind: 'uncertain', reason: 'server' });
   });
 
-  it('turns 4xx into unavailable', async () => {
+  it("turns 4xx into unavailable and marks it as the caller's fault, not an outage", async () => {
     const { pool, call } = setup();
     pool.intercept({ path: url.pathname, method: 'POST' }).reply(403, 'no');
-    expect(await call()).toEqual({ kind: 'unavailable' });
+    expect(await call()).toEqual({ kind: 'unavailable', tenantFault: true });
   });
+
+  it.each([
+    'ERR_SSL_TLSV1_ALERT_UNKNOWN_CA',
+    'ERR_SSL_SSLV3_ALERT_BAD_CERTIFICATE',
+    'ERR_SSL_SSLV3_ALERT_CERTIFICATE_EXPIRED',
+  ])(
+    "a TLS alert about our own certificate (%s) is the caller's fault",
+    async (code) => {
+      const { pool, call } = setup();
+      pool
+        .intercept({ path: url.pathname, method: 'POST' })
+        .replyWithError(Object.assign(new Error('alert'), { code }));
+      expect(await call()).toEqual({ kind: 'unavailable', tenantFault: true });
+    },
+  );
 
   it('treats a 200 without a result as uncertain', async () => {
     const { pool, call } = setup();

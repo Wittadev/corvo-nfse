@@ -30,7 +30,7 @@ function build(prepared: unknown) {
   const audit = new FakeAccountAudit();
   const lifecycle = { submit: jest.fn().mockResolvedValue(undefined) };
   const service = new InvoiceService(
-    {} as never,
+    { countQueued: jest.fn().mockResolvedValue(0) } as never,
     {} as never,
     {} as never,
     {} as never,

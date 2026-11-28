@@ -15,6 +15,8 @@ export type PortalHealth =
 export interface FiscalSituation {
   /** The circuit breaker of the authority is open (calls are paused). */
   breakerOpen: boolean;
+  /** How many different tenants are behind the failures that opened the breaker. */
+  breakerTenants?: number;
   /** The last TCP probe of the authority's host; null when it was never probed or is unknown. */
   authorityReachable: boolean | null;
   /** The classification of the whole connection to the government. */
@@ -31,10 +33,17 @@ export interface FiscalSituation {
 export type ContingencyAdvice =
   'normal' | 'authority_down' | 'our_network' | 'no_internet';
 
+/** Different tenants that must have failed before an open breaker alone means the authority is down. */
+export const MIN_TENANTS_FOR_OUTAGE = 2;
+
 export function adviseContingency(s: FiscalSituation): ContingencyAdvice {
   if (s.network === 'no_internet') return 'no_internet';
   if (s.network === 'gov_unreachable_from_us') return 'our_network';
-  if (s.breakerOpen || s.authorityReachable === false) return 'authority_down';
+  // One company's failures (its own certificate, say) must never pull everybody into contingency:
+  // an open breaker counts only when several tenants failed, or the TCP probe confirms the outage.
+  if (s.authorityReachable === false) return 'authority_down';
+  if (s.breakerOpen && (s.breakerTenants ?? 0) >= MIN_TENANTS_FOR_OUTAGE)
+    return 'authority_down';
   return 'normal';
 }
 

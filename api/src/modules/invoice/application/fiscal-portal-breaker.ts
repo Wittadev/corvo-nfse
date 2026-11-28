@@ -16,6 +16,7 @@ const DEFAULTS: FiscalPortalConfig = {
   breakerThreshold: 5,
   breakerCooldownMs: 300_000,
   uncertainMaxHours: 6,
+  breakerMinTenants: 2,
 };
 /** Failures older than this no longer count towards opening the breaker. */
 const FAILURE_WINDOW_MS = 15 * 60_000;
@@ -60,6 +61,23 @@ export function isPortalOutage(error: unknown): boolean {
     error instanceof TimeoutError ||
     error instanceof ServerError ||
     error instanceof TooManyRequestsError
+  );
+}
+
+const CERTIFICATE_FAILURE =
+  /ERR_SSL_|SSLV3_ALERT_|TLSV1_ALERT_|alert (bad certificate|unknown ca|certificate)|bad certificate|unknown ca|certificate (unknown|expired|revoked|required)|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT|CERT_HAS_EXPIRED/i;
+
+/**
+ * True when the error looks like the portal refusing the caller's own client certificate (a TLS
+ * alert such as "bad certificate" or "unknown ca"). That is the company's problem, not an outage,
+ * so it must never count towards the breaker every tenant shares.
+ */
+export function isCertificateFailure(error: unknown, depth = 0): boolean {
+  if (!error || typeof error !== 'object' || depth > 4) return false;
+  const e = error as { code?: unknown; message?: unknown; cause?: unknown };
+  const text = `${typeof e.code === 'string' ? e.code : ''} ${typeof e.message === 'string' ? e.message : ''}`;
+  return (
+    CERTIFICATE_FAILURE.test(text) || isCertificateFailure(e.cause, depth + 1)
   );
 }
 
@@ -160,9 +178,57 @@ export class FiscalPortalBreaker {
     return counts.reduce((sum, value) => sum + Number(value ?? 0), 0);
   }
 
+  /**
+   * A failure that belongs to one company (its certificate was refused). It is only counted here,
+   * per company, and never opens the breaker the other tenants share.
+   */
+  async recordCompanyFailure(scope: string): Promise<void> {
+    const key = `fiscal:breaker:company:${scope}:failures`;
+    await this.redis.incr(key);
+    await this.redis.pexpire(key, 60 * MINUTE_MS);
+  }
+
+  /** How many different tenants failed in the current window. */
+  async failingTenants(
+    environment: ExecutionEnvironment,
+    authority: BreakerAuthority = NFSE_BREAKER_AUTHORITY,
+  ): Promise<number> {
+    return this.redis.scard(this.key(environment, 'failures:who', authority));
+  }
+
+  /**
+   * Records an error from a portal call: a refused client certificate counts for the company only,
+   * any other outage counts for the shared breaker. `scope` is the tenant that made the call.
+   */
+  async recordOutage(
+    error: unknown,
+    environment: ExecutionEnvironment,
+    scope: string,
+    authority: BreakerAuthority = NFSE_BREAKER_AUTHORITY,
+  ): Promise<void> {
+    if (isCertificateFailure(error)) return this.recordCompanyFailure(scope);
+    await this.recordFailure(environment, authority, scope);
+  }
+
+  /** Same as `recordOutage` for a gateway outcome: `tenantFault` marks a refused client certificate. */
+  async recordCommunication(
+    outcome: { kind: string; tenantFault?: boolean },
+    environment: ExecutionEnvironment,
+    authority: BreakerAuthority,
+    scope: string,
+  ): Promise<void> {
+    if (outcome.tenantFault) return this.recordCompanyFailure(scope);
+    await this.recordFailure(environment, authority, scope);
+  }
+
+  /**
+   * `scope` is the tenant behind the call. The breaker opens only when the failures come from at
+   * least `breakerMinTenants` different tenants, so one tenant cannot pause everybody.
+   */
   async recordFailure(
     environment: ExecutionEnvironment,
     authority: BreakerAuthority = NFSE_BREAKER_AUTHORITY,
+    scope: string = 'system',
   ): Promise<void> {
     await this.remember(authority);
     const bucket = this.bucketKey(
@@ -176,9 +242,18 @@ export class FiscalPortalBreaker {
     const count = await this.redis.incr(failures);
     await this.redis.pexpire(failures, FAILURE_WINDOW_MS);
     // First failure after a quiet window: a new outage begins, so an old start time must not survive.
-    if (count === 1)
-      await this.redis.del(this.key(environment, 'since', authority));
+    const who = this.key(environment, 'failures:who', authority);
+    if (count === 1) {
+      await this.redis.del(this.key(environment, 'since', authority), who);
+    }
+    await this.redis.sadd(who, scope);
+    await this.redis.pexpire(who, FAILURE_WINDOW_MS);
     if (count < this.settings.breakerThreshold) return;
+    if (
+      (await this.redis.scard(who)) <
+      (this.settings.breakerMinTenants ?? DEFAULTS.breakerMinTenants)
+    )
+      return;
     const now = Date.now();
     const cooldown = this.settings.breakerCooldownMs;
     // `since` outlives one cooldown so the banner stays up between trials, and expires on its
@@ -214,6 +289,7 @@ export class FiscalPortalBreaker {
         this.bucketKey(environment, current - i, authority),
       ),
       this.key(environment, 'failures', authority),
+      this.key(environment, 'failures:who', authority),
       this.key(environment, 'open_until', authority),
       this.key(environment, 'since', authority),
     );

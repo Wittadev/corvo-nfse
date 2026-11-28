@@ -116,7 +116,12 @@ export class NfeEventReconcile {
 
     if (answer.kind !== 'ok') {
       if (answer.kind !== 'rejected')
-        await this.breaker.recordFailure(environment, authority);
+        await this.breaker.recordCommunication(
+          answer,
+          environment,
+          authority,
+          tenantId,
+        );
       return this.lookAgain(event, doc, look);
     }
     await this.breaker.recordSuccess(environment, authority);

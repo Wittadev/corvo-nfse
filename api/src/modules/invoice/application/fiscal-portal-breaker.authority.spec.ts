@@ -36,7 +36,10 @@ class MemoryRedis {
     return Promise.resolve('OK');
   };
   del = (...keys: string[]) => {
-    keys.forEach((k) => this.values.delete(k));
+    keys.forEach((k) => {
+      this.values.delete(k);
+      this.sets.delete(k);
+    });
     return Promise.resolve(keys.length);
   };
   sadd = (key: string, member: string) => {
@@ -45,6 +48,7 @@ class MemoryRedis {
     this.sets.set(key, set);
     return Promise.resolve(1);
   };
+  scard = (key: string) => Promise.resolve(this.sets.get(key)?.size ?? 0);
   smembers = (key: string) => Promise.resolve([...(this.sets.get(key) ?? [])]);
   multi = () => {
     const queued: Array<() => Promise<unknown>> = [];
@@ -80,7 +84,11 @@ describe('FiscalPortalBreaker per authority', () => {
     breaker = new FiscalPortalBreaker(
       redis as never,
       {
-        get: () => ({ breakerThreshold: 2, breakerCooldownMs: 60_000 }),
+        get: () => ({
+          breakerThreshold: 2,
+          breakerCooldownMs: 60_000,
+          breakerMinTenants: 1,
+        }),
       } as never,
     );
   });
@@ -117,7 +125,7 @@ describe('FiscalPortalBreaker per authority', () => {
       ]),
     );
     expect(keys.some((k) => k.startsWith('fiscal:breaker'))).toBe(false);
-    expect(redis.sets.size).toBe(0);
+    expect(redis.sets.has('fiscal:breaker:authorities')).toBe(false);
   });
 
   it('other authorities use fiscal:breaker:<authority>:<part>', async () => {

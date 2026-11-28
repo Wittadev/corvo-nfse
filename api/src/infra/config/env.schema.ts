@@ -294,6 +294,7 @@ export const envSchema = z
     // Portal outage: after this many unanswered calls in a row emission pauses for the cooldown,
     // and an invoice left without a conclusive answer for the max hours goes to manual review.
     NFSE_PORTAL_BREAKER_THRESHOLD: z.coerce.number().int().min(1).default(5),
+    NFSE_PORTAL_BREAKER_MIN_TENANTS: z.coerce.number().int().min(1).default(2),
     NFSE_PORTAL_BREAKER_COOLDOWN_MS: z.coerce
       .number()
       .int()

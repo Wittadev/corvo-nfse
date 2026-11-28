@@ -245,7 +245,7 @@ export class PortalSyncService {
     now: Date,
   ): Promise<void> {
     if (isPortalOutage(error))
-      await this.breaker.recordFailure(target.environment);
+      await this.breaker.recordOutage(error, target.environment, tenantId);
     const failures = cursor.failures + 1;
     const message = error instanceof Error ? error.message : String(error);
     this.logger.warn(

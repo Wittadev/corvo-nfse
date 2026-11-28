@@ -31,7 +31,8 @@ export type AuditTargetType =
   | 'api_key'
   | 'agent_connection'
   | 'accountant'
-  | 'integration_sale';
+  | 'integration_sale'
+  | 'integration_connection';
 
 export type AuditMetadata = Record<string, string | number | boolean | null>;
 

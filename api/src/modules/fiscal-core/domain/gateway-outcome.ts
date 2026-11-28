@@ -7,7 +7,12 @@ export type GatewayOutcome<T> =
   | { kind: 'rejected'; code: string; message: string; hint?: string }
   | { kind: 'denied'; code: string; message: string }
   | { kind: 'uncertain'; reason: 'timeout' | 'network' | 'server' }
-  | { kind: 'unavailable'; retryAfterMs?: number };
+  | {
+      kind: 'unavailable';
+      retryAfterMs?: number;
+      /** The caller's own client certificate was refused: it says nothing about the authority. */
+      tenantFault?: boolean;
+    };
 
 export function isBusinessFailure<T>(
   outcome: GatewayOutcome<T>,

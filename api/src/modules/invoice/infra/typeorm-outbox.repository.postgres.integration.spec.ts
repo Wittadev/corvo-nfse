@@ -165,6 +165,22 @@ describePostgres('outbox repository with restricted PostgreSQL role', () => {
     expect(claimed.filter((m) => m.environment === 'test')).toHaveLength(1);
   });
 
+  it('shares a batch between tenants: a big backlog of one does not push the others out', async () => {
+    const old = new Date(Date.now() - 600_000);
+    await runWithTenant(tenantA, async () => {
+      for (let i = 0; i < 30; i++)
+        await repo.insert(base(`fair-a-${i}`, new Date(old.getTime() + i)));
+    });
+    await runWithTenant(tenantB, async () => {
+      await repo.insert({ ...base('fair-b-0'), tenantId: tenantB });
+    });
+    const now = new Date();
+    const claimed = await runAsSystem('outbox-relay', () =>
+      repo.claimBatch(now, 10, new Date(now.getTime() + 60_000)),
+    );
+    expect(claimed.map((m) => m.dedupeKey)).toContain('fair-b-0');
+  });
+
   it('two concurrent claimers never receive the same message', async () => {
     await runWithTenant(tenantA, async () => {
       for (let i = 0; i < 20; i++) await repo.insert(base(`race-${i}`));

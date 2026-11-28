@@ -687,7 +687,7 @@
       "api_key": { "created": "Criou chave de API", "revoked": "Revogou chave de API" },
       "agent": { "connected": "Conectou agente", "disconnected": "Desconectou agente" },
       "accountant": { "package_sent": "Enviou pacote ao contador", "email_changed": "Mudou e-mail do contador" },
-      "integration": { "sale_resolved": "Completou uma venda de integração", "sale_ignored": "Ignorou uma venda de integração" }
+      "integration": { "sale_resolved": "Completou uma venda de integração", "sale_ignored": "Ignorou uma venda de integração", "connection_activated": "Ativou uma integração", "connection_paused": "Pausou uma integração", "connection_disconnected": "Desconectou uma integração", "credentials_changed": "Alterou as credenciais de uma integração" }
     }
   },
   "Members": {

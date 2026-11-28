@@ -687,7 +687,7 @@
       "api_key": { "created": "Created an API key", "revoked": "Revoked an API key" },
       "agent": { "connected": "Connected an agent", "disconnected": "Disconnected an agent" },
       "accountant": { "package_sent": "Sent the package to the accountant", "email_changed": "Changed the accountant's email" },
-      "integration": { "sale_resolved": "Completed an integration sale", "sale_ignored": "Ignored an integration sale" }
+      "integration": { "sale_resolved": "Completed an integration sale", "sale_ignored": "Ignored an integration sale", "connection_activated": "Activated an integration", "connection_paused": "Paused an integration", "connection_disconnected": "Disconnected an integration", "credentials_changed": "Changed integration credentials" }
     }
   },
   "Members": {

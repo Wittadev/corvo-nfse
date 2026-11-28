@@ -68,7 +68,8 @@ export class OperationEmitter {
       operation.connectionId,
     );
 
-    if (operation.invoiceId) return this.afterInvoice(operation);
+    if (operation.invoiceId)
+      return this.afterInvoice(operation, connection.state);
     // The client chose not to invoice this sale: a repeated notice must not bring it back.
     if (operation.blockReason === 'ignored_by_user')
       return { state: 'processed', operationId: id };
@@ -180,6 +181,7 @@ export class OperationEmitter {
   /** The sale already has its invoice: only a refund or dispute can still matter. */
   private async afterInvoice(
     operation: IntegrationOperation,
+    connectionState: string,
   ): Promise<EventOutcome> {
     const { id, tenantId } = operation;
     const refunded = operation.commercialState === 'refunded';
@@ -190,6 +192,12 @@ export class OperationEmitter {
         (alreadyRequested || (await this.cancelsOnRefund(operation)))
       ) {
         if (!alreadyRequested) {
+          // Pausing stops new invoices, but the client's refund rule still applies to old ones.
+          // We keep cancelling and leave a trace, so a surprise is easy to explain.
+          if (connectionState !== 'active')
+            this.logger.warn(
+              `Cancelling invoice ${operation.invoiceId} on refund while the connection is ${connectionState} (operation ${id})`,
+            );
           const result = await this.cancellation.cancel({
             tenantId,
             environment: operation.environment,

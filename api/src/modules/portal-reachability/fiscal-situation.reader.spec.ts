@@ -7,12 +7,16 @@ const query = { authority: 'nfe-sp-2', environment: 'test' } as const;
 
 function build(parts: {
   breaker?: () => Promise<{ available: boolean }>;
+  tenants?: () => Promise<number>;
   probe?: () => Promise<{ reachable: boolean } | null>;
   network?: () => Promise<{ state: string }>;
 }) {
   const status = jest.fn(parts.breaker ?? (async () => ({ available: true })));
   const reader = new FiscalSituationReaderImpl(
-    { status } as unknown as FiscalPortalBreaker,
+    {
+      status,
+      failingTenants: jest.fn(parts.tenants ?? (async () => 0)),
+    } as unknown as FiscalPortalBreaker,
     {
       get: parts.probe ?? (async () => null),
     } as unknown as AuthorityReachabilityStore,
@@ -29,11 +33,13 @@ describe('FiscalSituationReaderImpl', () => {
   it('reads the breaker of that authority, its probe and the connection state', async () => {
     const { reader, status } = build({
       breaker: async () => ({ available: false }),
+      tenants: async () => 3,
       probe: async () => ({ reachable: false }),
       network: async () => ({ state: 'portal_down' }),
     });
     expect(await reader.situation(query)).toEqual({
       breakerOpen: true,
+      breakerTenants: 3,
       authorityReachable: false,
       network: 'portal_down',
     });
@@ -44,6 +50,7 @@ describe('FiscalSituationReaderImpl', () => {
     const { reader } = build({ breaker: down, probe: down, network: down });
     expect(await reader.situation(query)).toEqual({
       breakerOpen: false,
+      breakerTenants: 0,
       authorityReachable: null,
       network: 'ok',
     });
@@ -57,6 +64,7 @@ describe('FiscalSituationReaderImpl', () => {
     });
     expect(await reader.situation(query)).toEqual({
       breakerOpen: false,
+      breakerTenants: 0,
       authorityReachable: true,
       network: 'gov_unreachable_from_us',
     });

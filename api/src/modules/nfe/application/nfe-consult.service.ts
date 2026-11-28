@@ -158,7 +158,12 @@ export class NfeConsultService {
       if (found.status === 'not_found' && this.mayResend(doc))
         return this.resend(doc, uf, ctx, authority, mode, consult);
     } else if (answer.kind !== 'rejected') {
-      await this.breaker.recordFailure(environment, authority);
+      await this.breaker.recordCommunication(
+        answer,
+        environment,
+        authority,
+        tenantId,
+      );
     }
     return this.later(doc, undefined, true, mode);
   }

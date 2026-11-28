@@ -1,3 +1,4 @@
+import { assertIcpBrasilChain } from './icp-chain';
 import { CursorQuery } from '@/shared/http/pagination';
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { normalizeTaxID } from '@/shared/tax-id';
@@ -74,6 +75,11 @@ export class CertificateService {
     if (parsed.validUntil < new Date()) {
       throw new CertificateExpiredError(parsed.validUntil);
     }
+
+    // Only a certificate from an ICP-Brasil authority can work with the government. Test fixtures
+    // are self-signed, so NODE_ENV=test is the only way around this check.
+    if (process.env.NODE_ENV !== 'test')
+      assertIcpBrasilChain(parsed.p12Buffer, password);
 
     // 4. Extract CNPJ from certificate subject and compare with company taxId
     const certCNPJ =

@@ -60,6 +60,8 @@ export type GovRateLimitConfig = {
 export type FiscalPortalConfig = {
   /** Unanswered calls in a row that pause emission. */
   breakerThreshold: number;
+  /** Different tenants the failures must come from before the breaker opens (1 for a single-tenant install). */
+  breakerMinTenants: number;
   /** Pause before the next trial call to the portal. */
   breakerCooldownMs: number;
   /** An invoice without a conclusive answer for longer than this goes to manual review. */

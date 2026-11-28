@@ -12,6 +12,8 @@ import {
 import { executionEnvironment } from '@/modules/auth/execution-environment.guard';
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import {
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -110,6 +112,9 @@ export interface InvoiceSubstitution {
   description: string;
 }
 
+/** Test invoices one tenant may have waiting in the shared test queues at once. */
+export const TEST_QUEUE_PENDING_LIMIT = 200;
+
 @Injectable()
 export class InvoiceService {
   private readonly logger = new Logger(InvoiceService.name);
@@ -164,6 +169,20 @@ export class InvoiceService {
     );
     if (prepared.kind === 'replay') return prepared.invoice;
     const { invoice, event, requestHash } = prepared;
+
+    // The test queues are shared and free: one tenant cannot keep them full for everybody else.
+    if (
+      environment === 'test' &&
+      (await this.invoiceRepo.countQueued(tenantId, 'test')) >=
+        TEST_QUEUE_PENDING_LIMIT
+    )
+      throw new HttpException(
+        {
+          code: 'TEST_QUEUE_BUSY',
+          message: `You already have ${TEST_QUEUE_PENDING_LIMIT} test invoices waiting; try again in a moment`,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
 
     const quota =
       environment === 'live'

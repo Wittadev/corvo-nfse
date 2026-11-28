@@ -248,6 +248,18 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
     });
   }
 
+  async countQueued(
+    tenantId: string,
+    environment: ExecutionEnvironment,
+  ): Promise<number> {
+    return runWithTenant(tenantId, async () => {
+      requireTenantId(tenantId);
+      return this.repo.count({
+        where: { tenantId, environment, status: 'queued' },
+      });
+    });
+  }
+
   async findPendingReconciliation(
     tenantId: string,
     olderThan: Date,
@@ -471,6 +483,7 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
     tenantId: string,
     olderThan: Date,
     limit: number,
+    notOlderThan?: Date,
   ): Promise<
     Array<{
       id: string;
@@ -500,6 +513,10 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
           "(invoice.documents_ready_at IS NULL OR (invoice.status = 'authorized' AND invoice.email_snapshot->>'send' = 'true' AND invoice.last_email_status IS NULL))",
         )
         .andWhere('invoice.authorized_at < :olderThan', { olderThan })
+        .andWhere(
+          notOlderThan ? 'invoice.authorized_at > :notOlderThan' : '1 = 1',
+          { notOlderThan },
+        )
         .orderBy('invoice.authorized_at', 'ASC')
         .take(limit)
         .getMany();
