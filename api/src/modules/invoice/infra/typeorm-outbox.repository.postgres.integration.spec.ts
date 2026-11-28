@@ -179,6 +179,10 @@ describePostgres('outbox repository with restricted PostgreSQL role', () => {
       repo.claimBatch(now, 10, new Date(now.getTime() + 60_000)),
     );
     expect(claimed.map((m) => m.dedupeKey)).toContain('fair-b-0');
+    // The backlog left over would take batch slots from the tests that follow.
+    await admin.query(
+      `DELETE FROM "${schema}".outbox_messages WHERE dedupe_key LIKE 'fair-%'`,
+    );
   });
 
   it('two concurrent claimers never receive the same message', async () => {
