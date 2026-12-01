@@ -535,14 +535,24 @@ describe('InvoiceIntakeService saved customer name', () => {
     expect(result.normalized.customer?.address.zip).toBeUndefined();
   });
 
-  it('follows as before when the customer was never saved', async () => {
+  it('follows as before when the customer has a name and was never saved', async () => {
     customers.find.mockResolvedValue(null);
     const result = await intake.prepare(
-      dto({ taxId: '52998224725' }),
+      dto({ taxId: '52998224725', name: 'Maria S. Souza' }),
       'tenant',
       'live',
     );
-    expect(result.normalized.customer?.name).toBe('Consumidor');
+    expect(result.normalized.customer?.name).toBe('Maria S. Souza');
+    expect(result.normalized.customer?.address.street).toBeUndefined();
+  });
+
+  it('refuses a document with no name when the customer was never saved', async () => {
+    customers.find.mockResolvedValue(null);
+    await expect(
+      intake.prepare(dto({ taxId: '52998224725' }), 'tenant', 'live'),
+    ).rejects.toMatchObject({
+      issues: [expect.objectContaining({ field: 'customer.name' })],
+    });
   });
 
   it('does not look up an anonymous invoice or an invalid document', async () => {
@@ -553,13 +563,10 @@ describe('InvoiceIntakeService saved customer name', () => {
     expect(customers.find).not.toHaveBeenCalled();
   });
 
-  it('still issues when the lookup fails', async () => {
+  it('refuses a document with no name when the lookup fails', async () => {
     customers.find.mockRejectedValue(new Error('db down'));
-    const result = await intake.prepare(
-      dto({ taxId: '52998224725' }),
-      'tenant',
-      'live',
-    );
-    expect(result.normalized.customer?.name).toBe('Consumidor');
+    await expect(
+      intake.prepare(dto({ taxId: '52998224725' }), 'tenant', 'live'),
+    ).rejects.toBeInstanceOf(FiscalValidationError);
   });
 });

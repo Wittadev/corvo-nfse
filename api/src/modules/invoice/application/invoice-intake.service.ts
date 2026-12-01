@@ -131,7 +131,8 @@ export class InvoiceIntakeService {
    * the request has none, and the address when the request carries no address at all (the
    * tomador's address is what the Sefin asks for when the ISS is withheld). What the request
    * carries always wins, and the request itself is left untouched, so the idempotency hash does
-   * not change. Without a saved customer, or if the lookup fails, the invoice follows as before.
+   * not change. A missing name with no saved customer (or a failed lookup) refuses the request:
+   * a CPF/CNPJ never goes out as "Consumidor". A missing address alone just follows as before.
    */
   private async fillSavedCustomerName(
     dto: CreateInvoiceDto,
@@ -152,41 +153,51 @@ export class InvoiceIntakeService {
         ? parseCustomerTaxId(customer.taxId)
         : null;
     if (!parsed) return dto;
+    let saved: Awaited<ReturnType<CustomerDirectory['find']>> | undefined;
     try {
-      const saved = await this.customers.find(
+      saved = await this.customers.find(
         { tenantId, environment },
         parsed.value,
       );
-      if (!saved) return dto;
-      return {
-        ...dto,
-        customer: {
-          ...customer,
-          ...(needsName ? { name: saved.name } : {}),
-          ...(needsAddress && saved.address
-            ? {
-                address: {
-                  street: saved.address.street,
-                  number: saved.address.number,
-                  ...(saved.address.complement
-                    ? { complement: saved.address.complement }
-                    : {}),
-                  district: saved.address.district,
-                  zip: saved.address.zip,
-                  cityCode: saved.address.cityCode,
-                  city: saved.address.city,
-                  state: saved.address.state,
-                },
-              }
-            : {}),
-        },
-      };
     } catch (error) {
       this.logger.warn(
         `Saved customer lookup failed: ${error instanceof Error ? error.message : String(error)}`,
       );
-      return dto;
     }
+    if (needsName && !saved?.name?.trim()) {
+      throw new FiscalValidationError([
+        {
+          field: 'customer.name',
+          code: 'required',
+          message:
+            'Informe o nome ou a razão social do tomador (customer.name). Ele só pode ficar de fora quando o CPF/CNPJ já foi salvo em uma nota anterior.',
+        },
+      ]);
+    }
+    if (!saved) return dto;
+    return {
+      ...dto,
+      customer: {
+        ...customer,
+        ...(needsName ? { name: saved.name } : {}),
+        ...(needsAddress && saved.address
+          ? {
+              address: {
+                street: saved.address.street,
+                number: saved.address.number,
+                ...(saved.address.complement
+                  ? { complement: saved.address.complement }
+                  : {}),
+                district: saved.address.district,
+                zip: saved.address.zip,
+                cityCode: saved.address.cityCode,
+                city: saved.address.city,
+                state: saved.address.state,
+              },
+            }
+          : {}),
+      },
+    };
   }
 
   /**
