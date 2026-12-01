@@ -40,9 +40,14 @@ export interface NormalizedCustomerInput {
   email?: string;
   address: {
     street?: string;
+    number?: string;
+    complement?: string;
+    district?: string;
     city?: string;
     state?: string;
     zip?: string;
+    /** IBGE code of the customer city (DPS cMun). */
+    cityCode?: string;
     municipalityCode?: string;
   };
   /** Present for a customer outside Brazil; `taxId` is then absent. */
@@ -476,6 +481,9 @@ function customerHasContent(customer: CreateInvoiceDto['customer']): boolean {
     Boolean(customer.taxId?.trim()) ||
     Boolean(customer.email?.trim()) ||
     Boolean(address?.street?.trim()) ||
+    Boolean(address?.number?.trim()) ||
+    Boolean(address?.district?.trim()) ||
+    Boolean(address?.cityCode?.trim()) ||
     Boolean(address?.city?.trim()) ||
     Boolean(address?.state?.trim()) ||
     Boolean(address?.zip?.trim()) ||
@@ -521,9 +529,13 @@ function normalizeCustomerInput(
     email: customer.email?.trim(),
     address: {
       street: address?.street?.trim(),
+      number: address?.number?.trim() || undefined,
+      complement: address?.complement?.trim() || undefined,
+      district: address?.district?.trim() || undefined,
       city: city || undefined,
       state: state ? normalizeUf(state) : undefined,
       zip: address?.zip ? normalizeCep(address.zip) : undefined,
+      cityCode: address?.cityCode?.trim() || undefined,
       municipalityCode: address?.municipalityCode?.trim(),
     },
   };

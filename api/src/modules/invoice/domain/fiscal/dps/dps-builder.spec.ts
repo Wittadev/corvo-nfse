@@ -141,6 +141,20 @@ function throwawayCertificate() {
 }
 /* eslint-enable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
 
+/** A tomador with the national address the Sefin asks for when the ISS is withheld (E0237). */
+const CUSTOMER_WITH_ADDRESS = {
+  kind: 'CNPJ' as const,
+  taxId: '12345678000195',
+  name: 'Cliente Teste LTDA',
+  address: {
+    cityCode: '3548500',
+    zip: '11010000',
+    street: 'Rua Principal',
+    number: '100',
+    district: 'Centro',
+  },
+};
+
 const input = (overrides: DpsInputOverrides = {}): DpsBuildInput => ({
   result: fiscalResult(overrides.result),
   invoice: {
@@ -277,6 +291,7 @@ describe('DpsBuilder', () => {
               taxes: {},
               applicability: applicability({ issWithheld: REQUIRED }),
             },
+            invoice: { customer: CUSTOMER_WITH_ADDRESS },
             emitente: { simplesIssRate: '2.01' },
           }),
           RTC_V1_01,
@@ -297,6 +312,7 @@ describe('DpsBuilder', () => {
               taxes: {},
               applicability: applicability({ issWithheld: REQUIRED }),
             },
+            invoice: { customer: CUSTOMER_WITH_ADDRESS },
             emitente: { simplesIssRate: null },
           }),
           RTC_V1_01,
@@ -328,6 +344,97 @@ describe('DpsBuilder', () => {
         ),
       );
       expect(dps.infDPS.valores.trib.tribMun.pAliq).toBe(3);
+    });
+  });
+
+  describe('national address of the tomador (E0237)', () => {
+    const address = {
+      cityCode: '3548500',
+      zip: '11010000',
+      street: 'Rua Principal',
+      number: '100',
+      district: 'Centro',
+      complement: 'Sala 2',
+    };
+    const withAddress = {
+      customer: {
+        kind: 'CNPJ' as const,
+        taxId: '12345678000195',
+        name: 'Cliente Teste LTDA',
+        address,
+      },
+    };
+
+    it.each([
+      ['rtc-v1.01', RTC_V1_01, { environment: 'test' as const }],
+      [
+        'nt009-r1',
+        'nt009-r1',
+        { environment: 'live' as const, sefin: 'restricted' as const },
+      ],
+    ])(
+      'sends toma/end/endNac with the address in layout %s',
+      async (_name, layout, invoice) => {
+        const dps = dpsFrom(
+          await new DpsBuilder().build(
+            input({
+              invoice: { ...invoice, ...withAddress },
+              result: {
+                taxRegime: 'SIMPLES_NACIONAL',
+                taxes: {},
+                applicability: applicability({ issWithheld: REQUIRED }),
+              },
+              emitente: { simplesIssRate: '2.41' },
+            }),
+            layout,
+          ),
+        );
+        expect(dps.infDPS.toma?.end).toEqual({
+          localidade: { endNac: { cMun: '3548500', CEP: '11010000' } },
+          xLgr: 'Rua Principal',
+          nro: '100',
+          xCpl: 'Sala 2',
+          xBairro: 'Centro',
+        });
+      },
+    );
+
+    it('sends the address even when the ISS is not withheld', async () => {
+      const dps = dpsFrom(
+        await new DpsBuilder().build(
+          input({ invoice: { ...withAddress } }),
+          RTC_V1_01,
+        ),
+      );
+      expect(dps.infDPS.toma?.end?.localidade).toEqual({
+        endNac: { cMun: '3548500', CEP: '11010000' },
+      });
+    });
+
+    it('sends no address when there is none and the ISS is not withheld', async () => {
+      const dps = dpsFrom(await new DpsBuilder().build(input(), RTC_V1_01));
+      expect(dps.infDPS.toma?.end).toBeUndefined();
+    });
+
+    it('refuses retained ISS without the tomador address, before the Sefin', async () => {
+      const error = errorFrom(
+        await new DpsBuilder().build(
+          input({
+            result: {
+              taxRegime: 'SIMPLES_NACIONAL',
+              taxes: {},
+              applicability: applicability({ issWithheld: REQUIRED }),
+            },
+            emitente: { simplesIssRate: '2.41' },
+          }),
+          RTC_V1_01,
+        ),
+      );
+      expect(error.code).toBe('DPS_SCHEMA_VALIDATION_FAILED');
+      expect(error.details).toMatchObject({
+        reason: 'tomador_address_required',
+      });
+      expect(error.message).toContain('endereço do tomador');
     });
   });
 
@@ -784,6 +891,7 @@ describe('DpsBuilder', () => {
       await new DpsBuilder().build(
         input({
           result: { applicability: applicability({ issWithheld: REQUIRED }) },
+          invoice: { customer: CUSTOMER_WITH_ADDRESS },
         }),
         RTC_V1_01,
       ),

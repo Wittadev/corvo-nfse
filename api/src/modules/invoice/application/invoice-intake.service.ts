@@ -127,10 +127,11 @@ export class InvoiceIntakeService {
   }
 
   /**
-   * A customer sent with a CPF/CNPJ and no name gets the name saved from an earlier invoice.
-   * What the request carries always wins, and the request itself is left untouched, so the
-   * idempotency hash does not change. Without a saved customer, or if the lookup fails,
-   * the invoice follows as before.
+   * A customer sent with a CPF/CNPJ gets what is saved from an earlier invoice: the name when
+   * the request has none, and the address when the request carries no address at all (the
+   * tomador's address is what the Sefin asks for when the ISS is withheld). What the request
+   * carries always wins, and the request itself is left untouched, so the idempotency hash does
+   * not change. Without a saved customer, or if the lookup fails, the invoice follows as before.
    */
   private async fillSavedCustomerName(
     dto: CreateInvoiceDto,
@@ -138,7 +139,14 @@ export class InvoiceIntakeService {
     environment: ExecutionEnvironment,
   ): Promise<CreateInvoiceDto> {
     const customer = dto.customer;
-    if (!this.customers || !customer || customer.name?.trim()) return dto;
+    if (!this.customers || !customer) return dto;
+    const needsName = !customer.name?.trim();
+    const needsAddress =
+      !customer.foreign &&
+      !Object.values(customer.address ?? {}).some(
+        (value) => typeof value === 'string' && value.trim() !== '',
+      );
+    if (!needsName && !needsAddress) return dto;
     const parsed =
       typeof customer.taxId === 'string'
         ? parseCustomerTaxId(customer.taxId)
@@ -149,9 +157,30 @@ export class InvoiceIntakeService {
         { tenantId, environment },
         parsed.value,
       );
-      return saved
-        ? { ...dto, customer: { ...customer, name: saved.name } }
-        : dto;
+      if (!saved) return dto;
+      return {
+        ...dto,
+        customer: {
+          ...customer,
+          ...(needsName ? { name: saved.name } : {}),
+          ...(needsAddress && saved.address
+            ? {
+                address: {
+                  street: saved.address.street,
+                  number: saved.address.number,
+                  ...(saved.address.complement
+                    ? { complement: saved.address.complement }
+                    : {}),
+                  district: saved.address.district,
+                  zip: saved.address.zip,
+                  cityCode: saved.address.cityCode,
+                  city: saved.address.city,
+                  state: saved.address.state,
+                },
+              }
+            : {}),
+        },
+      };
     } catch (error) {
       this.logger.warn(
         `Saved customer lookup failed: ${error instanceof Error ? error.message : String(error)}`,

@@ -30,6 +30,13 @@ export interface CustomerSnapshot {
   email?: string;
   address?: {
     /** Absent when the customer address was not informed. */
+    street?: string;
+    number?: string;
+    complement?: string;
+    district?: string;
+    zip?: string;
+    /** IBGE code of the customer city (DPS cMun). */
+    cityCode?: string;
     city?: string;
     state?: string;
     country?: string;

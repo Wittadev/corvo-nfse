@@ -84,13 +84,34 @@ export type PreparedEmission =
 
 /** The address kept on the invoice: only what was informed, or nothing. */
 function customerAddressSnapshot(address: {
+  street?: string;
+  number?: string;
+  complement?: string;
+  district?: string;
+  zip?: string;
+  cityCode?: string;
   city?: string;
   state?: string;
   municipalityCode?: string;
 }) {
+  const detail = {
+    street: address.street,
+    number: address.number,
+    complement: address.complement,
+    district: address.district,
+    zip: address.zip,
+    cityCode: address.cityCode,
+  };
   const { city, state, municipalityCode } = address;
-  if (!city && !state && !municipalityCode) return undefined;
-  return { city, state, municipalityCode };
+  const hasDetail = Object.values(detail).some(Boolean);
+  if (!city && !state && !municipalityCode && !hasDetail) return undefined;
+  // Detail keys only appear when informed, so older snapshots keep their shape.
+  return {
+    ...Object.fromEntries(Object.entries(detail).filter(([, v]) => v)),
+    city,
+    state,
+    municipalityCode,
+  };
 }
 
 function hashPayload(payload: unknown): string {

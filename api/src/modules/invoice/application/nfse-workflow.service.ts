@@ -1,4 +1,5 @@
 import { QUEUE_RETENTION } from '@/infra/redis/queue-retention';
+import { nationalAddressOf } from '../domain/customer-national-address';
 import { queueFor } from '@/infra/redis/queue-routing';
 import type { Company } from '@/modules/company/domain/company';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
@@ -1371,6 +1372,9 @@ export class NfseWorkflowService {
                   taxId,
                   name: customer.name,
                   ...(customer.email ? { email: customer.email } : {}),
+                  ...(nationalAddressOf(customer.address)
+                    ? { address: nationalAddressOf(customer.address)! }
+                    : {}),
                 }
               : null,
           discountAmount: moneyString(toDecimal(snapshot.discount ?? 0)),

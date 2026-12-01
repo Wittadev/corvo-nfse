@@ -1136,7 +1136,17 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
         simplesIssRate: '3.00',
         simplesApuracao: null,
       });
-      const invoice = createInvoice();
+      const invoice = createInvoice({
+        taxId: '12345678000195',
+        name: 'Cliente Teste LTDA',
+        address: {
+          street: 'Rua Principal',
+          number: '100',
+          district: 'Centro',
+          zip: '11010000',
+          cityCode: '3548500',
+        },
+      });
       const snapshot = simplesSnapshot(invoice.id);
       snapshot.result.applicability = {
         ...snapshot.result.applicability,
@@ -1145,6 +1155,13 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(snapshot);
       const payload = await workflow('6.54', '2.01').payload(invoice);
       expect(payload.preparedDps?.infDPS.valores.trib.tribMun.pAliq).toBe(2.01);
+      // The tomador address reaches the DPS (E0237).
+      expect(payload.preparedDps?.infDPS.toma?.end).toMatchObject({
+        localidade: { endNac: { cMun: '3548500', CEP: '11010000' } },
+        xLgr: 'Rua Principal',
+        nro: '100',
+        xBairro: 'Centro',
+      });
     });
 
     it('keeps the legacy totals when the company has no rate', async () => {

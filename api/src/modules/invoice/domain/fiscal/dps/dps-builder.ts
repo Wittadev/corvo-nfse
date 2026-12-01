@@ -32,6 +32,7 @@ import {
 import { isNt009IbsCbsOnlyEvent } from './nt009-events';
 import { rememberValidatedDpsXml } from './validated-dps-xml';
 import type { ForeignCustomer } from '../../foreign-customer';
+import type { NationalAddress } from '../../customer-national-address';
 
 const STEP = 'DpsBuilder';
 const MAX_VIOLATIONS = 20;
@@ -124,6 +125,8 @@ export interface DpsBuildInput {
           readonly taxId: string;
           readonly name: string;
           readonly email?: string;
+          /** National address of the tomador (`toma/end/endNac`). Required when the ISS is withheld. */
+          readonly address?: NationalAddress;
         }
       | {
           /** Customer outside Brazil: NIF (or the reason it has none) and the address abroad. */
@@ -320,6 +323,25 @@ export class DpsBuilder {
       );
     }
 
+    // E0237: the Sefin refuses retained ISS without the national address of the tomador.
+    if (
+      result.applicability.issWithheld.status === 'REQUIRED' &&
+      input.invoice.customer !== null &&
+      input.invoice.customer.kind !== 'FOREIGN' &&
+      input.invoice.customer.address === undefined
+    ) {
+      return err(
+        fiscalError({
+          code: 'DPS_SCHEMA_VALIDATION_FAILED',
+          message:
+            'O ISS é retido pelo tomador: informe o endereço do tomador (street, number, district, zip e cityCode), exigido pela Sefin (E0237)',
+          category: 'VALIDATION',
+          step: STEP,
+          details: { reason: 'tomador_address_required' },
+        }),
+      );
+    }
+
     const { nbsCode, cst, classCode, operationIndicator } =
       result.classification;
     const ibscbsRequired =
@@ -495,6 +517,23 @@ export class DpsBuilder {
               nome: input.invoice.customer.name,
               ...(input.invoice.customer.email !== undefined
                 ? { email: input.invoice.customer.email }
+                : {}),
+              ...(input.invoice.customer.address !== undefined
+                ? {
+                    endereco: {
+                      codMunicipio: input.invoice.customer.address.cityCode,
+                      cep: input.invoice.customer.address.zip,
+                      logradouro: input.invoice.customer.address.street,
+                      numero: input.invoice.customer.address.number,
+                      bairro: input.invoice.customer.address.district,
+                      ...(input.invoice.customer.address.complement
+                        ? {
+                            complemento:
+                              input.invoice.customer.address.complement,
+                          }
+                        : {}),
+                    },
+                  }
                 : {}),
             },
           }

@@ -10773,7 +10773,7 @@ components:
     InvoiceCustomer:
       properties:
         address:
-          $ref: '#/components/schemas/CustomerAddress'
+          $ref: '#/components/schemas/InvoiceCustomerAddress'
         email:
           description: Where the invoice is e-mailed when `email` is true.
           format: email
@@ -10793,6 +10793,45 @@ components:
         taxId:
           description: CPF (11 digits) or CNPJ (14 digits), punctuation optional.
           example: '12345678909'
+          type: string
+      type: object
+    InvoiceCustomerAddress:
+      properties:
+        city:
+          type: string
+        cityCode:
+          description: IBGE code of the customer city, 7 digits (DPS cMun). Required when the ISS is withheld.
+          example: '3550308'
+          pattern: ^\d{7}$
+          type: string
+        complement:
+          maxLength: 156
+          nullable: true
+          type: string
+        country:
+          type: string
+        district:
+          description: District (DPS xBairro). Required when the ISS is withheld.
+          example: Centro
+          maxLength: 60
+          type: string
+        municipalityCode:
+          description: >-
+            Incidence municipality (7 digits, IBGE code), when known. Used as the city code when
+            `cityCode` is not sent.
+          example: '3550308'
+          pattern: ^\d{7}$
+          type: string
+        number:
+          description: Street number (DPS nro). Required when the ISS is withheld.
+          example: '100'
+          maxLength: 60
+          type: string
+        state:
+          type: string
+        street:
+          type: string
+        zip:
           type: string
       type: object
     InvoiceDownloadUrl:

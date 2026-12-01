@@ -462,12 +462,77 @@ describe('InvoiceIntakeService saved customer name', () => {
 
   it('keeps the name sent in the request and does not look it up', async () => {
     const result = await intake.prepare(
-      dto({ taxId: '52998224725', name: 'Maria S. Souza' }),
+      dto({
+        taxId: '52998224725',
+        name: 'Maria S. Souza',
+        address: { city: 'Santos', state: 'SP' },
+      }),
       'tenant',
       'live',
     );
     expect(result.normalized.customer?.name).toBe('Maria S. Souza');
     expect(customers.find).not.toHaveBeenCalled();
+  });
+
+  it('fills the address saved for the customer when the request carries none', async () => {
+    customers.find.mockResolvedValue({
+      name: 'Maria da Silva',
+      address: {
+        street: 'Rua Principal',
+        number: '100',
+        complement: null,
+        district: 'Centro',
+        zip: '11010000',
+        cityCode: '3548500',
+        city: 'Santos',
+        state: 'SP',
+      },
+    });
+    const result = await intake.prepare(
+      dto({ taxId: '52998224725', name: 'Maria S. Souza' }),
+      'tenant',
+      'live',
+    );
+    expect(result.normalized.customer?.address).toMatchObject({
+      street: 'Rua Principal',
+      number: '100',
+      district: 'Centro',
+      zip: '11010000',
+      cityCode: '3548500',
+      city: 'Santos',
+      state: 'SP',
+    });
+    expect(result.normalized.customer?.name).toBe('Maria S. Souza');
+  });
+
+  it('keeps the address of the request over the saved one', async () => {
+    customers.find.mockResolvedValue({
+      name: 'Maria da Silva',
+      address: {
+        street: 'Rua Salva',
+        number: '1',
+        complement: null,
+        district: 'Outro',
+        zip: '11010000',
+        cityCode: '3548500',
+        city: 'Santos',
+        state: 'SP',
+      },
+    });
+    const result = await intake.prepare(
+      dto({
+        taxId: '52998224725',
+        address: { street: 'Rua Enviada', number: '9', district: 'Centro' },
+      }),
+      'tenant',
+      'live',
+    );
+    expect(result.normalized.customer?.address).toMatchObject({
+      street: 'Rua Enviada',
+      number: '9',
+      district: 'Centro',
+    });
+    expect(result.normalized.customer?.address.zip).toBeUndefined();
   });
 
   it('follows as before when the customer was never saved', async () => {

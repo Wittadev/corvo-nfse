@@ -45,15 +45,46 @@ import {
  * Structural validation only (required fields, types, lengths).
  * Fiscal validation is handled by InvoiceDomainService.normalizeAndValidate().
  */
-export class CustomerAddressDto {
+export class InvoiceCustomerAddressDto {
   @IsOptional() @IsString() street?: string;
+  @ApiPropertyOptional({
+    example: '100',
+    description: 'Street number (DPS nro). Required when the ISS is withheld.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  number?: string;
+  @ApiPropertyOptional({ nullable: true, maxLength: 156 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(156)
+  complement?: string | null;
+  @ApiPropertyOptional({
+    example: 'Centro',
+    description: 'District (DPS xBairro). Required when the ISS is withheld.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  district?: string;
   @IsOptional() @IsString() city?: string;
   @IsOptional() @IsString() state?: string;
   @IsOptional() @IsString() zip?: string;
   @IsOptional() @IsString() country?: string;
   @ApiPropertyOptional({
     example: '3550308',
-    description: 'Incidence municipality (7 digits, IBGE code), when known.',
+    description:
+      'IBGE code of the customer city, 7 digits (DPS cMun). Required when the ISS is withheld.',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{7}$/)
+  cityCode?: string;
+  @ApiPropertyOptional({
+    example: '3550308',
+    description:
+      'Incidence municipality (7 digits, IBGE code), when known. Used as the city code when `cityCode` is not sent.',
   })
   @IsOptional()
   @IsString()
@@ -157,8 +188,8 @@ export class CustomerDto {
   email?: string;
   @IsOptional()
   @ValidateNested()
-  @Type(() => CustomerAddressDto)
-  address?: CustomerAddressDto;
+  @Type(() => InvoiceCustomerAddressDto)
+  address?: InvoiceCustomerAddressDto;
 
   @ApiPropertyOptional({
     type: ForeignCustomerDto,
