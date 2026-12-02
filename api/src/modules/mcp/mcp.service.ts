@@ -447,7 +447,9 @@ export class McpService {
     this.server.registerTool(
       NFSE_ISSUE_TOOL,
       this.wrapWithScopeCheck(
-        byType(createNfseIssueHandler(this.emissionRouter), {
+        byType(
+          createNfseIssueHandler(this.emissionRouter, this.calculationService),
+          {
           nfe: createNfeIssueHandler(this.nfe, 'nfe', this.emissionRouter),
           nfce: createNfeIssueHandler(this.nfe, 'nfce', this.emissionRouter),
         }),

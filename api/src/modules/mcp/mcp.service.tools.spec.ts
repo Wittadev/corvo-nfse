@@ -203,7 +203,7 @@ describe('McpService tool annotations', () => {
       expect(
         (tool?.inputSchema.properties as Record<string, unknown>).confirm,
       ).toBeDefined();
-      expect(tool?.description).toContain('confirm: true');
+      expect(tool?.description).toMatch(/confirm: true|confirmation_token/);
     }
   });
 });

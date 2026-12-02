@@ -13,14 +13,22 @@ const input = {
 const HINT =
   ' Sem créditos: use credits_purchase para gerar uma cobrança (Pix ou cartão) e payment_status para acompanhar.';
 
+async function runConfirmed(
+  handler: ReturnType<typeof createNfseIssueHandler>,
+  raw: Record<string, unknown>,
+) {
+  const preview = (await handler(raw, context)) as { confirmation_token: string };
+  return handler({ ...raw, confirmation_token: preview.confirmation_token }, context);
+}
+
 describe('nfse_issue out of credits', () => {
   it('suggests credits_purchase when credits run out', async () => {
     for (const name of ['InsufficientCreditsError', 'QuotaExceededError']) {
       const error = Object.assign(new Error('No credits'), { name });
       const emit = jest.fn().mockRejectedValue(error);
-      const failure = await createNfseIssueHandler({ emit })(
+      const failure = await runConfirmed(
+        createNfseIssueHandler({ emit }),
         input,
-        context,
       ).catch((e: Error) => e);
       expect((failure as Error).message).toBe(`No credits${HINT}`);
     }
@@ -29,7 +37,7 @@ describe('nfse_issue out of credits', () => {
   it('does not touch other errors', async () => {
     const emit = jest.fn().mockRejectedValue(new Error('Company not found'));
     await expect(
-      createNfseIssueHandler({ emit })(input, context),
+      runConfirmed(createNfseIssueHandler({ emit }), input),
     ).rejects.toThrow(/^Company not found$/);
   });
 
@@ -43,8 +51,10 @@ describe('nfse_issue out of credits', () => {
       name: 'InsufficientCreditsError',
     });
     const emit = jest.fn().mockRejectedValue(error);
+    const handler = tool.createNfseIssueHandler({ emit });
+    const preview = (await handler(input, context)) as { confirmation_token: string };
     await expect(
-      tool.createNfseIssueHandler({ emit })(input, context),
+      handler({ ...input, confirmation_token: preview.confirmation_token }, context),
     ).rejects.toThrow(/^No credits$/);
     jest.dontMock('@/shared/deployment-mode');
   });

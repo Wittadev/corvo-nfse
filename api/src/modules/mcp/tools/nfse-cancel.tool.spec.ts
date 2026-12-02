@@ -44,20 +44,29 @@ describe('nfse_cancel tool', () => {
     });
   });
 
-  it('delegates to InvoiceService.cancel in the caller tenant and environment', async () => {
+  it('delegates to InvoiceService.cancel in the caller tenant and environment after confirmation_token', async () => {
     const cancel = jest.fn().mockResolvedValue({
       id: invoiceId,
       status: 'cancelling',
       cancelledAt: null,
     });
-    const handler = createNfseCancelHandler({ cancel, findById: jest.fn() });
+    const findById = jest.fn().mockResolvedValue(authorized);
+    const handler = createNfseCancelHandler({ cancel, findById });
+    const params = {
+      invoice_id: invoiceId,
+      reason: 'issue_error',
+      description: 'Valor informado incorretamente',
+    };
+    const preview = (await handler(params, ctx)) as {
+      confirmation_token: string;
+    };
+    expect(cancel).not.toHaveBeenCalled();
+
     await expect(
       handler(
         {
-          invoice_id: invoiceId,
-          reason: 'issue_error',
-          description: 'Valor informado incorretamente',
-          confirm: true,
+          ...params,
+          confirmation_token: preview.confirmation_token,
         },
         ctx,
       ),
@@ -66,10 +75,13 @@ describe('nfse_cancel tool', () => {
       status: 'cancelling',
       cancelled_at: null,
     });
-    expect(cancel).toHaveBeenCalledWith(invoiceId, 'tenant-1', 'test', {
-      reason: 'issue_error',
-      description: 'Valor informado incorretamente',
-    });
+    expect(cancel).toHaveBeenCalledWith(
+      invoiceId,
+      'tenant-1',
+      'test',
+      { reason: 'issue_error', description: 'Valor informado incorretamente' },
+      preview.confirmation_token,
+    );
   });
 
   it('describes cancelling an invoice that is still being issued', () => {

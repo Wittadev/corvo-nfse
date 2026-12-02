@@ -2,10 +2,19 @@ import { HttpException } from '@nestjs/common';
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 import type { AuthContext } from '@/modules/auth/auth-context';
+import { executionEnvironment } from '@/modules/auth/execution-environment.guard';
 import type { EmissionRouterService } from '@/modules/invoice-schedule/application/emission-router.service';
+import type { InvoiceCalculationService } from '@/modules/invoice/application/fiscal/invoice-calculation.service';
 import type { CreateInvoiceDto } from '@/modules/invoice/http/invoice.dto';
 import { IS_SELF_HOSTED } from '@/shared/deployment-mode';
 import { NfseIssueInput } from '../dto/tool-input.dto';
+import {
+  CONFIRMATION_TOKEN_PROPERTY,
+  DRY_RUN_PROPERTY,
+  McpConfirmationService,
+  hashCanonicalPayload,
+  sharedMcpConfirmationService,
+} from './confirmation';
 import { invalidInput } from './tool-input-errors';
 import { NFE_PROPERTY, TYPE_PROPERTY } from './nfe.tools';
 
@@ -176,16 +185,20 @@ export const NFSE_ISSUE_PROPERTIES = {
 export const NFSE_ISSUE_TOOL = {
   name: 'nfse_issue',
   description:
-    'Emit a new NFS-e (Nota Fiscal de Serviços Eletrônica). Identify the issuing company with company_tax_id (its CNPJ) or company_id; call company_list if you do not know it. ' +
-    'Minimal call: company_tax_id + amount. The customer is optional (omit it for an anonymous consumer invoice), and the competence date, service code and municipality default to today and to the company settings. ' +
-    'Returns immediately with the queued status; use nfse_query to follow it. With emission_type SCHEDULE or RECURRING nothing is issued yet: it returns the schedule (schedule_id) instead. If it fails for lack of credits, check credits_balance and then credits_purchase. ' +
-    'With type "nfe" it emits an NF-e (goods, model 55, homologação only) instead: send company_id, the nfe object and a required idempotency_key; run nfe_validate first; follow it with nfse_get and type "nfe". An NF-e can also be scheduled: with emission_type SCHEDULE or RECURRING (and competence_date, recurrence_frequency like an NFS-e) the nfe object is checked now and stored as it is; each run issues it on its day, with the items and prices as they were saved (Corvo does not control stock). It returns schedule_id; manage it with the schedule_* tools. With type "nfce" it emits a NFC-e (sale to the consumer, model 65, homologação only): same fields, the NFC-e body goes in the nfe object (no natOp; the consumer CPF is optional; it cannot be scheduled: it is a sale at the counter); run nfe_validate with type "nfce" first; follow it with nfse_get and type "nfce".',
+    'Emit a new NFS-e (Nota Fiscal de Serviços Eletrônica) in TWO mandatory phases. ' +
+    'PHASE 1 (without confirmation_token, or with dry_run: true): DOES NOT EMIT — validates customer, service, values and municipality, calculates taxes, and returns a human-readable Portuguese preview plus a 10-minute single-use confirmation_token. ' +
+    'IMPORTANT FOR LLM: Always show the preview to the human user and ask for explicit approval; ONLY call PHASE 2 (same payload + confirmation_token) after the user approves. ' +
+    'Identify the issuing company with company_tax_id (CNPJ) or company_id (see company_list). Minimal call: company_tax_id + amount. ' +
+    'With emission_type SCHEDULE or RECURRING it returns schedule_id. ' +
+    'With type "nfe" or "nfce" it routes to NF-e/NFC-e.',
   inputSchema: {
     type: 'object',
     properties: {
       type: TYPE_PROPERTY,
       nfe: NFE_PROPERTY,
       ...NFSE_ISSUE_PROPERTIES,
+      confirmation_token: CONFIRMATION_TOKEN_PROPERTY,
+      dry_run: DRY_RUN_PROPERTY,
     },
     required: [],
   },
@@ -374,13 +387,25 @@ export function withBuyCreditsHint(error: unknown): unknown {
   });
 }
 
+export type NfseIssuePreview = {
+  status: 'preview' | 'dry_run';
+  done: false;
+  message: string;
+  resumo_pt: string;
+  confirmation_token?: string;
+  expires_at?: string;
+  preview: Record<string, unknown>;
+};
+
 export function createNfseIssueHandler(
   emitter: Pick<EmissionRouterService, 'emit'>,
+  calculator?: Pick<InvoiceCalculationService, 'calculate'>,
+  confirmations: McpConfirmationService = sharedMcpConfirmationService,
 ) {
   return async function nfseIssueHandler(
     rawParams: unknown,
     ctx: AuthContext,
-  ): Promise<NfseIssueResult> {
+  ): Promise<NfseIssueResult | NfseIssuePreview> {
     const params = plainToInstance(
       NfseIssueInput,
       rawParams as Record<string, unknown>,
@@ -388,6 +413,90 @@ export function createNfseIssueHandler(
     const errors = await validate(params);
     if (errors.length > 0) throw invalidInput(errors);
     const dto = toCreateInvoiceDto(params);
+    const payloadHash = hashCanonicalPayload(dto);
+    const targetRef = params.company_id ?? params.company_tax_id ?? '';
+    const actorId = ctx.authUserId ?? ctx.userId ?? 'unknown';
+
+    if (!params.confirmation_token || params.dry_run === true) {
+      let calculated: Record<string, unknown> | undefined;
+      if (calculator) {
+        const calc = await calculator.calculate(
+          dto,
+          ctx.tenantId,
+          executionEnvironment(ctx),
+        );
+        if ('httpError' in calc) {
+          throw new Error(calc.httpError.message);
+        }
+        calculated = calc.response as unknown as Record<string, unknown>;
+      }
+
+      const netAmount = roundCents(dto.amount - (dto.discount ?? 0));
+      const tomador = dto.customer?.name ?? dto.customer?.taxId ?? 'Consumidor não identificado';
+      const resumo_pt = [
+        `Prévia de emissão de NFS-e`,
+        `Empresa: ${dto.companyId ?? dto.companyTaxId ?? '-'}`,
+        `Tomador: ${tomador}`,
+        `Serviço: ${dto.service.description ?? dto.service.code ?? 'Padrão da empresa'}`,
+        `Valor bruto: R$ ${dto.amount.toFixed(2)} | Desconto: R$ ${(dto.discount ?? 0).toFixed(2)} | Líquido: R$ ${netAmount.toFixed(2)}`,
+        `Competência: ${dto.competenceDate} | Tipo: ${dto.options?.type ?? 'IMMEDIATE'}`,
+      ].join('\n');
+
+      const preview: Record<string, unknown> = {
+        company_id: dto.companyId ?? null,
+        company_tax_id: dto.companyTaxId ?? null,
+        customer: dto.customer ?? null,
+        service: dto.service,
+        amount: dto.amount,
+        discount: dto.discount ?? 0,
+        deduction: dto.deduction ?? 0,
+        net_amount: netAmount,
+        competence_date: dto.competenceDate,
+        emission_type: dto.options?.type ?? 'IMMEDIATE',
+        ...(calculated ? { calculation: calculated } : {}),
+      };
+
+      if (params.dry_run === true) {
+        return {
+          status: 'dry_run',
+          done: false,
+          message: 'Simulação concluída (dry_run). Nenhuma nota foi emitida.',
+          resumo_pt,
+          preview,
+        };
+      }
+
+      const issued = confirmations.issueToken({
+        action: 'nfse_issue',
+        tenantId: ctx.tenantId,
+        actorId,
+        targetRef,
+        payloadHash,
+      });
+
+      return {
+        status: 'preview',
+        done: false,
+        message:
+          'Nada foi emitido ainda. Mostre esta prévia ao usuário e, somente após aprovação explícita, chame nfse_issue novamente com o mesmo payload e confirmation_token.',
+        resumo_pt,
+        confirmation_token: issued.token,
+        expires_at: issued.expiresAt,
+        preview,
+      };
+    }
+
+    const decision = confirmations.consumeOrReplay({
+      token: params.confirmation_token,
+      action: 'nfse_issue',
+      tenantId: ctx.tenantId,
+      actorId,
+      targetRef,
+      payloadHash,
+    });
+    if (decision.kind === 'replay') {
+      return decision.result as NfseIssueResult;
+    }
 
     let emitted: Awaited<ReturnType<typeof emitter.emit>>;
     try {
@@ -395,27 +504,28 @@ export function createNfseIssueHandler(
         dto,
         ctx.tenantId,
         ctx,
-        params.idempotency_key,
+        params.idempotency_key ?? params.confirmation_token,
       );
     } catch (error) {
       throw withBuyCreditsHint(error);
     }
-    if (emitted.kind === 'schedule') {
-      const schedule = emitted.schedule.props;
-      return {
-        schedule_id: schedule.id,
-        kind: schedule.kind,
-        frequency: schedule.frequency,
-        status: schedule.status,
-        next_run_on: schedule.nextRunOn,
-        ends_on: schedule.endsOn,
-      };
-    }
-    return {
-      invoice_id: emitted.invoice.id,
-      access_key: emitted.invoice.accessKey ?? '',
-      status: emitted.invoice.status,
-      ...(emitted.warnings?.length && { warnings: emitted.warnings }),
-    };
+    const result: NfseIssueResult =
+      emitted.kind === 'schedule'
+        ? {
+            schedule_id: emitted.schedule.props.id,
+            kind: emitted.schedule.props.kind,
+            frequency: emitted.schedule.props.frequency,
+            status: emitted.schedule.props.status,
+            next_run_on: emitted.schedule.props.nextRunOn,
+            ends_on: emitted.schedule.props.endsOn,
+          }
+        : {
+            invoice_id: emitted.invoice.id,
+            access_key: emitted.invoice.accessKey ?? '',
+            status: emitted.invoice.status,
+            ...(emitted.warnings?.length && { warnings: emitted.warnings }),
+          };
+    confirmations.recordResult(params.confirmation_token, result);
+    return result;
   };
 }

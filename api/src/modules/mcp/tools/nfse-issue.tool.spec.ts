@@ -8,7 +8,11 @@ describe('MCP invoice fiscal defaults', () => {
       kind: 'invoice',
       invoice: { id: 'invoice-1', status: 'queued' },
     });
-    const handler = createNfseIssueHandler({ emit });
+    const rawHandler = createNfseIssueHandler({ emit });
+    const handler = async (raw: Record<string, unknown>, c: AuthContext) => {
+      const preview = (await rawHandler(raw, c)) as { confirmation_token: string };
+      return rawHandler({ ...raw, confirmation_token: preview.confirmation_token }, c);
+    };
     const context = {
       tenantId: 'tenant-1',
       executionEnvironment: 'test',
@@ -31,7 +35,7 @@ describe('MCP invoice fiscal defaults', () => {
       }),
       'tenant-1',
       context,
-      undefined,
+      expect.stringMatching(/^mcf_/),
     );
     await handler(
       { ...input, service_code: '010201', municipality_code: '3170206' },
@@ -48,7 +52,7 @@ describe('MCP invoice fiscal defaults', () => {
       }),
       'tenant-1',
       context,
-      undefined,
+      expect.stringMatching(/^mcf_/),
     );
   });
 });
@@ -63,7 +67,11 @@ describe('nfse_issue simple inputs', () => {
       kind: 'invoice',
       invoice: { id: 'invoice-1', accessKey: null, status: 'queued' },
     });
-    const handler = createNfseIssueHandler({ emit });
+    const rawHandler = createNfseIssueHandler({ emit });
+    const handler = async (raw: Record<string, unknown>, c: AuthContext) => {
+      const preview = (await rawHandler(raw, c)) as { confirmation_token: string };
+      return rawHandler({ ...raw, confirmation_token: preview.confirmation_token }, c);
+    };
     return { emit, handler };
   };
   const dtoOf = (emit: jest.Mock): Record<string, unknown> =>
@@ -321,7 +329,12 @@ describe('nfse_issue scheduling', () => {
     const emit = jest
       .fn()
       .mockResolvedValue({ kind: 'schedule', schedule: scheduleOf() });
-    return { emit, handler: createNfseIssueHandler({ emit }) };
+    const rawHandler = createNfseIssueHandler({ emit });
+    const handler = async (raw: Record<string, unknown>, c: AuthContext) => {
+      const preview = (await rawHandler(raw, c)) as { confirmation_token: string };
+      return rawHandler({ ...raw, confirmation_token: preview.confirmation_token }, c);
+    };
+    return { emit, handler };
   };
   const base = {
     company_tax_id: '11.222.333/0001-81',

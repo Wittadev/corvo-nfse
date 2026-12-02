@@ -148,6 +148,8 @@ export class NfseIssueInput {
 
   @IsOptional() @IsString() external_id?: string;
   @IsOptional() @IsString() idempotency_key?: string;
+  @IsOptional() @IsString() confirmation_token?: string;
+  @IsOptional() @IsBoolean() dry_run?: boolean;
 }
 
 export class CompanyListInput {
@@ -236,6 +238,8 @@ export class NfseCancelInput {
   @MaxLength(CANCELLATION_DESCRIPTION_MAX)
   description?: string;
   @IsOptional() @IsBoolean() confirm?: boolean;
+  @IsOptional() @IsString() confirmation_token?: string;
+  @IsOptional() @IsBoolean() dry_run?: boolean;
 }
 
 export class NfseIssueBatchInput {
@@ -248,6 +252,8 @@ export class NfseIssueBatchInput {
   @ArrayMaxSize(50)
   invoices!: unknown[];
   @IsOptional() @IsBoolean() confirm?: boolean;
+  @IsOptional() @IsString() confirmation_token?: string;
+  @IsOptional() @IsBoolean() dry_run?: boolean;
 }
 
 export class ScheduleListInput {
@@ -314,6 +320,8 @@ export class ImportIdInput {
 
 export class ImportEmitInput extends ImportIdInput {
   @IsOptional() @IsBoolean() confirm?: boolean;
+  @IsOptional() @IsString() confirmation_token?: string;
+  @IsOptional() @IsBoolean() dry_run?: boolean;
 }
 
 export class ImportRowsInput extends ImportIdInput {
@@ -345,6 +353,8 @@ export class CustomerDeleteInput {
 
 export class CustomerDeleteConfirmInput extends CustomerDeleteInput {
   @IsOptional() @IsBoolean() confirm?: boolean;
+  @IsOptional() @IsString() confirmation_token?: string;
+  @IsOptional() @IsBoolean() dry_run?: boolean;
 }
 
 export class CustomerAddressInput {
@@ -390,4 +400,6 @@ export class NfseSubstituteInput {
   @IsOptional() @IsString() @MaxLength(60) purchase_order?: string;
   @IsOptional() @IsString() @MaxLength(2000) notes?: string;
   @IsOptional() @IsBoolean() confirm?: boolean;
+  @IsOptional() @IsString() confirmation_token?: string;
+  @IsOptional() @IsBoolean() dry_run?: boolean;
 }
