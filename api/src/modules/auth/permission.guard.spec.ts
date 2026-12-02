@@ -5,7 +5,10 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { RoutePermissionService } from './application/route-permission.service';
-import { permissionsForApiKeyScope } from './application/auth-context.service';
+import {
+  permissionsForApiKeyScope,
+  permissionsForApiKeyScopes,
+} from './application/auth-context.service';
 import { PermissionGuard } from './permission.guard';
 import {
   PERMISSION_DENIED_AS,
@@ -243,5 +246,35 @@ describe('PermissionGuard', () => {
     expect(check('invoices_view', 'nfse.invoices.view')).toBe(true);
     expect(check('invoices_read_write', 'nfse.invoices.cancel')).toBe(true);
     expect(check('full_access', 'webhooks.manage')).toBe(true);
+  });
+
+  it('grants union of permissions when an API key has multiple scopes and denies missing ones', () => {
+    const perms = permissionsForApiKeyScopes(['nfse:ler', 'nfse:emitir']);
+    const check = (required: string) => {
+      const reflector = {
+        getAllAndOverride: jest.fn((key: string) =>
+          key === REQUIRED_TENANT_PERMISSION ? required : false,
+        ),
+      } as unknown as Reflector;
+      const guard = new PermissionGuard(reflector, new RoutePermissionService());
+      return guard.canActivate(
+        createContext({
+          authContext: {
+            authUserId: 'api-key',
+            userId: 'api-key',
+            tenantId: 'tenant-1',
+            activeTenantId: 'tenant-1',
+            role: 'admin',
+            principalType: 'api_key',
+            permissions: perms,
+            isPlatformAdmin: false,
+          },
+        }),
+      );
+    };
+
+    expect(check('nfse.invoices.view')).toBe(true);
+    expect(check('nfse.invoices.issue')).toBe(true);
+    expect(() => check('nfse.invoices.cancel')).toThrow(ForbiddenException);
   });
 });

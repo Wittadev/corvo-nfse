@@ -77,6 +77,14 @@ export function requiredScopeForPermission(
   return PERMISSION_TO_SCOPE[permission] ?? permission;
 }
 
+export function normalizeApiKeyScopes(
+  scopes?: readonly ApiKeyScope[],
+  fallback?: ApiKeyScope,
+): ApiKeyScope[] {
+  const list = scopes && scopes.length > 0 ? scopes : fallback ? [fallback] : [];
+  return [...new Set(list)];
+}
+
 export type ApiKey = {
   id: string;
   tenantId: string;
@@ -85,6 +93,7 @@ export type ApiKey = {
   keyPrefix: string;
   keyHash: string;
   scope: ApiKeyScope;
+  scopes?: ApiKeyScope[];
   /** Member who created the key; null for keys made before this was recorded. */
   createdByUserId?: string;
   expiresAt?: Date;

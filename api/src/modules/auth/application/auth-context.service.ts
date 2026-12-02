@@ -4,6 +4,7 @@ import {
   ApiKeyEnvironment,
   ApiKeyScope,
   GranularApiKeyScope,
+  normalizeApiKeyScopes,
   translateLegacyScope,
 } from '../domain/api-key';
 import {
@@ -120,10 +121,13 @@ export class AuthContextService {
    */
   buildForApiKey(
     tenantId: string,
-    scope: ApiKeyScope,
+    scopeOrScopes: ApiKeyScope | readonly ApiKeyScope[],
     environment: ApiKeyEnvironment = 'live',
   ): AuthContext {
-    const permissions = permissionsForApiKeyScope(scope);
+    const apiKeyScopes = Array.isArray(scopeOrScopes)
+      ? normalizeApiKeyScopes(scopeOrScopes)
+      : [scopeOrScopes as ApiKeyScope];
+    const permissions = permissionsForApiKeyScopes(apiKeyScopes);
     return {
       principalType: 'api_key',
       authUserId: 'api-key',
@@ -138,6 +142,7 @@ export class AuthContextService {
       permissions,
       isPlatformAdmin: false,
       membershipStatus: 'active',
+      apiKeyScopes,
       apiKeyEnvironment: environment,
     };
   }
@@ -184,6 +189,18 @@ const GRANULAR_SCOPE_PERMISSIONS: Record<
   'clientes:escrever': ['nfse.customers.view', 'nfse.customers.manage'],
   'webhooks:gerenciar': ['webhooks.view', 'webhooks.manage'],
 };
+
+export function permissionsForApiKeyScopes(
+  scopes: readonly ApiKeyScope[],
+): TenantPermission[] {
+  const set = new Set<TenantPermission>();
+  for (const scope of scopes) {
+    for (const perm of permissionsForApiKeyScope(scope)) {
+      set.add(perm);
+    }
+  }
+  return [...set];
+}
 
 export function permissionsForApiKeyScope(
   scope: ApiKeyScope,

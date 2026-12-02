@@ -37,6 +37,9 @@ export class ApiKeyOrmEntity {
   @Column({ type: 'varchar', length: 50 })
   scope!: string;
 
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  scopes!: string[];
+
   @Column({ name: 'created_by_user_id', type: 'uuid', nullable: true })
   createdByUserId?: string;
 

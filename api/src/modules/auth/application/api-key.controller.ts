@@ -36,6 +36,7 @@ export class ApiKeyController {
       name: body.name,
       environment: body.environment,
       scope: body.scope,
+      scopes: body.scopes,
       expiresAt: body.expiresAt ? new Date(body.expiresAt) : undefined,
     });
 

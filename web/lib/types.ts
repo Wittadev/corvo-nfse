@@ -1,7 +1,17 @@
 // Base types
 export type MessageStatus = "queued" | "sent" | "delivered" | "read" | "failed";
 export type TemplateStatus = "draft" | "pending" | "approved" | "rejected";
-export type KeyScope = "full_access" | "invoices_issue" | "invoices_view" | "invoices_read_write";
+export type KeyScope =
+  | "full_access"
+  | "nfse:emitir"
+  | "nfse:ler"
+  | "nfse:cancelar"
+  | "clientes:ler"
+  | "clientes:escrever"
+  | "webhooks:gerenciar"
+  | "invoices_issue"
+  | "invoices_view"
+  | "invoices_read_write";
 export type KeyEnvironment = "live" | "test";
 export type MessageType = "text" | "template" | "image" | "document";
 export type ChannelSlug = "whatsapp" | "sms" | "telegram";
@@ -27,7 +37,8 @@ export interface User {
 export interface CreateApiKeyInput {
   name: string;
   environment: KeyEnvironment;
-  scope: KeyScope;
+  scope?: KeyScope;
+  scopes?: KeyScope[];
   expiresAt?: string;
 }
 
@@ -36,6 +47,7 @@ export interface ApiKey {
   name: string;
   environment: KeyEnvironment;
   scope: KeyScope;
+  scopes?: KeyScope[];
   keyPrefix: string;
   lastUsedAt?: string;
   expiresAt?: string;

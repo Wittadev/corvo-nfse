@@ -9,11 +9,16 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import * as argon2 from 'argon2';
-import { ApiKey, ApiKeyEnvironment, ApiKeyScope } from '../domain/api-key';
+import {
+  ApiKey,
+  ApiKeyEnvironment,
+  ApiKeyScope,
+  normalizeApiKeyScopes,
+} from '../domain/api-key';
 import { IApiKeyRepository } from '../domain/api-key.repository';
 import { AuthContext } from '../auth-context';
 import { TenantPermissionDeniedError } from '../domain/errors';
-import { permissionsForApiKeyScope } from './auth-context.service';
+import { permissionsForApiKeyScopes } from './auth-context.service';
 
 const API_KEY_TOKEN_BYTE_LENGTH = 20;
 const API_KEY_LOOKUP_TOKEN_HEX_LENGTH = 12;
@@ -22,7 +27,8 @@ const API_KEY_FORMAT = /^corvo_(live|test)_([a-f0-9]{40})$/;
 export type CreateApiKeyInput = {
   name: string;
   environment: ApiKeyEnvironment;
-  scope: ApiKeyScope;
+  scope?: ApiKeyScope;
+  scopes?: ApiKeyScope[];
   expiresAt?: Date;
 };
 
@@ -48,7 +54,14 @@ export class ApiKeyService {
     authContext: AuthContext,
     input: CreateApiKeyInput,
   ): Promise<CreatedApiKeyResult> {
-    this.assertScopeWithinCreatorPermissions(authContext, input.scope);
+    const scopes = normalizeApiKeyScopes(input.scopes, input.scope);
+    if (scopes.length === 0) {
+      throw new TenantPermissionDeniedError('api_keys.manage');
+    }
+    this.assertScopeWithinCreatorPermissions(authContext, scopes);
+    const primaryScope = scopes.includes('full_access')
+      ? 'full_access'
+      : scopes[0];
     const random = randomBytes(API_KEY_TOKEN_BYTE_LENGTH).toString('hex');
     const prefix = this.buildPrefix(input.environment, random);
     const plaintext = `corvo_${input.environment}_${random}`;
@@ -61,7 +74,8 @@ export class ApiKeyService {
       environment: input.environment,
       keyPrefix: prefix,
       keyHash,
-      scope: input.scope,
+      scope: primaryScope,
+      scopes,
       createdByUserId:
         (authContext.principalType ?? 'tenant_member') === 'tenant_member'
           ? authContext.authUserId
@@ -88,13 +102,13 @@ export class ApiKeyService {
   /** A key can never grant more than the member who creates it already has. */
   private assertScopeWithinCreatorPermissions(
     authContext: AuthContext,
-    scope: ApiKeyScope,
+    scopes: readonly ApiKeyScope[],
   ): void {
     const isTenantAdmin =
       (authContext.principalType ?? 'tenant_member') === 'tenant_member' &&
       authContext.role === 'admin';
     if (isTenantAdmin) return;
-    const missing = permissionsForApiKeyScope(scope).find(
+    const missing = permissionsForApiKeyScopes(scopes).find(
       (permission) => !authContext.permissions.includes(permission),
     );
     if (missing) throw new TenantPermissionDeniedError(missing);

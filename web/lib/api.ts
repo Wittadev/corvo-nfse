@@ -160,7 +160,7 @@ export const auth = {
 };
 export const apiKeys = {
   list: async (params: PageParams = {}) => toPage(await request<ListBody<ApiKey>>(`/auth/api-keys${query(params)}`)),
-  create: async (data: { name: string; environment: string; scope: string; expiresAt?: string }) => unwrap(await request<Envelope<ApiKeyCreated>>("/auth/api-keys", json(data))),
+  create: async (data: { name: string; environment: string; scope?: string; scopes?: string[]; expiresAt?: string }) => unwrap(await request<Envelope<ApiKeyCreated>>("/auth/api-keys", json(data))),
   delete: async (id: string) => unwrap(await request<Envelope<{ deleted: boolean }>>(`/auth/api-keys/${idPath(id)}`, { method: "DELETE" })),
 };
 /** Account audit trail (admins only). The wire already uses camelCase; only the filter name is snake_case. */

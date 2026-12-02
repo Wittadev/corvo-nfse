@@ -55,6 +55,27 @@ export default function ApiKeysPage() {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState("never");
+  const [selectedScopes, setSelectedScopes] = useState<KeyScope[]>(["nfse:ler", "nfse:emitir", "clientes:ler"]);
+
+  const SCOPE_PRESETS: Array<{ label: string; scopes: KeyScope[] }> = [
+    { label: "Somente leitura", scopes: ["nfse:ler", "clientes:ler"] },
+    { label: "Emissor (ler + emitir)", scopes: ["nfse:ler", "nfse:emitir", "clientes:ler"] },
+    { label: "Completo", scopes: ["full_access"] },
+  ];
+
+  function toggleScope(value: KeyScope) {
+    setSelectedScopes((prev) => {
+      if (value === "full_access") {
+        return prev.includes("full_access") ? ["nfse:ler"] : ["full_access"];
+      }
+      const withoutFull = prev.filter((s) => s !== "full_access");
+      if (withoutFull.includes(value)) {
+        const next = withoutFull.filter((s) => s !== value);
+        return next.length > 0 ? next : withoutFull;
+      }
+      return [...withoutFull, value];
+    });
+  }
 
   // Newly created key (shown once)
   const [newKey, setNewKey] = useState<{ apiKey: string; name: string; createdAt: string } | null>(null);
@@ -95,7 +116,7 @@ export default function ApiKeysPage() {
     const formData = new FormData(form);
     const name = (formData.get("name") as string).trim();
     const environment = formData.get("environment") as KeyEnvironment;
-    const scope = formData.get("scope") as KeyScope;
+    const scopes = selectedScopes.length > 0 ? selectedScopes : (["nfse:ler"] as KeyScope[]);
 
     if (!name) return;
 
@@ -103,10 +124,11 @@ export default function ApiKeysPage() {
     setCreateError(null);
 
     try {
-      const body: { name: string; environment: string; scope: string; expiresAt?: string } = {
+      const body: { name: string; environment: string; scope: string; scopes: string[]; expiresAt?: string } = {
         name,
         environment,
-        scope,
+        scope: scopes[0],
+        scopes,
       };
       const exp = computeExpiresAt(expiresAt);
       if (exp) body.expiresAt = exp;
@@ -115,7 +137,7 @@ export default function ApiKeysPage() {
       if (posthogConfigured) {
         posthog.capture("api_key_created", {
           environment,
-          scope,
+          scope: scopes.join(","),
           expiration_days: expiresAt === "never" ? null : Number(expiresAt),
         });
       }
@@ -186,7 +208,18 @@ export default function ApiKeysPage() {
     {
       id: "scope",
       header: t("table.scope"),
-      cell: (k) => <span className="font-mono text-[12px] text-text-2">{k.scope.replace("_", " ")}</span>,
+      cell: (k) => {
+        const list = k.scopes && k.scopes.length > 0 ? k.scopes : [k.scope];
+        return (
+          <div className="flex flex-wrap gap-1">
+            {list.map((s) => (
+              <span key={s} className="rounded bg-surface-alt px-1.5 py-0.5 font-mono text-[11.5px] text-text-2">
+                {s}
+              </span>
+            ))}
+          </div>
+        );
+      },
     },
     {
       id: "lastUsed",
@@ -347,24 +380,44 @@ export default function ApiKeysPage() {
             <legend className="field-label mb-1.5">
               {t("modal.scope")} <span className="text-danger">{t("modal.nameRequired")}</span>
             </legend>
+            <div className="mb-1 flex flex-wrap gap-1.5">
+              {SCOPE_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setSelectedScopes(preset.scopes)}
+                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-text-2 transition-colors hover:bg-hover hover:text-text cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {[
+              {([
                 "full_access",
-                "nfse:emitir",
                 "nfse:ler",
+                "nfse:emitir",
                 "nfse:cancelar",
                 "clientes:ler",
                 "clientes:escrever",
                 "webhooks:gerenciar",
-              ].map((scopeValue) => (
-                <label key={scopeValue} className="choice">
-                  <input type="radio" name="scope" value={scopeValue} defaultChecked={scopeValue === "full_access"} className="h-4 w-4 accent-[var(--accent)]" />
-                  <span className="flex flex-col">
-                    <span className="text-[13.5px] text-text">{t(`scopes.${scopeValue}.label`)}</span>
-                    <span className="text-[12px] text-text-4">{t(`scopes.${scopeValue}.description`)}</span>
-                  </span>
-                </label>
-              ))}
+              ] as KeyScope[]).map((scopeValue) => {
+                const checked = selectedScopes.includes(scopeValue);
+                return (
+                  <label key={scopeValue} className="choice">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleScope(scopeValue)}
+                      className="h-4 w-4 accent-[var(--accent)]"
+                    />
+                    <span className="flex flex-col">
+                      <span className="text-[13.5px] text-text">{t(`scopes.${scopeValue}.label`)}</span>
+                      <span className="text-[12px] text-text-4">{t(`scopes.${scopeValue}.description`)}</span>
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 

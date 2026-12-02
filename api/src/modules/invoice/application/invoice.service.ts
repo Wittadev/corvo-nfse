@@ -20,6 +20,7 @@ import {
   Logger,
   NotFoundException,
   Inject,
+  OnModuleInit,
   ServiceUnavailableException,
   ConflictException,
   UnprocessableEntityException,
@@ -156,8 +157,18 @@ export interface InvoiceSubstitution {
 export const TEST_QUEUE_PENDING_LIMIT = 200;
 
 @Injectable()
-export class InvoiceService {
+export class InvoiceService implements OnModuleInit {
   private readonly logger = new Logger(InvoiceService.name);
+  private warnedMissingRedis = false;
+
+  onModuleInit(): void {
+    if (!this.redis && !this.warnedMissingRedis) {
+      this.warnedMissingRedis = true;
+      this.logger.warn(
+        'REDIS_CLIENT is not configured: cancel Idempotency-Key replay is disabled. Redis is required in production.',
+      );
+    }
+  }
 
   constructor(
     @Inject(INVOICE_REPOSITORY)

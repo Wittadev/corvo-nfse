@@ -40,6 +40,7 @@ export type AuthContext = {
   /** Set for MCP bearer tokens: the connection that issued the call. */
   mcpConnectionId?: string;
   scope?: string;
+  apiKeyScopes?: string[];
   /** The API credential determines the execution environment. */
   apiKeyEnvironment?: ExecutionEnvironment;
   executionEnvironment?: ExecutionEnvironment;

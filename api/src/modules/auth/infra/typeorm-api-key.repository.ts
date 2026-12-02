@@ -40,6 +40,11 @@ export class TypeormApiKeyRepository implements IApiKeyRepository {
   ) {}
 
   private toDomain(entity: ApiKeyOrmEntity): ApiKey {
+    const scope = entity.scope as ApiKey['scope'];
+    const scopes =
+      Array.isArray(entity.scopes) && entity.scopes.length > 0
+        ? (entity.scopes as ApiKey['scope'][])
+        : [scope];
     return {
       id: entity.id,
       tenantId: entity.tenantId,
@@ -47,7 +52,8 @@ export class TypeormApiKeyRepository implements IApiKeyRepository {
       environment: entity.environment as ApiKey['environment'],
       keyPrefix: entity.keyPrefix,
       keyHash: entity.keyHash,
-      scope: entity.scope as ApiKey['scope'],
+      scope,
+      scopes,
       createdByUserId: entity.createdByUserId ?? undefined,
       lastUsedAt: entity.lastUsedAt,
       expiresAt: entity.expiresAt,
@@ -97,6 +103,7 @@ export class TypeormApiKeyRepository implements IApiKeyRepository {
         keyPrefix: apiKey.keyPrefix,
         keyHash: apiKey.keyHash,
         scope: apiKey.scope,
+        scopes: apiKey.scopes ?? [apiKey.scope],
         createdByUserId: apiKey.createdByUserId,
         lastUsedAt: apiKey.lastUsedAt,
         expiresAt: apiKey.expiresAt,

@@ -75,7 +75,7 @@ export class ApiKeyGuard implements CanActivate {
     // Build a full auth context for the tenant that owns this key.
     const authContext = await this.authContextService.buildForApiKey(
       apiKey.tenantId,
-      apiKey.scope,
+      apiKey.scopes?.length ? apiKey.scopes : apiKey.scope,
       apiKey.environment,
     );
 
