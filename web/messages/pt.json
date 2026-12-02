@@ -1367,7 +1367,7 @@
       },
       "s20": {
         "title": "20. Contato e informações da empresa",
-        "content": "Para dúvidas sobre estes Termos, solicitações de privacidade, cobrança ou encerramento, escreva para contato@conceitotecnologia.com. A responsável pelo Serviço é Conceito Tecnologia, CNPJ 61.469.487/0001-40, com endereço na Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil."
+        "content": "Para dúvidas sobre estes Termos, solicitações de privacidade, cobrança ou encerramento, escreva para contato@SEU-DOMINIO. A responsável pelo Serviço é Conceito Tecnologia, CNPJ 61.469.487/0001-40, com endereço na Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil."
       }
     },
     "description": "Regras de uso do Conceito Fiscal para emissão de NFS-e: planos, renovação, consumo, cobrança, certificados e documentos fiscais."
@@ -1408,7 +1408,7 @@
     "disclosures": {
       "reporting": {
         "title": "Relato de vulnerabilidades",
-        "description": "Envie relatos para contato@conceitotecnologia.com com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
+        "description": "Envie relatos para contato@SEU-DOMINIO com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
       },
       "credentials": {
         "title": "Suspeita de acesso indevido",
@@ -2742,7 +2742,7 @@
       },
       "s11": {
         "title": "11. Contato",
-        "content": "Para solicitações e dúvidas sobre dados pessoais, escreva para contato@conceitotecnologia.com. Endereço para correspondência: Conceito Tecnologia, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil. Descreva sua relação com a conta ou com a empresa emissora; não envie senhas ou arquivos de certificado para esse contato."
+        "content": "Para solicitações e dúvidas sobre dados pessoais, escreva para contato@SEU-DOMINIO. Endereço para correspondência: Conceito Tecnologia, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil. Descreva sua relação com a conta ou com a empresa emissora; não envie senhas ou arquivos de certificado para esse contato."
       },
       "s12": {
         "title": "12. Atualizações deste Aviso",
@@ -2793,7 +2793,7 @@
       },
       "s10": {
         "title": "10. Transferências internacionais e contato",
-        "content": "Quando o tratamento envolver transferência internacional, as partes devem observar os mecanismos e as garantias exigidos pela LGPD e pela regulamentação aplicável. Este Aditivo, por si só, não substitui as cláusulas-padrão ou outro instrumento exigido para uma transferência específica. Solicitações sobre instruções, fornecedores, medidas de segurança ou transferências devem ser enviadas para contato@conceitotecnologia.com."
+        "content": "Quando o tratamento envolver transferência internacional, as partes devem observar os mecanismos e as garantias exigidos pela LGPD e pela regulamentação aplicável. Este Aditivo, por si só, não substitui as cláusulas-padrão ou outro instrumento exigido para uma transferência específica. Solicitações sobre instruções, fornecedores, medidas de segurança ou transferências devem ser enviadas para contato@SEU-DOMINIO."
       }
     }
   },
@@ -3206,7 +3206,7 @@
     "description": "O mesmo código aberto (licença AGPL-3.0). Rode no seu servidor ou use o nosso.",
     "cloud": {
       "name": "Conceito Fiscal Cloud",
-      "tagline": "Hospedada em fiscal.conceitotecnologia.com. A gente cuida do servidor.",
+      "tagline": "Hospedada em SEU-DOMINIO. A gente cuida do servidor.",
       "cta": "Começar na Cloud",
       "rows": {
         "price": "A partir de R$ 59,90/mês, no cartão ou no Pix.",
@@ -3664,7 +3664,7 @@
       },
       "opensource": {
         "q": "O Conceito Fiscal é código aberto? Posso rodar por conta própria?",
-        "a": "Sim. A API, o processador de notas e o painel são públicos no GitHub sob a AGPL-3.0. Você pode ler o código, rodar nos seus servidores com Docker Compose e abrir issues e pull requests. O serviço hospedado em fiscal.conceitotecnologia.com (Conceito Fiscal Cloud) roda o mesmo projeto e cuida de servidor, certificados A1, atualizações e cobrança por você. Rodando por conta própria é grátis: você paga só o seu servidor e cuida de e-mail, S3, HTTPS e atualizações.",
+        "a": "Sim. A API, o processador de notas e o painel são públicos no GitHub sob a AGPL-3.0. Você pode ler o código, rodar nos seus servidores com Docker Compose e abrir issues e pull requests. O serviço hospedado em SEU-DOMINIO (Conceito Fiscal Cloud) roda o mesmo projeto e cuida de servidor, certificados A1, atualizações e cobrança por você. Rodando por conta própria é grátis: você paga só o seu servidor e cuida de e-mail, S3, HTTPS e atualizações.",
         "link": "Ver o código no GitHub"
       }
     }

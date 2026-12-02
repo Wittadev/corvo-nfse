@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { auth, ApiError, type MagicLinkChallenge, type OAuthProvider, type OAuthProviders } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { API_URL } from "@/lib/seo";
 import { useCookieConsent } from "@/lib/consent";
 import { markPendingCompleteRegistration } from "@/lib/complete-registration";
 import { safeNextPath } from "@/lib/safe-next";
@@ -459,7 +460,7 @@ function LoginPageContent() {
                 <span className="text-[#8fd6a0]">&lt;sua-chave-de-integração&gt;</span>
               </div>
               <div className="mt-1.5 text-text-3">
-                <span className="text-text">curl</span> -X POST api.fiscal.conceitotecnologia.com/v1/invoices \
+                <span className="text-text">curl</span> -X POST {API_URL}/v1/invoices \
               </div>
               <div className="pl-4 text-text-3">
                 -H <span className="text-[#8fd6a0]">&quot;x-api-key: $CONCEITO_API_KEY&quot;</span>

@@ -51,7 +51,7 @@ describe('EmailService', () => {
           to: 'new@example.com',
           email: expect.objectContaining({
             subject: 'Sua conta no Conceito Fiscal está pronta',
-            html: expect.stringContaining('href="https://fiscal.conceitotecnologia.com/app"'),
+            html: expect.stringContaining('href="http://localhost:3000/app"'),
           }),
         }),
         expect.any(Object),
@@ -62,7 +62,7 @@ describe('EmailService', () => {
   describe('enqueueCreditsLow', () => {
     it('enqueues the credits-low template with the billing link', async () => {
       const withUrl = new EmailService(mockQueue, {
-        get: jest.fn().mockReturnValue('https://fiscal.conceitotecnologia.com/app'),
+        get: jest.fn().mockReturnValue('http://localhost:3000/app'),
       } as unknown as ConfigService);
 
       await withUrl.enqueueCreditsLow({
@@ -80,7 +80,7 @@ describe('EmailService', () => {
           to: 'admin@example.com',
           email: expect.objectContaining({
             html: expect.stringContaining(
-              'href="https://fiscal.conceitotecnologia.com/app/billing"',
+              'href="http://localhost:3000/app/billing"',
             ),
             text: expect.stringContaining('3 de 15'),
           }),
@@ -92,7 +92,7 @@ describe('EmailService', () => {
   describe('schedule notices', () => {
     const withUrl = () =>
       new EmailService(mockQueue, {
-        get: jest.fn().mockReturnValue('https://fiscal.conceitotecnologia.com/app'),
+        get: jest.fn().mockReturnValue('http://localhost:3000/app'),
       } as unknown as ConfigService);
 
     it('enqueues the retry notice with the schedules, the reason and both links', async () => {
@@ -111,7 +111,7 @@ describe('EmailService', () => {
           email: expect.objectContaining({
             text: expect.stringContaining('Acme Ltda (R$ 150,00)'),
             html: expect.stringContaining(
-              'href="https://fiscal.conceitotecnologia.com/app/billing"',
+              'href="http://localhost:3000/app/billing"',
             ),
           }),
         }),
@@ -133,7 +133,7 @@ describe('EmailService', () => {
           kind: 'schedule-paused',
           email: expect.objectContaining({
             html: expect.stringContaining(
-              'href="https://fiscal.conceitotecnologia.com/app/schedules"',
+              'href="http://localhost:3000/app/schedules"',
             ),
             text: expect.stringContaining('Acme Ltda'),
           }),

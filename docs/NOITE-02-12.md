@@ -28,6 +28,10 @@ Resumo de ponta a ponta do trabalho executado localmente na branch `feat/rebrand
    - Atualização de asserts antigos (`corvo.tech`, `Corvo`, `corvo_test_`) em `api/` e `web/`.
    - Correção de separadores de caminho no Windows (`path.basename` / POSIX `/` em `platform-admin.invariants.spec.ts`, `schema-org.test.ts` e CRLF em `kiwify.connector.spec.ts`).
    - Guarda explícita de plataforma (`hasOpenssl`) em `gov-proxy.integration.spec.ts` (2 testes pulados no Windows por ausência do binário `openssl`).
+10. **Passo B11 — Centralização de domínio e e-mails**:
+   - Fonte única de verdade na API (`api/src/infra/config/domain.config.ts`: `getAppOrigin`, `getAppUrl`, `getApiOrigin`, `getSupportEmail`, `getLogoUrl`) e no Web (`web/lib/seo.ts`: `SITE_URL`, `API_URL`, `CONTACT_EMAIL`, `SECURITY_EMAIL`; `web/lib/mcp-config.ts` deriva `MCP_SERVER_URL` de `API_URL`).
+   - Textos estáticos, OpenAPI, `llms.txt`, `/docs` e e-mails de contato/remetente usam placeholder `SEU-DOMINIO` / `contato@SEU-DOMINIO` / `noreply@SEU-DOMINIO`.
+   - Guardas de CI (`api/src/infra/config/domain.config.spec.ts` e `web/tests/no-hardcoded-domain.test.ts`) falham se `conceitotecnologia.com` voltar ao código.
 
 ## 2. Como testar localmente
 
@@ -52,6 +56,8 @@ cd api && npx jest --roots ../../examples --modulePaths ../node_modules
 
 ## 4. O que depende do Victor (ao acordar)
 
-- **Domínio definitivo**: substituir `SEU-DOMINIO` / `fiscal.conceitotecnologia.com` nos envs de produção (`PUBLIC_API_URL`, `NEXT_PUBLIC_MCP_URL`, `APP_URL`, CORS) e regenerar a OpenAPI (`cd api && npm run openapi:generate`) se o domínio final mudar.
+- **Domínio definitivo (subdomínio em `chatagentai`)**: definir as variáveis de ambiente abaixo em produção (`.env.example` de `api/`, `web/` e `deploy/` já documentam todas) e rodar `cd api && npm run openapi:generate` se quiser refletir o domínio na spec estática:
+  - **API (`api/.env.example`)**: `APP_URL`, `PUBLIC_API_URL`, `EMAIL_FROM`, `SUPPORT_EMAIL` (opcional: `WEEKLY_SUMMARY_FROM`, `WEEKLY_SUMMARY_REPLY_TO`).
+  - **Web (`web/.env.example`)**: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_MCP_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_SECURITY_EMAIL`.
 - **Redis em produção**: garantir `REDIS_CLIENT` ativo em produção (obrigatório para idempotência de cancelamento e para a 2ª fase do `confirmation_token` no MCP).
 - **Infraestrutura e terceiros**: configurar Resend (e-mail), S3/MinIO (XML/PDF), swap/VPS e executar deploy quando revisar a branch `feat/rebrand-conceito-fiscal`.

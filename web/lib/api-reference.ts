@@ -1,5 +1,6 @@
 import { DOC_GROUPS, getDocsTree } from "@/lib/docs/registry";
 import type { DocSlug, EndpointBlock, TableBlock } from "@/lib/docs/types";
+import { API_URL, SITE_URL } from "@/lib/seo";
 import type { SeoLocale } from "@/lib/seo";
 
 export const API_DOCS_PATH = "/api-docs";
@@ -38,7 +39,7 @@ export const API_DOCS_COPY: Record<SeoLocale, { title: string; description: stri
   pt: {
     title: "Referência da API de NFS-e",
     description: "Todos os endpoints da API REST da Corvo para emitir NFS-e: métodos, caminhos, códigos de status de sucesso e erros.",
-    intro: "Base URL: `https://api.fiscal.conceitotecnologia.com/v1`. Autenticação pelo header `X-API-Key`. Contrato completo em OpenAPI: `https://fiscal.conceitotecnologia.com/openapi.json`. Cada seção leva à página da documentação com parâmetros e exemplos.",
+    intro: `Base URL: \`${API_URL}/v1\`. Autenticação pelo header \`X-API-Key\`. Contrato completo em OpenAPI: \`${SITE_URL}/openapi.json\`. Cada seção leva à página da documentação com parâmetros e exemplos.`,
     errors: "Erros",
     method: "Método",
     endpoint: "Endpoint",
@@ -49,7 +50,7 @@ export const API_DOCS_COPY: Record<SeoLocale, { title: string; description: stri
   en: {
     title: "NFS-e API reference",
     description: "Every endpoint of the Corvo REST API to issue NFS-e: methods, paths, success status codes and errors.",
-    intro: "Base URL: `https://api.fiscal.conceitotecnologia.com/v1`. Authenticate with the `X-API-Key` header. Full contract in OpenAPI: `https://fiscal.conceitotecnologia.com/openapi.json`. Each section links to the docs page with parameters and examples.",
+    intro: `Base URL: \`${API_URL}/v1\`. Authenticate with the \`X-API-Key\` header. Full contract in OpenAPI: \`${SITE_URL}/openapi.json\`. Each section links to the docs page with parameters and examples.`,
     errors: "Errors",
     method: "Method",
     endpoint: "Endpoint",

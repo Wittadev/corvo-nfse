@@ -3,9 +3,10 @@
  * One function per email; the layout and blocks below keep them all alike.
  */
 
+import { getLogoUrl, getSupportEmail } from '@/infra/config/domain.config';
+
 /** E-mail de contato exibido nos e-mails; self-hosted pode trocar via SUPPORT_EMAIL. */
-export const supportEmail = (): string =>
-  process.env.SUPPORT_EMAIL?.trim() || 'contato@conceitotecnologia.com';
+export const supportEmail = (): string => getSupportEmail();
 
 export type RenderedEmail = {
   subject: string;
@@ -18,7 +19,6 @@ export type RenderedEmail = {
   headers?: Record<string, string>;
 };
 
-const LOGO_URL = 'https://fiscal.conceitotecnologia.com/icon-192.png';
 const GREEN = '#2383c4';
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 
@@ -87,7 +87,7 @@ export function emailLayout(
 <table role="presentation" width="100%" style="max-width:480px">
 ${
   logo
-    ? `<tr><td style="padding:0 0 16px"><img src="${LOGO_URL}" width="32" height="32" alt="Conceito Fiscal" style="vertical-align:middle;border-radius:8px"> <span style="vertical-align:middle;margin-left:8px;font-size:18px;font-weight:700;color:#18181b">Conceito Fiscal</span></td></tr>`
+    ? `<tr><td style="padding:0 0 16px"><img src="${getLogoUrl()}" width="32" height="32" alt="Conceito Fiscal" style="vertical-align:middle;border-radius:8px"> <span style="vertical-align:middle;margin-left:8px;font-size:18px;font-weight:700;color:#18181b">Conceito Fiscal</span></td></tr>`
     : ''
 }
 <tr><td style="padding:28px;background:#ffffff;border:1px solid #e4e4e7;border-radius:16px">${blocks.map((b) => b.html).join('')}</td></tr>
@@ -216,7 +216,7 @@ export function senderDisplayName(name: string | null | undefined): string {
 
 const NEEDS_QUOTING = /[()<>[\]:;@,."]/;
 
-/** `Greenflow <noreply@fiscal.conceitotecnologia.com>`; the name is quoted (RFC 5322) only when it has special characters. */
+/** `Conceito Fiscal <noreply@SEU-DOMINIO>`; the name is quoted (RFC 5322) only when it has special characters. */
 export function formatFromHeader(
   displayName: string | null | undefined,
   address: string,

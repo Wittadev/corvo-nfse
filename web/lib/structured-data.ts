@@ -2,7 +2,8 @@ import { SDKS } from "@/lib/sdks";
 import { SITE_NAME, SITE_URL, pageUrl, type SeoLocale } from "@/lib/seo";
 
 /** Public contact address, the same one the security page shows. */
-export const CONTACT_EMAIL = "contato@conceitotecnologia.com";
+import { CONTACT_EMAIL } from "@/lib/seo";
+export { CONTACT_EMAIL };
 
 const ORG_REF = { "@id": `${SITE_URL}/#organization` };
 

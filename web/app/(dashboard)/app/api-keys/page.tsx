@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DataTable, DataTableSkeleton, type Column } from "@/components/ui/data-table";
+import { API_URL } from "@/lib/seo";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
@@ -333,7 +334,7 @@ export default function ApiKeysPage() {
             <span className="text-text">
               &quot;X-API-KEY: <span className="text-accent">crv_live_****...****8f3a</span>&quot;
             </span>{" "}
-            <span className="text-text-3">https://api.fiscal.conceitotecnologia.com/v1/invoices</span>
+            <span className="text-text-3">{API_URL}/v1/invoices</span>
           </code>
         </pre>
       </Card>

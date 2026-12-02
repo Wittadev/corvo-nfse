@@ -4,14 +4,14 @@ import { isBot, proxy } from "@/proxy";
 import { localizedAlternates } from "@/lib/seo";
 
 const request = (path: string, headers: Record<string, string> = {}) =>
-  new NextRequest(`https://fiscal.conceitotecnologia.com${path}`, { headers });
+  new NextRequest(`http://localhost:3000${path}`, { headers });
 
 describe("locale proxy", () => {
   it("sends an apex root to www and the locale in one hop", () => {
     const response = proxy(new NextRequest("https://corvo.tech/"));
     expect(response.status).toBe(307);
     const loc = new URL(response.headers.get("location")!);
-    expect(loc.origin).toBe("https://fiscal.conceitotecnologia.com");
+    expect(loc.origin).toBe("http://localhost:3000");
     expect(loc.pathname).toBe("/pt");
   });
 
@@ -40,7 +40,7 @@ describe("locale proxy", () => {
   it("sends crawlers from the root to /pt with a permanent 308", () => {
     const response = proxy(request("/", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" }));
     expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe("https://fiscal.conceitotecnologia.com/pt");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/pt");
   });
 
   it("does not send a hreflang Link header that could disagree with the HTML", () => {
@@ -56,6 +56,6 @@ describe("locale proxy", () => {
   });
 
   it("uses /pt as x-default in the HTML alternates", () => {
-    expect(localizedAlternates("en", "").languages["x-default"]).toBe("https://fiscal.conceitotecnologia.com/pt");
+    expect(localizedAlternates("en", "").languages["x-default"]).toBe("http://localhost:3000/pt");
   });
 });

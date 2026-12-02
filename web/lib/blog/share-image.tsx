@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CLUSTER_LABEL } from "./types";
+import { SITE_URL } from "@/lib/seo";
 import { formatDate, getPost, readingMinutes } from "./registry";
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
@@ -43,7 +44,7 @@ export async function renderShareImage(slug: string): Promise<Response> {
               <img src={markSrc} width={44} height={44} alt="" />
               <div style={{ display: "flex", fontSize: 34, color: TEXT }}>Conceito Fiscal</div>
             </div>
-            <div style={{ display: "flex", fontSize: 26, color: MUTED }}>conceitotecnologia.com</div>
+            <div style={{ display: "flex", fontSize: 26, color: MUTED }}>{new URL(SITE_URL).host}</div>
           </div>
         </div>
       </div>

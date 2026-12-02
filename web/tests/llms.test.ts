@@ -11,8 +11,8 @@ describe("llms.txt and llms-full.txt", () => {
       const full = buildLlmsFull(locale);
       const tree = getDocsTree(locale)!;
       for (const slug of DOC_SLUGS) {
-        expect(index).toContain(`https://fiscal.conceitotecnologia.com/${locale}/docs/${slug})`);
-        expect(full).toContain(`Source: https://fiscal.conceitotecnologia.com/${locale}/docs/${slug}`);
+        expect(index).toContain(`http://localhost:3000/${locale}/docs/${slug})`);
+        expect(full).toContain(`Source: http://localhost:3000/${locale}/docs/${slug}`);
         expect(full).toContain(tree.pages[slug].title);
       }
     });
@@ -35,9 +35,9 @@ describe("llms.txt and llms-full.txt", () => {
   });
 
   it("cross-links the two languages and uses the Maven coordinate from the Java SDK pom", () => {
-    expect(buildLlmsTxt("en")).toContain("https://fiscal.conceitotecnologia.com/pt/llms.txt");
-    expect(buildLlmsTxt("pt")).toContain("https://fiscal.conceitotecnologia.com/llms.txt");
-    expect(buildLlmsTxt("pt")).toContain("https://fiscal.conceitotecnologia.com/pt/llms-full.txt");
+    expect(buildLlmsTxt("en")).toContain("http://localhost:3000/pt/llms.txt");
+    expect(buildLlmsTxt("pt")).toContain("http://localhost:3000/llms.txt");
+    expect(buildLlmsTxt("pt")).toContain("http://localhost:3000/pt/llms-full.txt");
     for (const locale of ["en", "pt"] as const) {
       expect(buildLlmsTxt(locale)).toContain("tech.corvo:corvo-nfse");
       expect(buildLlmsTxt(locale)).not.toContain("technology.corvo:corvo-nfse");
@@ -45,13 +45,13 @@ describe("llms.txt and llms-full.txt", () => {
   });
 
   it("only links to doc pages that exist", () => {
-    const linked = [...buildLlmsTxt("en").matchAll(/fiscal\.conceitotecnologia\.com\/en\/docs\/([a-z-]+)/g)].map((match) => match[1]);
+    const linked = [...buildLlmsTxt("en").matchAll(/localhost:3000\/en\/docs\/([a-z-]+)/g)].map((match) => match[1]);
     for (const slug of linked) expect(DOC_SLUGS).toContain(slug);
   });
 
   it("serves text/markdown", async () => {
     expect(rootIndex().headers.get("content-type")).toContain("text/markdown");
-    const response = await localeFull(new Request("https://fiscal.conceitotecnologia.com/pt/llms-full.txt"), { params: Promise.resolve({ locale: "pt" }) });
+    const response = await localeFull(new Request("http://localhost:3000/pt/llms-full.txt"), { params: Promise.resolve({ locale: "pt" }) });
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/markdown");
   });
@@ -68,7 +68,7 @@ describe("llms.txt and llms-full.txt", () => {
     it(`lists the 6 MCP clients and the legal links in ${locale}`, () => {
       const index = buildLlmsTxt(locale);
       for (const client of CLIENTS) expect(index).toContain(client);
-      for (const page of ["privacy", "terms", "dpa"]) expect(index).toContain(`https://fiscal.conceitotecnologia.com/${locale}/${page})`);
+      for (const page of ["privacy", "terms", "dpa"]) expect(index).toContain(`http://localhost:3000/${locale}/${page})`);
     });
 
     it(`says MEI and Simples Nacional only in ${locale}, matching the regime rule`, () => {

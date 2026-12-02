@@ -55,7 +55,9 @@ export type EnqueueSchedulePausedInput = {
   reason: string;
 };
 
-const DEFAULT_APP_URL = 'https://fiscal.conceitotecnologia.com/app';
+import { getAppUrl } from '@/infra/config/domain.config';
+
+const DEFAULT_APP_URL = getAppUrl();
 
 /** APP_URL may be the site origin or already end with /app; the pages live under /app/... */
 function appPage(appUrl: string, path: string): string {

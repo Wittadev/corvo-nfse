@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CorvoWordmark } from "@/components/ui/corvo-logo";
 import { rootMetadata } from "@/lib/root-metadata";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 // The app has two root layouts ([locale] and (dashboard)), so unmatched URLs use this page.
@@ -94,7 +95,7 @@ export default function NotFound() {
       <footer className="border-t border-border-soft px-6 sm:px-10 py-5">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <span className="font-mono text-xs text-text-4">
-            fiscal.conceitotecnologia.com
+            {new URL(SITE_URL).host}
           </span>
           <div className="flex items-center gap-1 font-mono text-xs text-text-4">
             <Link href="/pt/status" className="hover:text-text-2 transition-colors">Status</Link>

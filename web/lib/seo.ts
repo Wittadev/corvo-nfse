@@ -4,7 +4,12 @@ import type { Metadata } from "next";
  * Public origin. The apex (`https://corvo.tech`) already 301s here at the edge;
  * sitemaps, canonicals and in-app redirects must keep using this host.
  */
-export const SITE_URL = "https://fiscal.conceitotecnologia.com";
+export const DEFAULT_SITE_URL = "http://localhost:3000";
+export const DEFAULT_API_URL = "http://localhost:3001";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? DEFAULT_API_URL).replace(/\/+$/, "").replace(/\/v1$/, "");
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contato@SEU-DOMINIO";
+export const SECURITY_EMAIL = process.env.NEXT_PUBLIC_SECURITY_EMAIL ?? "seguranca@SEU-DOMINIO";
 export const SITE_NAME = "Conceito Fiscal";
 export const SEO_LOCALES = ["en", "pt"] as const;
 export type SeoLocale = (typeof SEO_LOCALES)[number];
@@ -12,7 +17,9 @@ export const DEFAULT_SEO_LOCALE: SeoLocale = "pt";
 /** Organization url: one value for both languages, because the @id is shared. */
 export const ORGANIZATION_URL = SITE_URL;
 /** Official profiles for schema.org sameAs. */
-export const ORGANIZATION_SAME_AS = ["https://www.conceitotecnologia.com"];
+export const ORGANIZATION_SAME_AS = [
+  process.env.NEXT_PUBLIC_ORGANIZATION_URL?.trim() || SITE_URL,
+];
 /** Social-sharing card (1200x630), used by Open Graph and Twitter. */
 export const OG_IMAGE_PATH = "/og-conceito-1200x630.png";
 

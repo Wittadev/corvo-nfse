@@ -8,11 +8,11 @@ const full: WeeklySummaryEmailInput = {
   name: 'Maria Souza',
   weekLabel: '21/11 – 27/11',
   attention: [
-    { text: '2 notas rejeitadas', url: 'https://fiscal.conceitotecnologia.com/app/invoices' },
+    { text: '2 notas rejeitadas', url: 'http://localhost:3000/app/invoices' },
     { text: 'Certificado A1 de Acme vence em 12 dias' },
   ],
-  dashboardUrl: 'https://fiscal.conceitotecnologia.com/app/',
-  unsubscribeUrl: 'https://fiscal.conceitotecnologia.com/unsubscribe?token=abc',
+  dashboardUrl: 'http://localhost:3000/app/',
+  unsubscribeUrl: 'http://localhost:3000/unsubscribe?token=abc',
   stats: {
     count: 47,
     total: 'R$ 38.420',
@@ -80,7 +80,7 @@ describe('weeklySummaryEmail', () => {
       '↑ 12% nas notas · ↓ 3% no valor vs. semana passada',
     );
     expect(text).toContain(
-      '· 2 notas rejeitadas → https://fiscal.conceitotecnologia.com/app/invoices',
+      '· 2 notas rejeitadas → http://localhost:3000/app/invoices',
     );
     expect(text).toContain('NFS-e: 47 · R$ 38.420,00');
     expect(text).toContain('Pedro');

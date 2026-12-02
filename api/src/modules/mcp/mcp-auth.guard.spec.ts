@@ -7,7 +7,7 @@ function ctxWithHeaders(headers: Record<string, string>): {
   req: Record<string, unknown>;
   resHeaders: Record<string, string>;
 } {
-  const req: Record<string, unknown> = { headers, protocol: 'https', get: () => 'api.fiscal.conceitotecnologia.com' };
+  const req: Record<string, unknown> = { headers, protocol: 'https', get: () => 'api.example.test' };
   const resHeaders: Record<string, string> = {};
   const res = { setHeader: (k: string, v: string) => { resHeaders[k] = v; } };
   const ctx = {

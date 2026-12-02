@@ -32,15 +32,15 @@ describe("start page", () => {
   it("is indexable with canonical and hreflang", async () => {
     const meta = await generateMetadata(params("en"));
     expect(meta.robots).toBeUndefined();
-    expect(meta.alternates?.canonical).toBe("https://fiscal.conceitotecnologia.com/en/start");
-    expect(meta.alternates?.languages).toMatchObject({ pt: "https://fiscal.conceitotecnologia.com/pt/start" });
+    expect(meta.alternates?.canonical).toBe("http://localhost:3000/en/start");
+    expect(meta.alternates?.languages).toMatchObject({ pt: "http://localhost:3000/pt/start" });
   });
 
   it("redirects /signup permanently to the start page", () => {
-    const root = proxy(new NextRequest("https://fiscal.conceitotecnologia.com/signup", { headers: { cookie: "NEXT_LOCALE=pt" } }));
+    const root = proxy(new NextRequest("http://localhost:3000/signup", { headers: { cookie: "NEXT_LOCALE=pt" } }));
     expect(root.status).toBe(308);
     expect(new URL(root.headers.get("location")!).pathname).toBe("/pt/start");
-    const en = proxy(new NextRequest("https://fiscal.conceitotecnologia.com/en/signup"));
+    const en = proxy(new NextRequest("http://localhost:3000/en/signup"));
     expect(new URL(en.headers.get("location")!).pathname).toBe("/en/start");
   });
 });

@@ -53,8 +53,8 @@ describe("schema.org", () => {
   });
 
   it("links the organization to its official profiles", () => {
-    expect(ORGANIZATION_SAME_AS).toContain("https://www.conceitotecnologia.com");
-    for (const url of ORGANIZATION_SAME_AS) expect(url).toMatch(/^https:\/\//);
+    expect(ORGANIZATION_SAME_AS).toContain("http://localhost:3000");
+    for (const url of ORGANIZATION_SAME_AS) expect(url).toMatch(/^https?:\/\//);
   });
 
   it("keeps one Organization url for both languages and no unverified X profile", () => {

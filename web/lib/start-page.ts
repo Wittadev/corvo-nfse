@@ -1,4 +1,4 @@
-import type { SeoLocale } from "@/lib/seo";
+import { API_URL, type SeoLocale } from "@/lib/seo";
 
 /** Copy for /[locale]/start. Free-plan wording comes from messages (FreeTrial) unchanged. */
 export interface StartCopy {
@@ -17,7 +17,7 @@ export interface StartCopy {
 export const START_PATH = "/start";
 export const SIGNUP_HREF = "/login?mode=signup";
 
-export const START_SNIPPET = `export BASE_URL='https://api.fiscal.conceitotecnologia.com/v1'
+export const START_SNIPPET = `export BASE_URL='${API_URL}/v1'
 export CONCEITO_API_KEY='cf_test_sua_chave'
 
 curl -X POST "$BASE_URL/invoices" \\

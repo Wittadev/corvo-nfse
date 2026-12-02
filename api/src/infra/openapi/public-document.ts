@@ -593,8 +593,8 @@ export function toPublicDocument(
       description: INFO_DESCRIPTION,
       contact: {
         name: 'Conceito Tecnologia',
-        email: 'contato@conceitotecnologia.com',
-        url: 'https://www.conceitotecnologia.com',
+        email: 'contato@SEU-DOMINIO',
+        url: 'https://SEU-DOMINIO',
       },
       license: {
         name: 'AGPL-3.0-only',

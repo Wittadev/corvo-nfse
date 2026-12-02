@@ -148,6 +148,7 @@ function redirectTo(request: NextRequest, pathname: string, status: 301 | 308) {
     const canonical = new URL(SITE_URL);
     target.protocol = canonical.protocol;
     target.hostname = canonical.hostname;
+    target.port = canonical.port;
   }
   // Defense in depth: a redirect only stays on the request host (or the canonical site).
   if (target.origin !== new URL(request.url).origin && target.origin !== new URL(SITE_URL).origin) {
@@ -166,6 +167,7 @@ function retargetApex(request: NextRequest, response: NextResponse) {
   const canonical = new URL(SITE_URL);
   target.protocol = canonical.protocol;
   target.hostname = canonical.hostname;
+  target.port = canonical.port;
   const redirected = NextResponse.redirect(target, response.status);
   for (const cookie of response.headers.getSetCookie()) redirected.headers.append("set-cookie", cookie);
   return redirected;

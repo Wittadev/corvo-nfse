@@ -72,10 +72,10 @@ export const post: BlogPost = {
       kind: "table",
       head: ["O quê", "Onde fica", "Para quê"],
       rows: [
-        ["Documentação em um arquivo só", "`https://fiscal.conceitotecnologia.com/llms-full.txt`", "O agente lê tudo de uma vez e escreve a integração"],
-        ["Índice curto", "`https://fiscal.conceitotecnologia.com/llms.txt`", "O agente abre só as páginas de que precisa"],
+        ["Documentação em um arquivo só", "`https://SEU-DOMINIO/llms-full.txt`", "O agente lê tudo de uma vez e escreve a integração"],
+        ["Índice curto", "`https://SEU-DOMINIO/llms.txt`", "O agente abre só as páginas de que precisa"],
         ["Contrato da API (OpenAPI)", "Link na [referência da API](/pt/api-docs)", "Gerar um cliente ou conferir o que o agente escreveu"],
-        ["Servidor MCP", "`https://api.fiscal.conceitotecnologia.com/mcp`", "O agente cadastra empresas, emite e consulta notas direto, numa conversa"],
+        ["Servidor MCP", "`https://api.SEU-DOMINIO/mcp`", "O agente cadastra empresas, emite e consulta notas direto, numa conversa"],
         ["Bibliotecas oficiais", "Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir e .NET", "Chamar a API sem montar as requisições à mão"],
         ["Chave de teste", "Começa com `cf_test_`", "Emitir notas sem valor fiscal, de graça"],
       ],
@@ -93,7 +93,7 @@ export const post: BlogPost = {
       kind: "code",
       label: "Prompt para colar no seu agente",
       language: "text",
-      code: "Leia https://fiscal.conceitotecnologia.com/llms-full.txt (a documentação da API de NFS-e do Conceito Fiscal) e integre a emissão de notas fiscais neste sistema de gestão. Cada estabelecimento cadastrado no meu sistema é uma empresa no Conceito Fiscal.\n\nMinha stack: [linguagem e framework]. Os estabelecimentos ficam em [tabela ou modelo], com CNPJ, razão social, regime tributário e município.\n\nO que construir:\n1. Quando o estabelecimento ativar a nota fiscal, cadastre a empresa no Conceito Fiscal (consulte os dados do CNPJ antes) e salve o id que o Conceito Fiscal devolver junto do estabelecimento.\n2. Crie a tela de envio do certificado A1 (arquivo e senha) e envie à Conceito Fiscal pela API. A senha nunca pode ser salva nem aparecer em log.\n3. Ao [fechar a comanda / concluir a venda], emita a NFS-e da empresa daquele estabelecimento, com os dados do cliente da venda.\n4. A emissão é assíncrona: salve o id da nota e atualize o status pelos avisos automáticos nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura). Mostre o status e o link do PDF na tela da venda.\n\nRegras:\n- Use só o ambiente de teste. Leia a chave da variável de ambiente CONCEITO_API_KEY (começa com cf_test_). Nunca escreva a chave no código, nos testes nem em commits.\n- Envie um Idempotency-Key montado com o id da venda, para que uma nova tentativa nunca crie uma segunda nota.\n- Trate os erros documentados, inclusive o de limite de empresas do plano.\n- Escreva testes com HTTP simulado. Não chame o ambiente de produção.\n\nNo fim, liste os arquivos que mudou e o que ainda preciso configurar.",
+      code: "Leia https://SEU-DOMINIO/llms-full.txt (a documentação da API de NFS-e do Conceito Fiscal) e integre a emissão de notas fiscais neste sistema de gestão. Cada estabelecimento cadastrado no meu sistema é uma empresa no Conceito Fiscal.\n\nMinha stack: [linguagem e framework]. Os estabelecimentos ficam em [tabela ou modelo], com CNPJ, razão social, regime tributário e município.\n\nO que construir:\n1. Quando o estabelecimento ativar a nota fiscal, cadastre a empresa no Conceito Fiscal (consulte os dados do CNPJ antes) e salve o id que o Conceito Fiscal devolver junto do estabelecimento.\n2. Crie a tela de envio do certificado A1 (arquivo e senha) e envie à Conceito Fiscal pela API. A senha nunca pode ser salva nem aparecer em log.\n3. Ao [fechar a comanda / concluir a venda], emita a NFS-e da empresa daquele estabelecimento, com os dados do cliente da venda.\n4. A emissão é assíncrona: salve o id da nota e atualize o status pelos avisos automáticos nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura). Mostre o status e o link do PDF na tela da venda.\n\nRegras:\n- Use só o ambiente de teste. Leia a chave da variável de ambiente CONCEITO_API_KEY (começa com cf_test_). Nunca escreva a chave no código, nos testes nem em commits.\n- Envie um Idempotency-Key montado com o id da venda, para que uma nova tentativa nunca crie uma segunda nota.\n- Trate os erros documentados, inclusive o de limite de empresas do plano.\n- Escreva testes com HTTP simulado. Não chame o ambiente de produção.\n\nNo fim, liste os arquivos que mudou e o que ainda preciso configurar.",
     },
     { kind: "h3", text: "Exemplo: emitir a nota de um estabelecimento" },
     {
@@ -104,7 +104,7 @@ export const post: BlogPost = {
       kind: "code",
       label: "Emitir uma NFS-e de teste para um estabelecimento",
       language: "bash",
-      code: "curl -X POST https://api.fiscal.conceitotecnologia.com/v1/invoices \\\n  -H \"X-API-Key: $CONCEITO_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Idempotency-Key: venda_2087\" \\\n  -d '{\n    \"companyTaxId\": \"12345678000195\",\n    \"amount\": 180,\n    \"competenceDate\": \"2026-11-27\",\n    \"externalId\": \"venda_2087\",\n    \"service\": { \"description\": \"Corte e escova\" },\n    \"customer\": {\n      \"taxId\": \"12345678909\",\n      \"name\": \"Maria Souza\",\n      \"email\": \"maria@exemplo.com.br\"\n    },\n    \"email\": true\n  }'",
+      code: "curl -X POST https://api.SEU-DOMINIO/v1/invoices \\\n  -H \"X-API-Key: $CONCEITO_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Idempotency-Key: venda_2087\" \\\n  -d '{\n    \"companyTaxId\": \"12345678000195\",\n    \"amount\": 180,\n    \"competenceDate\": \"2026-11-27\",\n    \"externalId\": \"venda_2087\",\n    \"service\": { \"description\": \"Corte e escova\" },\n    \"customer\": {\n      \"taxId\": \"12345678909\",\n      \"name\": \"Maria Souza\",\n      \"email\": \"maria@exemplo.com.br\"\n    },\n    \"email\": true\n  }'",
     },
     {
       kind: "p",

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   contact:
-    email: contato@conceitotecnologia.com
+    email: contato@SEU-DOMINIO
     name: Conceito Tecnologia
-    url: https://www.conceitotecnologia.com
+    url: https://SEU-DOMINIO
   description: >-
     Conceito Fiscal API — emissão de NFS-e, NF-e e NFC-e no padrão nacional (Conceito Tecnologia).
 

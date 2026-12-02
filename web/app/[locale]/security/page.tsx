@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CorvoWordmark } from "@/components/ui/corvo-logo";
-import { pageMetadata } from "@/lib/seo";
+import { CONTACT_EMAIL, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -131,10 +131,10 @@ export default async function SecurityPage({
           <p className="text-[14.5px]">
             {t("questions")}{" "}
             <a
-              href="mailto:contato@conceitotecnologia.com"
+              href={`mailto:${CONTACT_EMAIL}`}
               className="text-accent hover:underline"
             >
-              contato@conceitotecnologia.com
+              {CONTACT_EMAIL}
             </a>
           </p>
         </div>
