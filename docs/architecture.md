@@ -275,7 +275,7 @@ stateDiagram-v2
 | filas `*-test` | as mesmas rotinas, para notas de teste (homologação) | Cada fila de produção tem uma gêmea de teste, para um lote grande de teste nunca atrasar a produção (`TEST_QUEUE_CONCURRENCY`, padrão 2) | como a fila de produção |
 | `import-read`, `import-emit` | importação de planilha | Lê as linhas e cria as notas em blocos de 50 | — |
 | `docs-recovery` (a cada 5 min) | — | Rede de segurança: reenfileira a reconciliação de notas paradas há mais de 5 min em `processing` ou `reconciliation_required`, e o PDF de notas autorizadas sem documento (até 50 de cada por cliente) | 5 por job |
-| Webhooks (a cada 10 s) | `InvoiceWebhookPublisher` grava a entrega como `pending` | Entrega os webhooks assinados (`X-Corvo-Signature: sha256=…`) com timeout de 10 s. A primeira tentativa sai no próximo ciclo, até 10 s depois | 5: 0 s, 60 s, 160 s, 15 min, 30 min |
+| Webhooks (a cada 10 s) | `InvoiceWebhookPublisher` grava a entrega como `pending` | Entrega os webhooks assinados (`X-Conceito-Signature: t=…,v1=…`, `X-Conceito-Event-Id`, `X-Conceito-Event-Type`) com timeout de 10 s. A primeira tentativa sai no próximo ciclo, até 10 s depois | 5: 0 s, 60 s, 160 s, 15 min, 30 min |
 | `EventProcessorScheduler` (a cada 5 s) | integrações de venda | Ver [docs/integrations/architecture.md](integrations/architecture.md) | — |
 | Cobrança (de hora em hora) | — | Reconcilia a cobrança (`billing.reconcile`) | — |
 

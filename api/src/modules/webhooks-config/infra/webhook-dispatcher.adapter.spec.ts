@@ -2,6 +2,7 @@ import { createServer, Server } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { lookup as dnsLookup } from 'node:dns';
 import {
+  verifyWebhookSignature,
   WebhookDeliveryHttpError,
   WebhookDispatcherAdapter,
 } from './webhook-dispatcher.adapter';
@@ -13,7 +14,11 @@ jest.mock('node:dns', () => ({
   lookup: jest.fn(),
 }));
 
-const event = { id: 'evt', environment: 'test' } as unknown as WebhookEvent;
+const event = {
+  id: 'evt_123',
+  type: 'nfse.invoice.authorized',
+  environment: 'test',
+} as unknown as WebhookEvent;
 
 // Test-only adapter that skips the address check, so a local server can stand in for a public host.
 class PermissiveAdapter extends WebhookDispatcherAdapter {
@@ -30,7 +35,15 @@ class PermissiveAdapter extends WebhookDispatcherAdapter {
 describe('WebhookDispatcherAdapter', () => {
   let server: Server;
   let port: number;
-  let seen: { method?: string; sig?: string; body: string } | undefined;
+  let seen:
+    | {
+        method?: string;
+        sig?: string;
+        eventId?: string;
+        eventType?: string;
+        body: string;
+      }
+    | undefined;
   let respond: (res: import('node:http').ServerResponse) => void;
 
   beforeEach(async () => {
@@ -42,7 +55,9 @@ describe('WebhookDispatcherAdapter', () => {
       req.on('end', () => {
         seen = {
           method: req.method,
-          sig: String(req.headers['x-corvo-signature']),
+          sig: String(req.headers['x-conceito-signature']),
+          eventId: String(req.headers['x-conceito-event-id']),
+          eventType: String(req.headers['x-conceito-event-type']),
           body,
         };
         respond(res);
@@ -53,13 +68,37 @@ describe('WebhookDispatcherAdapter', () => {
   });
   afterEach(() => new Promise<void>((r) => server.close(() => r())));
 
-  it('posts the signed event and reports the status', async () => {
+  it('posts the signed event with timestamped HMAC and event headers', async () => {
     const adapter = new PermissiveAdapter();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const sig = adapter.sign(event, 'whsec_test', nowSec);
     await expect(
-      adapter.send(`http://hook.example:${port}/x`, event, 'abc'),
+      adapter.send(`http://hook.example:${port}/x`, event, sig),
     ).resolves.toEqual({ statusCode: 204 });
-    expect(seen).toMatchObject({ method: 'POST', sig: 'sha256=abc' });
-    expect(JSON.parse(seen!.body)).toMatchObject({ id: 'evt' });
+    expect(seen).toMatchObject({
+      method: 'POST',
+      sig,
+      eventId: 'evt_123',
+      eventType: 'nfse.invoice.authorized',
+    });
+    expect(seen!.sig).toMatch(/^t=\d+,v1=[0-9a-f]{64}$/);
+    expect(
+      verifyWebhookSignature(seen!.body, seen!.sig, 'whsec_test', 300, nowSec),
+    ).toBe(true);
+    expect(JSON.parse(seen!.body)).toMatchObject({ id: 'evt_123' });
+  });
+
+  it('verifyWebhookSignature rejects altered body, old timestamp, and wrong secret', () => {
+    const adapter = new PermissiveAdapter();
+    const t = 1_700_000_000;
+    const sig = adapter.sign(event, 'whsec_real', t);
+    const rawBody = JSON.stringify(event);
+
+    expect(verifyWebhookSignature(rawBody, sig, 'whsec_real', 300, t + 10)).toBe(true);
+    expect(verifyWebhookSignature(`${rawBody} `, sig, 'whsec_real', 300, t + 10)).toBe(false);
+    expect(verifyWebhookSignature(rawBody, sig, 'whsec_real', 300, t + 301)).toBe(false);
+    expect(verifyWebhookSignature(rawBody, sig, 'whsec_wrong', 300, t + 10)).toBe(false);
+    expect(verifyWebhookSignature(rawBody, undefined, 'whsec_real', 300, t)).toBe(false);
   });
 
   it('does not follow a redirect to an internal address (3xx fails the delivery)', async () => {

@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { createHmac } from 'crypto';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { WebhookValidationError } from '../domain/errors';
 import { WebhookEvent, WebhookEnvironment } from '../domain/webhook-event';
+import {
+  signWebhookPayload,
+  verifyWebhookSignature,
+} from '../domain/webhook-signature';
 import { isPrivateIp, safeLookup } from '../application/url-safety.validator';
+
+export { signWebhookPayload, verifyWebhookSignature };
 
 export class WebhookDeliveryHttpError extends Error {
   constructor(readonly statusCode: number) {
@@ -17,10 +22,21 @@ export class WebhookDeliveryHttpError extends Error {
 export class WebhookDispatcherAdapter {
   /** Overridable in tests; production always validates the connected address. */
   protected readonly lookup = safeLookup;
+  /** Caches the exact serialized body signed by `sign()` so `send()` never re-serializes. */
+  private readonly signedBodies = new WeakMap<
+    WebhookEvent,
+    { signature: string; rawBody: string }
+  >();
 
-  sign(event: WebhookEvent, secret: string): string {
-    const payload = JSON.stringify(event);
-    return createHmac('sha256', secret).update(payload).digest('hex');
+  sign(
+    event: WebhookEvent,
+    secret: string,
+    timestampSec?: number,
+  ): string {
+    const rawBody = JSON.stringify(event);
+    const { header } = signWebhookPayload(rawBody, secret, timestampSec);
+    this.signedBodies.set(event, { signature: header, rawBody });
+    return header;
   }
 
   /**
@@ -45,7 +61,11 @@ export class WebhookDispatcherAdapter {
       );
     }
 
-    const body = JSON.stringify(event);
+    const cached = this.signedBodies.get(event);
+    const body =
+      cached && cached.signature === signature
+        ? cached.rawBody
+        : JSON.stringify(event);
     const open = target.protocol === 'https:' ? httpsRequest : httpRequest;
 
     return new Promise((resolve, reject) => {
@@ -56,7 +76,9 @@ export class WebhookDispatcherAdapter {
           headers: {
             'Content-Type': 'application/json',
             'Content-Length': Buffer.byteLength(body),
-            'X-Corvo-Signature': `sha256=${signature}`,
+            'X-Conceito-Signature': signature,
+            'X-Conceito-Event-Id': event.id,
+            'X-Conceito-Event-Type': event.type,
             'X-Corvo-Environment': environment ?? event.environment,
           },
           lookup: this.lookup,
