@@ -42,6 +42,14 @@ function build(invoice: Invoice, stored?: Invoice, storage: unknown = {}) {
   const webhooks = { publish: jest.fn() };
   const findByIdAndTenantId = jest.fn().mockResolvedValue(invoice);
   const registerCancellationIntent = jest.fn().mockResolvedValue(true);
+  const redisStore = new Map<string, string>();
+  const redis = {
+    get: jest.fn(async (k: string) => redisStore.get(k) ?? null),
+    set: jest.fn(async (k: string, v: string) => {
+      redisStore.set(k, v);
+      return 'OK';
+    }),
+  };
   if (stored)
     findByIdAndTenantId
       .mockResolvedValueOnce(invoice)
@@ -60,8 +68,11 @@ function build(invoice: Invoice, stored?: Invoice, storage: unknown = {}) {
     webhooks as never,
     { isSimulated: (environment: string) => environment !== 'live' } as never,
     audit,
+    undefined as never,
+    undefined,
+    redis as never,
   );
-  return { service, lifecycle, webhooks, registerCancellationIntent, audit };
+  return { service, lifecycle, webhooks, registerCancellationIntent, audit, redis };
 }
 
 const fiscal = {
@@ -420,16 +431,18 @@ describe('InvoiceService.cancel with a note of another environment', () => {
     expect(lifecycle.transition).toHaveBeenCalled();
   });
 
-  it('replays the same cancel response when Idempotency-Key and body match', async () => {
+  it('replays the same cancel response via Redis when Idempotency-Key and body match', async () => {
     const invoice = invoiceIn('queued');
-    const { service, lifecycle } = build(invoice);
+    const { service, lifecycle, redis } = build(invoice);
     const body = { reason: 'erro_emissao' as const, description: 'Emissão duplicada pelo cliente' };
 
     const first = await service.cancel(invoice.id, tenantId, 'test', body, 'cancel-key-1');
     const second = await service.cancel(invoice.id, tenantId, 'test', body, 'cancel-key-1');
 
-    expect(second).toBe(first);
+    expect(second.id).toBe(first.id);
     expect(lifecycle.transition).toHaveBeenCalledTimes(1);
+    expect(redis.set).toHaveBeenCalledTimes(1);
+    expect(redis.get).toHaveBeenCalledTimes(2);
   });
 
   it('throws IdempotencyConflictError when Idempotency-Key is reused with a different body', async () => {

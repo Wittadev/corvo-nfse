@@ -1,4 +1,6 @@
 import { DownloadLinkService } from '@/modules/download-links/download-link.service';
+import type Redis from 'ioredis';
+import { REDIS_CLIENT } from '@/infra/redis/redis.constants';
 import { QUEUE_RETENTION } from '@/infra/redis/queue-retention';
 import { queueFor, queuesHolding } from '@/infra/redis/queue-routing';
 import { NfseProviderFactory } from '@/infra/external/nfse/nfse-provider.factory';
@@ -72,8 +74,7 @@ import { AccountAuditRecorder } from '@/modules/account-audit/domain/account-aud
 import { recordSafely } from '@/shared/audit/record-safely';
 
 const EMAIL_LIMIT_PER_MINUTE = 10;
-const CANCEL_IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
-const CANCEL_IDEMPOTENCY_MAX_ENTRIES = 5000;
+const CANCEL_IDEMPOTENCY_TTL_SEC = 24 * 60 * 60;
 
 function computeCancelHash(id: string, input: CancelInvoiceDto): string {
   return createHash('sha256')
@@ -176,6 +177,7 @@ export class InvoiceService {
     private readonly audit: AccountAuditRecorder,
     private readonly downloadLinks: DownloadLinkService,
     @Optional() private readonly rateLimiter?: RedisRateLimiter,
+    @Optional() @Inject(REDIS_CLIENT) private readonly redis?: Redis,
   ) {}
 
   async emit(
@@ -458,11 +460,6 @@ export class InvoiceService {
   }
 
   /** Local for a queued invoice; otherwise requests the fiscal event and returns `cancelling`. */
-  private readonly cancelIdempotency = new Map<
-    string,
-    { requestHash: string; invoice: Invoice; expiresAt: number }
-  >();
-
   async cancel(
     id: string,
     tenantId: string,
@@ -472,33 +469,33 @@ export class InvoiceService {
   ): Promise<Invoice> {
     const normalizedKey = idempotencyKey?.trim();
     const requestHash = normalizedKey ? computeCancelHash(id, input) : undefined;
-    const cacheKey = normalizedKey
-      ? `${tenantId}:${environment}:cancel:${id}:${normalizedKey}`
+    const redisKey = normalizedKey
+      ? `idempotency:cancel:${tenantId}:${environment}:${id}:${normalizedKey}`
       : undefined;
 
-    if (cacheKey && requestHash) {
-      const cached = this.cancelIdempotency.get(cacheKey);
-      if (cached && cached.expiresAt > Date.now()) {
-        if (cached.requestHash !== requestHash) {
+    if (redisKey && requestHash && this.redis) {
+      const raw = await this.redis.get(redisKey);
+      if (raw) {
+        const stored = JSON.parse(raw) as {
+          requestHash: string;
+          invoiceId: string;
+        };
+        if (stored.requestHash !== requestHash) {
           throw new IdempotencyConflictError(normalizedKey!);
         }
-        return cached.invoice;
+        return this.findById(stored.invoiceId, tenantId, environment);
       }
-      if (cached) this.cancelIdempotency.delete(cacheKey);
     }
 
     const result = await this.executeCancel(id, tenantId, environment, input);
 
-    if (cacheKey && requestHash) {
-      if (this.cancelIdempotency.size >= CANCEL_IDEMPOTENCY_MAX_ENTRIES) {
-        const oldest = this.cancelIdempotency.keys().next().value;
-        if (oldest) this.cancelIdempotency.delete(oldest);
-      }
-      this.cancelIdempotency.set(cacheKey, {
-        requestHash,
-        invoice: result,
-        expiresAt: Date.now() + CANCEL_IDEMPOTENCY_TTL_MS,
-      });
+    if (redisKey && requestHash && this.redis) {
+      await this.redis.set(
+        redisKey,
+        JSON.stringify({ requestHash, invoiceId: result.id }),
+        'EX',
+        CANCEL_IDEMPOTENCY_TTL_SEC,
+      );
     }
 
     return result;
