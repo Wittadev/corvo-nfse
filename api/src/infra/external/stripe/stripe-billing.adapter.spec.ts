@@ -304,7 +304,7 @@ describe('Stripe billing adapter', () => {
         ui_mode: 'hosted_page',
         allowed_payment_method_types: ['card'],
         branding_settings: expect.objectContaining({
-          display_name: 'Corvo',
+          display_name: 'Conceito Fiscal',
           background_color: '#0a0a0a',
           button_color: '#3fd6a8',
           logo: expect.objectContaining({ type: 'url' }) as unknown,

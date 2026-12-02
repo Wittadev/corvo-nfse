@@ -5,7 +5,7 @@ export const post: BlogPost = {
   title: "Como emitir nota fiscal dentro do seu sistema para os seus clientes",
   seoTitle: "Emitir nota fiscal no seu sistema para os clientes",
   description:
-    "Seu sistema de gestão precisa emitir nota fiscal para os clientes? Veja como o Conceito Fiscal atende várias empresas numa só conta e o que seu agente de IA já encontra pronto.",
+    "Seu sistema de gestão precisa emitir nota fiscal para clientes? Veja como o Conceito Fiscal atende várias empresas numa só conta e o que seu agente de IA já encontra pronto.",
   publishedAt: "2026-11-27",
   updatedAt: "2026-11-27",
   cluster: "ia",

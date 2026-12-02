@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
@@ -9,8 +9,13 @@ import https from 'node:https';
 import { request } from 'undici';
 import { buildGovProxyAgent } from './gov-proxy';
 
+// Requer binário externo `openssl` no PATH (ausente por padrão no Windows).
+const hasOpenssl = spawnSync('openssl', ['version'], { stdio: 'ignore' }).error == null;
+
 /** Real sockets: a tiny CONNECT proxy + a TLS server that REQUIRES a client certificate. */
-describe('gov proxy: mTLS survives the CONNECT tunnel', () => {
+(hasOpenssl ? describe : describe.skip)(
+  'gov proxy: mTLS survives the CONNECT tunnel',
+  () => {
   let dir: string;
   let server: https.Server;
   let proxy: http.Server;
@@ -74,9 +79,9 @@ describe('gov proxy: mTLS survives the CONNECT tunnel', () => {
   });
 
   afterAll(async () => {
-    await new Promise((r) => proxy.close(r));
-    await new Promise((r) => server.close(r));
-    rmSync(dir, { recursive: true, force: true });
+    if (proxy) await new Promise((r) => proxy.close(r));
+    if (server) await new Promise((r) => server.close(r));
+    if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
   it('the server sees the client certificate through the tunnel', async () => {

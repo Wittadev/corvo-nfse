@@ -12,12 +12,12 @@ describe("docs code blocks", () => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     const tree = getDocsTree("en")!;
     const prompt = tree.pages.llms.blocks.find((block) => block.kind === "code");
-    expect(prompt && prompt.kind === "code" && prompt.code).toContain("https://www.corvo.tech/llms-full.txt");
+    expect(prompt && prompt.kind === "code" && prompt.code).toContain("https://fiscal.conceitotecnologia.com/llms-full.txt");
 
     render(<DocBlocks blocks={tree.pages.llms.blocks} copy={tree.chrome.copy} />);
     fireEvent.click(screen.getAllByRole("button", { name: "Copy" })[0]);
 
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining("CORVO_API_KEY")));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining("CONCEITO_API_KEY")));
     await screen.findByRole("button", { name: "Copied" });
   });
 
@@ -25,8 +25,8 @@ describe("docs code blocks", () => {
     for (const locale of ["en", "pt"]) {
       const block = getDocsTree(locale)!.pages.llms.blocks.find((item) => item.kind === "code");
       const code = block && block.kind === "code" ? block.code : "";
-      expect(code).toContain("corvo_test_");
-      expect(code).not.toContain("corvo_live_");
+      expect(code).toContain("cf_test_");
+      expect(code).not.toContain("cf_live_");
     }
   });
 });

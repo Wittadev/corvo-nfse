@@ -28,9 +28,9 @@ describe("AI agents page", () => {
     mocks.connections.mockResolvedValue(page([]));
     renderPage();
     await screen.findByText("No agent connected");
-    expect(screen.getAllByText("https://api.corvo.tech/mcp").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("https://api.fiscal.conceitotecnologia.com/mcp").length).toBeGreaterThan(0);
     expect(screen.getByRole("tab", { name: "Claude Code", selected: true })).toBeTruthy();
-    expect(screen.getByText("claude mcp add --transport http corvo https://api.corvo.tech/mcp")).toBeTruthy();
+    expect(screen.getByText("claude mcp add --transport http conceito-fiscal https://api.fiscal.conceitotecnologia.com/mcp")).toBeTruthy();
     expect(screen.getByText(/you choose the environment/)).toBeTruthy();
   });
 
@@ -44,7 +44,7 @@ describe("AI agents page", () => {
     expect(screen.queryByText(/claude mcp add/)).toBeNull();
 
     fireEvent.click(screen.getByRole("tab", { name: "Codex" }));
-    expect(screen.getByText(/\[mcp_servers\.corvo\]/)).toBeTruthy();
+    expect(screen.getByText(/\[mcp_servers\.conceito-fiscal\]/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: "Other" }));
     expect(screen.getByText(/Enter the server URL above/)).toBeTruthy();

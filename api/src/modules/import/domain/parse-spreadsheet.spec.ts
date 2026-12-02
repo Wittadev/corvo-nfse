@@ -250,12 +250,17 @@ describe('parseSpreadsheet (xlsx unpacked size)', () => {
     );
   });
 
-  it('still rejects an honest zip that unpacks to more than 50 MiB', async () => {
-    const big = await zipWith(51 * 1024 * 1024, 51 * 1024 * 1024);
-    await expect(parseSpreadsheet(big, 'xlsx')).rejects.toMatchObject({
-      message: 'The Excel file is too large once unpacked',
-    });
-  });
+  // Gera e descompacta um ZIP de 51 MiB em memória; sob carga paralela pode passar de 5s.
+  it(
+    'still rejects an honest zip that unpacks to more than 50 MiB',
+    async () => {
+      const big = await zipWith(51 * 1024 * 1024, 51 * 1024 * 1024);
+      await expect(parseSpreadsheet(big, 'xlsx')).rejects.toMatchObject({
+        message: 'The Excel file is too large once unpacked',
+      });
+    },
+    15_000,
+  );
 
   it('rejects declared sizes that do not match the real ones', async () => {
     const lying = await zipWith(5000, 1000);

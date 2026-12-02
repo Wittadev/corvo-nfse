@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { PLATFORM_ADMIN_ONLY } from '@/modules/auth/platform-admin-only.decorator';
 import { REQUIRED_TENANT_PERMISSION } from '@/modules/auth/require-permission.decorator';
 import { PlatformAdminGuard } from './platform-admin.guard';
@@ -27,7 +27,7 @@ const adminSources = walk(ADMIN).filter((f) => f.endsWith('.ts') && !isSpec(f));
 const readSources = adminSources.filter((f) =>
   f.includes(`${join('infra', 'read')}`),
 );
-const rel = (f: string) => relative(SRC, f);
+const rel = (f: string) => relative(SRC, f).replace(/\\/g, '/');
 
 describe('platform-admin invariants (source scan)', () => {
   it('tem arquivos de leitura para varrer', () => {
@@ -72,7 +72,7 @@ describe('platform-admin invariants (source scan)', () => {
       (f) =>
         /runAsPlatformAdminOnTenant|CreditsService|CreditsModule/.test(
           code(f),
-        ) && !grantFiles.has(f.split('/').pop() as string),
+        ) && !grantFiles.has(basename(f)),
     );
     expect(offenders.map(rel)).toEqual([]);
   });

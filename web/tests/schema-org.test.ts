@@ -32,7 +32,7 @@ describe("schema.org", () => {
   it("builds FAQPage only in the landing FAQ and in the blog, each from its own visible text (so it cannot drift from the page)", () => {
     const offenders = [...files(join(ROOT, "app")), ...files(join(ROOT, "components")), ...files(join(ROOT, "lib"))]
       .filter((file) => readFileSync(file, "utf8").includes("FAQPage"))
-      .map((file) => file.slice(ROOT.length + 1));
+      .map((file) => file.slice(ROOT.length + 1).replace(/\\/g, "/"));
     expect(offenders).toEqual(["lib/blog/seo.ts", "lib/landing-faq.ts"]);
   });
 
@@ -53,7 +53,7 @@ describe("schema.org", () => {
   });
 
   it("links the organization to its official profiles", () => {
-    expect(ORGANIZATION_SAME_AS).toContain("https://github.com/corvo-technology");
+    expect(ORGANIZATION_SAME_AS).toContain("https://www.conceitotecnologia.com");
     for (const url of ORGANIZATION_SAME_AS) expect(url).toMatch(/^https:\/\//);
   });
 

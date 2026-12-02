@@ -89,7 +89,7 @@ describe('KiwifyConnector.authenticate', () => {
     });
   });
   it('signs the raw bytes, not the re-serialized JSON', async () => {
-    const spaced = body.replace('{\n', '{ \n');
+    const spaced = body.replace(/\{\r?\n/, (m) => m.replace('{', '{ '));
     await expect(auth(req(spaced))).resolves.toEqual({ ok: true });
     const request = req(body);
     request.rawBody = Buffer.from(spaced);

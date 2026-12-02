@@ -17,11 +17,11 @@ export interface StartCopy {
 export const START_PATH = "/start";
 export const SIGNUP_HREF = "/login?mode=signup";
 
-export const START_SNIPPET = `export BASE_URL='https://api.corvo.tech/v1'
-export CORVO_API_KEY='corvo_test_sua_chave'
+export const START_SNIPPET = `export BASE_URL='https://api.fiscal.conceitotecnologia.com/v1'
+export CONCEITO_API_KEY='cf_test_sua_chave'
 
 curl -X POST "$BASE_URL/invoices" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H 'Content-Type: application/json' \\
   -H 'Idempotency-Key: pedido_123_emissao' \\
   -d '{
@@ -45,7 +45,7 @@ export const START_COPY: Record<SeoLocale, StartCopy> = {
       { title: "Crie a conta", body: "Cadastre-se com seu e-mail. Não é preciso cartão de crédito." },
       {
         title: "Gere uma chave de teste",
-        body: "No painel, crie uma chave que começa com corvo_test_. Notas emitidas com ela não têm valor fiscal.",
+        body: "No painel, crie uma chave que começa com cf_test_. Notas emitidas com ela não têm valor fiscal.",
         href: "/docs/authentication",
       },
       {
@@ -75,7 +75,7 @@ export const START_COPY: Record<SeoLocale, StartCopy> = {
       { title: "Create an account", body: "Sign up with your email. No credit card required." },
       {
         title: "Create a test key",
-        body: "In the dashboard, create a key starting with corvo_test_. Invoices issued with it have no fiscal value.",
+        body: "In the dashboard, create a key starting with cf_test_. Invoices issued with it have no fiscal value.",
         href: "/docs/authentication",
       },
       {
