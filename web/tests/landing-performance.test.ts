@@ -10,7 +10,7 @@ describe("landing image performance", () => {
   });
 
   it("keeps the source PNG of the dashboard screenshot under 100 KB", () => {
-    expect(statSync(join(__dirname, "..", "public", "dash", "dashboard-hero-2000x1180.png")).size).toBeLessThan(100_000);
+    expect(statSync(join(__dirname, "..", "public", "dash", "dashboard-conceito-2000x1180.png")).size).toBeLessThan(100_000);
   });
 
   it("caps the hero image at its rendered width instead of the 100vw default", () => {

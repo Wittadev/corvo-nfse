@@ -26,15 +26,15 @@ const nfse = {
   issueDate: '07/11/2026',
   description: 'Consultoria',
   links: {
-    pdf: 'https://api.corvo.tech/d/tok/pdf',
-    xml: 'https://api.corvo.tech/d/tok/xml',
+    pdf: 'https://api.fiscal.conceitotecnologia.com/d/tok/pdf',
+    xml: 'https://api.fiscal.conceitotecnologia.com/d/tok/xml',
   },
 };
 
 describe('email templates', () => {
-  it('wraps every email with the Corvo logo', () => {
+  it('wraps every email with the Conceito Fiscal logo', () => {
     expect(otpEmail({ code: '123456', expiresInMinutes: 10 }).html).toContain(
-      'https://www.corvo.tech/icon-192.png',
+      'https://fiscal.conceitotecnologia.com/icon-192.png',
     );
   });
 
@@ -61,7 +61,7 @@ describe('email templates', () => {
   it('escapes user-provided text', () => {
     const email = welcomeEmail({
       name: '<script>x</script>',
-      dashboardUrl: 'https://corvo.tech/app',
+      dashboardUrl: 'https://fiscal.conceitotecnologia.com/app',
     });
     expect(email.html).not.toContain('<script>');
     expect(email.html).toContain('&lt;script&gt;');
@@ -72,10 +72,10 @@ describe('email templates', () => {
       planName: 'Pro',
       remaining: 3,
       total: 100,
-      billingUrl: 'https://corvo.tech/app/billing',
+      billingUrl: 'https://fiscal.conceitotecnologia.com/app/billing',
     });
-    expect(email.html).toContain('href="https://corvo.tech/app/billing"');
-    expect(email.text).toContain('https://corvo.tech/app/billing');
+    expect(email.html).toContain('href="https://fiscal.conceitotecnologia.com/app/billing"');
+    expect(email.text).toContain('https://fiscal.conceitotecnologia.com/app/billing');
     expect(email.html).toContain('Comprar créditos');
   });
 
@@ -84,7 +84,7 @@ describe('email templates', () => {
       planName: 'Pro',
       remaining: 3,
       total: 100,
-      billingUrl: 'https://corvo.tech/app/billing',
+      billingUrl: 'https://fiscal.conceitotecnologia.com/app/billing',
     };
     expect(creditsLowEmail({ ...base, daysLeft: 4 }).text).toContain(
       'No ritmo atual, seus créditos acabam em ~4 dias.',
@@ -99,11 +99,11 @@ describe('email templates', () => {
   it('explains a rejected invoice and links to the fix', () => {
     const email = invoiceRejectedHelpEmail({
       reason: 'Tire o número do cadastro.',
-      invoiceUrl: 'https://corvo.tech/app/invoices/i1',
+      invoiceUrl: 'https://fiscal.conceitotecnologia.com/app/invoices/i1',
     });
     expect(email.subject).toBe('Uma nota foi rejeitada');
     expect(email.text).toContain('O que aconteceu: Tire o número do cadastro.');
-    expect(email.html).toContain('href="https://corvo.tech/app/invoices/i1"');
+    expect(email.html).toContain('href="https://fiscal.conceitotecnologia.com/app/invoices/i1"');
     expect(email.html).toContain('Corrigir e emitir de novo');
     expect(email.text).not.toContain('!');
   });
@@ -111,13 +111,13 @@ describe('email templates', () => {
   it('congratulates on the first invoice and points to the billing integration', () => {
     const sent = firstInvoiceEmail({
       customerEmailed: true,
-      integrationsUrl: 'https://corvo.tech/app/integrations',
+      integrationsUrl: 'https://fiscal.conceitotecnologia.com/app/integrations',
     });
     expect(sent.subject).toBe('Sua primeira nota fiscal saiu');
     expect(sent.text).toContain('enviada por e-mail ao seu cliente');
     expect(sent.text).toContain('agende as notas que se repetem');
     expect(sent.text).toContain('cadastre o seu contador');
-    expect(sent.html).toContain('href="https://corvo.tech/app/integrations"');
+    expect(sent.html).toContain('href="https://fiscal.conceitotecnologia.com/app/integrations"');
     expect(sent.html).toContain('Conectar minha cobrança');
     expect(sent.text).not.toContain('!');
     expect(
@@ -136,7 +136,7 @@ describe('email templates', () => {
       topCustomers: ['Ana Silva', 'Beta Ltda', 'Casa Verde'],
       rejected: 2,
       creditsRemaining: 38,
-      accountantUrl: 'https://corvo.tech/app/companies/c1',
+      accountantUrl: 'https://fiscal.conceitotecnologia.com/app/companies/c1',
     };
     const withAccountant = monthlySummaryEmail({
       ...input,
@@ -153,7 +153,7 @@ describe('email templates', () => {
     expect(withAccountant.text).toContain('Ainda restam 38 notas');
     expect(withAccountant.html).toContain('Enviar ao contador');
     expect(withAccountant.html).toContain(
-      'href="https://corvo.tech/app/companies/c1"',
+      'href="https://fiscal.conceitotecnologia.com/app/companies/c1"',
     );
     const without = monthlySummaryEmail({
       ...input,
@@ -172,12 +172,12 @@ describe('email templates', () => {
   it('reminds about an unpaid purchase and says nothing was charged', () => {
     const email = paymentPendingEmail({
       what: '50 notas',
-      billingUrl: 'https://corvo.tech/app/billing',
+      billingUrl: 'https://fiscal.conceitotecnologia.com/app/billing',
     });
     expect(email.subject).toBe('Seu pagamento ficou pendente');
     expect(email.text).toContain('comprar 50 notas');
     expect(email.text).toContain('Nada foi cobrado');
-    expect(email.html).toContain('href="https://corvo.tech/app/billing"');
+    expect(email.html).toContain('href="https://fiscal.conceitotecnologia.com/app/billing"');
     expect(email.html).toContain('Tentar de novo');
     expect(email.text).not.toContain('!');
   });
@@ -211,7 +211,7 @@ describe('email templates', () => {
     ).not.toContain('[TESTE]');
   });
 
-  it('writes the invoice email as the issuing company, not as Corvo', () => {
+  it('writes the invoice email as the issuing company, not as Conceito Fiscal', () => {
     const email = nfseDocumentsReadyEmail({
       ...nfse,
       companyName: 'Greenflow',
@@ -227,7 +227,7 @@ describe('email templates', () => {
     expect(email.text).toContain('Data de emissão: 07/11/2026');
     expect(email.text).toContain('Consultoria: R$ 1.500,00');
     expect(email.text).toContain(
-      'Este e-mail foi enviado pelo sistema de emissão de nota fiscal Corvo. Em caso de dúvidas, fale direto com Greenflow.',
+      'Este e-mail foi enviado pelo sistema de emissão de nota fiscal Conceito Fiscal. Em caso de dúvidas, fale direto com Greenflow.',
     );
     expect(email.html).not.toContain('icon-192.png');
     expect(email.html).not.toContain('#2f7a55');
@@ -238,12 +238,12 @@ describe('email templates', () => {
 
   it('carries the download links instead of attachments in the NFS-e e-mail', () => {
     const email = nfseDocumentsReadyEmail({ ...nfse, isTest: false });
-    expect(email.html).toContain('href="https://api.corvo.tech/d/tok/pdf"');
-    expect(email.html).toContain('href="https://api.corvo.tech/d/tok/xml"');
+    expect(email.html).toContain('href="https://api.fiscal.conceitotecnologia.com/d/tok/pdf"');
+    expect(email.html).toContain('href="https://api.fiscal.conceitotecnologia.com/d/tok/xml"');
     expect(email.html).toContain('Baixar PDF');
     expect(email.html).toContain('Baixar XML');
     expect(email.text).toContain(
-      'Baixar PDF: https://api.corvo.tech/d/tok/pdf',
+      'Baixar PDF: https://api.fiscal.conceitotecnologia.com/d/tok/pdf',
     );
     expect(email.text).not.toContain('Ver a nota');
     expect(email.text).not.toContain('anexado');
@@ -280,14 +280,14 @@ describe('email templates', () => {
   });
 
   it('cleans the sender name and quotes it only when needed', () => {
-    expect(formatFromHeader('Greenflow', 'noreply@corvo.tech')).toBe(
-      'Greenflow <noreply@corvo.tech>',
+    expect(formatFromHeader('Greenflow', 'noreply@fiscal.conceitotecnologia.com')).toBe(
+      'Greenflow <noreply@fiscal.conceitotecnologia.com>',
     );
-    expect(formatFromHeader('Acme Ltda.', 'noreply@corvo.tech')).toBe(
-      '"Acme Ltda." <noreply@corvo.tech>',
+    expect(formatFromHeader('Acme Ltda.', 'noreply@fiscal.conceitotecnologia.com')).toBe(
+      '"Acme Ltda." <noreply@fiscal.conceitotecnologia.com>',
     );
-    expect(formatFromHeader('', 'noreply@corvo.tech')).toBe(
-      'Corvo <noreply@corvo.tech>',
+    expect(formatFromHeader('', 'noreply@fiscal.conceitotecnologia.com')).toBe(
+      'Conceito Fiscal <noreply@fiscal.conceitotecnologia.com>',
     );
     expect(senderDisplayName('x'.repeat(100))).toHaveLength(64);
   });
@@ -296,9 +296,9 @@ describe('email templates', () => {
     const evil = 'Evil"\r\nBcc: x@y.com <a@b.com>';
     const name = senderDisplayName(evil);
     expect(name).not.toMatch(/["<>\r\n]/);
-    const from = formatFromHeader(evil, 'noreply@corvo.tech');
+    const from = formatFromHeader(evil, 'noreply@fiscal.conceitotecnologia.com');
     expect(from).not.toMatch(/[\r\n]/);
-    expect(from.endsWith(' <noreply@corvo.tech>')).toBe(true);
+    expect(from.endsWith(' <noreply@fiscal.conceitotecnologia.com>')).toBe(true);
     const email = nfseDocumentsReadyEmail({
       ...nfse,
       companyName: evil,
@@ -324,10 +324,10 @@ describe('email templates', () => {
     expect(live.text).toContain('Chave de acesso: 3526');
     expect(live.text).toContain('DANFE em PDF');
     expect(live.text).not.toContain('anexo');
-    expect(live.html).toContain('href="https://api.corvo.tech/d/tok/pdf"');
+    expect(live.html).toContain('href="https://api.fiscal.conceitotecnologia.com/d/tok/pdf"');
     expect(live.html).toContain('Baixar XML');
-    expect(live.text).toContain('Baixar PDF: https://api.corvo.tech/d/tok/pdf');
-    expect(live.text).toContain('Baixar XML: https://api.corvo.tech/d/tok/xml');
+    expect(live.text).toContain('Baixar PDF: https://api.fiscal.conceitotecnologia.com/d/tok/pdf');
+    expect(live.text).toContain('Baixar XML: https://api.fiscal.conceitotecnologia.com/d/tok/xml');
     expect(live.text).not.toContain('Ver a nota');
     expect(live.html).not.toContain('icon-192.png');
     expect(live.text).not.toContain('homologação');
@@ -354,7 +354,7 @@ describe('email templates', () => {
     expect(live.subject).toBe('Sua NFC-e nº 31 - Acme');
     expect(live.text).toContain('Olá! A empresa Acme');
     expect(live.text).toContain('DANFCE');
-    expect(live.text).toContain('Baixar XML: https://api.corvo.tech/d/tok/xml');
+    expect(live.text).toContain('Baixar XML: https://api.fiscal.conceitotecnologia.com/d/tok/xml');
     expect(live.text).toContain('Chave de acesso: 3526');
     expect(live.text).not.toContain('homologação');
     const test = nfceAuthorizedEmail({

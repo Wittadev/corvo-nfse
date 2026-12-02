@@ -131,10 +131,10 @@ export default async function SecurityPage({
           <p className="text-[14.5px]">
             {t("questions")}{" "}
             <a
-              href="mailto:contato@corvo.tech"
+              href="mailto:contato@conceitotecnologia.com"
               className="text-accent hover:underline"
             >
-              contato@corvo.tech
+              contato@conceitotecnologia.com
             </a>
           </p>
         </div>

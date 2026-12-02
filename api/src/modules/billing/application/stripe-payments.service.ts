@@ -89,7 +89,7 @@ export class StripePaymentsService {
         });
       }
       amountCents = purchase.units * AVULSO_UNIT_CENTS;
-      name = `Corvo: ${purchase.units} notas avulsas`;
+      name = `Conceito Fiscal: ${purchase.units} notas avulsas`;
     } else {
       if (purchase.cycle !== 'annual')
         throw new BadRequestException({
@@ -99,7 +99,7 @@ export class StripePaymentsService {
         });
       const quote = this.pricing.calculateQuote(purchase.planSlug, 'annual');
       amountCents = quote.chargeTotalCents;
-      name = `Corvo ${quote.name} (anual)`;
+      name = `Conceito Fiscal ${quote.name} (anual)`;
     }
 
     const customerId = await this.customerId(tenantId);

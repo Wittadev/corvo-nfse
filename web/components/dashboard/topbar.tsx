@@ -7,6 +7,7 @@ import { LogOut, Menu } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { setFiscalEnvironment } from "@/lib/api";
 import { SupportMenu, SupportPills } from "@/components/support/support-contacts";
 import { EnvSwitch } from "@/components/dashboard/env-switch";
@@ -99,6 +100,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
         {failure && <span role="alert" className="text-xs text-danger">{t("Session.actionFailed")}</span>}
         {(session?.availableTenants.length ?? 0) > 1 && <Select aria-label={t("Session.workspace")} className="max-w-40" disabled={busy} value={session?.activeTenantId} onChange={(event) => void handleTenant(event.target.value)}>{session?.availableTenants.map((item) => <option key={item.tenantId} value={item.tenantId}>{item.establishmentName}</option>)}</Select>}
         <LocaleSwitcher />
+        <ThemeToggle />
         <button
           type="button"
           onClick={handleSignOut}

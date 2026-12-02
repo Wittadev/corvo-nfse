@@ -55,7 +55,7 @@ export default async function ApiDocsPage({ params }: Props) {
     <div className="min-h-screen bg-bg text-text font-sans">
       <JsonLd data={[structured, breadcrumb]} />
       <nav className="border-b border-border-soft px-6 sm:px-10 py-4 flex items-center justify-between">
-        <Link href={`/${locale}`} aria-label="Corvo">
+        <Link href={`/${locale}`} aria-label="Conceito Fiscal">
           <CorvoWordmark size={16} variant="green" />
         </Link>
         <Link href={`/${locale}/docs`} className="text-sm text-text-3 hover:text-text transition-colors">

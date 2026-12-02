@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function DocsHeader({
   locale,
@@ -24,12 +25,15 @@ export function DocsHeader({
           <span className="text-text-2">{slug ? slug : "intro"}</span>
         </nav>
       </div>
-      <Link
-        href={`/${other}${path}`}
-        className="rounded-md border border-border px-2 py-1 text-xs text-text-3 transition-colors hover:text-text"
-      >
-        {localeSwitch[other]}
-      </Link>
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <Link
+          href={`/${other}${path}`}
+          className="rounded-md border border-border px-2 py-1 text-xs text-text-3 transition-colors hover:text-text"
+        >
+          {localeSwitch[other]}
+        </Link>
+      </div>
     </header>
   );
 }

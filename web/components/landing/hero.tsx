@@ -59,13 +59,13 @@ export function Hero() {
           <motion.div variants={fadeUp} className="flex w-full flex-col sm:w-auto sm:flex-row items-center gap-3 mb-5">
             <Link
               href="/login?mode=signup"
-              className="inline-flex items-center justify-center bg-accent text-[#06120d] px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto"
+              className="inline-flex items-center justify-center bg-accent text-white px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto"
             >
               {t("startFree")}
             </Link>
             <a
               href={`/${locale}/docs`}
-              className="inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-[#d4d4d4] transition-[background-color,transform] hover:bg-white/[0.04] active:scale-[0.98] w-full sm:w-auto"
+              className="inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-text-2 transition-[background-color,transform] hover:bg-hover hover:text-text active:scale-[0.98] w-full sm:w-auto"
             >
               {t("viewDocs")}
             </a>

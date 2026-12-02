@@ -214,8 +214,8 @@ export function importsPage(locale: DocsLocale): DocSection {
   const t = <T>(en: T, pt: T) => loc(locale, en, pt);
   const blocks: DocBlock[] = [
     { kind: "text", body: t(
-      "Issue hundreds of invoices from one spreadsheet. You upload a `.csv` or `.xlsx`, Corvo reads and checks every row in the background, you review the problems if you want, and then you issue everything. The same flow is available in the dashboard (Invoices, Import spreadsheet) and to assistants through MCP.",
-      "Emita centenas de notas a partir de uma planilha. Você envia um `.csv` ou `.xlsx`, a Corvo lê e confere cada linha em segundo plano, você revê os problemas se quiser, e então emite tudo. O mesmo fluxo existe no painel (Notas, Importar planilha) e para assistentes por MCP.",
+      "Issue hundreds of invoices from one spreadsheet. You upload a `.csv` or `.xlsx`, Conceito Fiscal reads and checks every row in the background, you review the problems if you want, and then you issue everything. The same flow is available in the dashboard (Invoices, Import spreadsheet) and to assistants through MCP.",
+      "Emita centenas de notas a partir de uma planilha. Você envia um `.csv` ou `.xlsx`, o Conceito Fiscal lê e confere cada linha em segundo plano, você revê os problemas se quiser, e então emite tudo. O mesmo fluxo existe no painel (Notas, Importar planilha) e para assistentes por MCP.",
     ) },
     { kind: "heading", level: 2, body: t("How it works", "Como funciona") },
     { kind: "list", items: [

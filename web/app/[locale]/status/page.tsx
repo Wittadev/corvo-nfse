@@ -32,11 +32,11 @@ const incidents = [
 const STATUS_COPY = {
   pt: {
     title: "Status do serviço",
-    description: "Veja o estado da API, dos webhooks e do painel da Corvo, e o histórico de incidentes já resolvidos.",
+    description: "Veja o estado da API, dos webhooks e do painel do Conceito Fiscal, e o histórico de incidentes já resolvidos.",
   },
   en: {
     title: "Service status",
-    description: "See the state of the Corvo API, webhooks and dashboard, and the history of incidents that were already resolved.",
+    description: "See the state of the Conceito Fiscal API, webhooks and dashboard, and the history of incidents that were already resolved.",
   },
 } as const;
 
@@ -66,7 +66,7 @@ export default function StatusPage({ params }: { params?: Promise<{ locale: stri
           Status
         </h1>
         <p className="text-[15px] text-text-3 mb-10">
-          Corvo services and infrastructure components. This page does not show live metrics.
+          Conceito Fiscal services and infrastructure components. This page does not show live metrics.
         </p>
 
         {/* Services */}

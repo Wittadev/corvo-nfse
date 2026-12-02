@@ -17,20 +17,20 @@ describe("page metadata", () => {
   });
   it("gives every page its own canonical and both languages", () => {
     expect(localizedAlternates("pt", "/docs/invoices")).toEqual({
-      canonical: "https://www.corvo.tech/pt/docs/invoices",
+      canonical: "https://fiscal.conceitotecnologia.com/pt/docs/invoices",
       languages: {
-        en: "https://www.corvo.tech/en/docs/invoices",
-        pt: "https://www.corvo.tech/pt/docs/invoices",
-        "x-default": "https://www.corvo.tech/pt/docs/invoices",
+        en: "https://fiscal.conceitotecnologia.com/en/docs/invoices",
+        pt: "https://fiscal.conceitotecnologia.com/pt/docs/invoices",
+        "x-default": "https://fiscal.conceitotecnologia.com/pt/docs/invoices",
       },
     });
   });
 
   it("builds Open Graph and Twitter cards with the shared image in the page language", () => {
     const meta = pageMetadata({ locale: "pt", path: "/docs", title: "Docs", description: "d" });
-    expect(meta.openGraph).toMatchObject({ locale: "pt_BR", url: pageUrl("pt", "/docs"), siteName: "Corvo" });
-    expect(JSON.stringify(meta.openGraph?.images)).toContain("/og-corvo-1200x630.png");
-    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og-corvo-1200x630.png"] });
+    expect(meta.openGraph).toMatchObject({ locale: "pt_BR", url: pageUrl("pt", "/docs"), siteName: "Conceito Fiscal" });
+    expect(JSON.stringify(meta.openGraph?.images)).toContain("/og-conceito-1200x630.png");
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og-conceito-1200x630.png"] });
   });
 
   it("keeps titles and descriptions within search result limits", () => {
@@ -56,7 +56,7 @@ describe("title and description fit", () => {
 
   it("gives a page its own canonical", () => {
     const meta = pageMetadata({ locale: "pt", path: "/status", title: "Status do serviço", description: "Estado da API." });
-    expect(meta.alternates?.canonical).toBe("https://www.corvo.tech/pt/status");
+    expect(meta.alternates?.canonical).toBe("https://fiscal.conceitotecnologia.com/pt/status");
   });
 });
 
@@ -186,34 +186,34 @@ describe("robots and sitemap", () => {
             "userAgent": "Applebot-Extended",
           },
         ],
-        "sitemap": "https://www.corvo.tech/sitemap.xml",
+        "sitemap": "https://fiscal.conceitotecnologia.com/sitemap.xml",
       }
     `);
   });
 
-  it("publishes only https://www.corvo.tech, with no query string", () => {
+  it("publishes only https://fiscal.conceitotecnologia.com, with no query string", () => {
     for (const entry of sitemap()) {
-      expect(entry.url.startsWith("https://www.corvo.tech/")).toBe(true);
+      expect(entry.url.startsWith("https://fiscal.conceitotecnologia.com/")).toBe(true);
       expect(entry.url.includes("://corvo.tech/")).toBe(false);
       expect(entry.url.includes("?")).toBe(false);
     }
-    expect(robots().sitemap).toBe("https://www.corvo.tech/sitemap.xml");
+    expect(robots().sitemap).toBe("https://fiscal.conceitotecnologia.com/sitemap.xml");
   });
 
   it("lists every page in both languages with hreflang alternates", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(urls).toContain("https://www.corvo.tech/en");
-    expect(urls).toContain("https://www.corvo.tech/pt");
+    expect(urls).toContain("https://fiscal.conceitotecnologia.com/en");
+    expect(urls).toContain("https://fiscal.conceitotecnologia.com/pt");
     for (const slug of DOC_SLUGS) {
-      expect(urls).toContain(`https://www.corvo.tech/en/docs/${slug}`);
-      expect(urls).toContain(`https://www.corvo.tech/pt/docs/${slug}`);
+      expect(urls).toContain(`https://fiscal.conceitotecnologia.com/en/docs/${slug}`);
+      expect(urls).toContain(`https://fiscal.conceitotecnologia.com/pt/docs/${slug}`);
     }
     expect(new Set(urls).size).toBe(urls.length);
-    expect(entries[0].alternates?.languages).toMatchObject({ en: "https://www.corvo.tech/en", pt: "https://www.corvo.tech/pt", "x-default": "https://www.corvo.tech/pt" });
+    expect(entries[0].alternates?.languages).toMatchObject({ en: "https://fiscal.conceitotecnologia.com/en", pt: "https://fiscal.conceitotecnologia.com/pt", "x-default": "https://fiscal.conceitotecnologia.com/pt" });
     for (const entry of entries) {
       const xDefault = entry.alternates?.languages?.["x-default" as keyof typeof entry.alternates.languages];
-      expect(xDefault).toMatch(/^https:\/\/www\.corvo\.tech\/pt(\/|$)/);
+      expect(xDefault).toMatch(/^https:\/\/fiscal\.conceitotecnologia\.com\/pt(\/|$)/);
     }
   });
 });
@@ -231,8 +231,8 @@ describe("llms-full", () => {
 describe("start page", () => {
   it("is in the sitemap in both languages, and /login stays blocked", () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls).toContain("https://www.corvo.tech/pt/start");
-    expect(urls).toContain("https://www.corvo.tech/en/start");
+    expect(urls).toContain("https://fiscal.conceitotecnologia.com/pt/start");
+    expect(urls).toContain("https://fiscal.conceitotecnologia.com/en/start");
     for (const rule of [robots().rules].flat() as { disallow: string[] }[]) expect(rule.disallow).toContain("/login");
   });
 });
@@ -244,7 +244,7 @@ describe("sitemap coverage", () => {
     const dir = join(__dirname, "..", "app", "[locale]");
     const pages = readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory() && existsSync(join(dir, name, "page.tsx")));
     const urls = sitemap().map((entry) => entry.url);
-    for (const name of pages) expect(urls).toContain(`https://www.corvo.tech/pt/${name}`);
+    for (const name of pages) expect(urls).toContain(`https://fiscal.conceitotecnologia.com/pt/${name}`);
     for (const entry of sitemap()) expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

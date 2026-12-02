@@ -35,7 +35,7 @@ export function DashboardShowcase() {
         className="w-full max-w-[1120px] relative"
       >
         <Image
-          src="/dash/dashboard-hero-2000x1180.png"
+          src="/dash/dashboard-conceito-2000x1180.png"
           alt={t("alt")}
           width={2000}
           height={1180}

@@ -9,7 +9,7 @@
 - Two processes from one code base: the HTTP API (`src/main.ts`) and the worker (`src/main.worker.ts`).
 - Document types: NFS-e (national standard, production) and NF-e (model 55) / NFC-e (model 65), which share the
   `/v1/invoices` routes through `type: "nfe"` / `type: "nfce"`. NF-e and NFC-e run in test (homologacao) only,
-  production is blocked with 422 NFE_PRODUCTION_DISABLED until NFE_PRODUCTION_ENABLED=true. Corvo does not
+  production is blocked with 422 NFE_PRODUCTION_DISABLED until NFE_PRODUCTION_ENABLED=true. Conceito Fiscal does not
   calculate NF-e/NFC-e taxes (CFOP, NCM and CSOSN come in the request).
 - DEPLOYMENT_MODE=cloud (paid service) or self_hosted (no billing, credits or plan limits; the billing routes
   answer 404 BILLING_DISABLED).
@@ -117,10 +117,10 @@ attempts are exhausted). With no calculator configured and
 FISCAL_IBSCBS_UNAVAILABLE_MODE=block (default), mandatory IBS/CBS is rejected
 instead of emitted incomplete. Competence dates from 2027-01-01 in the regular
 regime return TAX_RATE_NOT_FOUND (the official engine has no 2027 rates yet and
-Corvo never estimates rates). The DPS only declares the IBS/CBS classification
+Conceito Fiscal never estimates rates). The DPS only declares the IBS/CBS classification
 (CST, cClassTrib); Sefin consolidates the amounts.
 
-After authorization, Corvo reconciles calculated values against the authorized
+After authorization, Conceito Fiscal reconciles calculated values against the authorized
 NFS-e without changing the XML. A difference above R$ 0.01 per tax sends the
 webhook nfse.invoice.fiscal_discrepancy (data: invoiceId, companyId,
 environment, status = the invoice fiscal status "authorized", differences[] with
@@ -205,8 +205,8 @@ api/FRONTEND_API.md for requests/responses/errors and prerequisites.
 ## Company creation and fiscal setup
 
 POST /v1/companies requires legalName, taxId (CNPJ), taxRegime (MEI | Simples
-Nacional), municipalityCode (7-digit IBGE) and, for Simples Nacional, simplesRate. Corvo serves only MEI and Simples
-Nacional: any other regime returns 422 ERROR_TAX_REGIME_NOT_SUPPORTED. Corvo does
+Nacional), municipalityCode (7-digit IBGE) and, for Simples Nacional, simplesRate. Conceito Fiscal serves only MEI and Simples
+Nacional: any other regime returns 422 ERROR_TAX_REGIME_NOT_SUPPORTED. Conceito Fiscal does
 not generate or compute the DAS. The CNPJ of a company cannot be changed
 (PATCH accepts the current taxId and ignores it; another value returns 422).
 municipalReg is optional and is stored but NOT sent in the DPS unless
@@ -273,7 +273,7 @@ complete personal documents. Local tests do not mean Sefin homologation.
 
 ## MCP for AI agents
 
-Server https://api.corvo.tech/mcp (JSON-RPC, POST, Bearer). OAuth 2.1 + PKCE
+Server https://api.fiscal.conceitotecnologia.com/mcp (JSON-RPC, POST, Bearer). OAuth 2.1 + PKCE
 S256, public clients with dynamic registration (POST /mcp/register); discovery
 at /.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server.
 GET /mcp/authorize redirects to the dashboard (DASHBOARD_URL/mcp/authorize), where

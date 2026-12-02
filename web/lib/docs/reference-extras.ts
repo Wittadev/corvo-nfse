@@ -4,7 +4,7 @@ import type { DocBlock, DocsLocale, EndpointBlock, ParamRow } from "./types";
  * Reference blocks for the public routes that have no hand-written entry in the
  * content trees. Both languages come from one builder so they cannot drift apart.
  * The shapes follow the public contract (docs/openapi/openapi.json, also served at
- * https://corvo.tech/openapi.json): when a field changes there, change it here.
+ * https://fiscal.conceitotecnologia.com/openapi.json): when a field changes there, change it here.
  */
 const FULL = ["full_access"];
 const READ = ["full_access", "invoices_view", "invoices_read_write"];
@@ -423,8 +423,8 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
     {
       kind: "text",
       body: t(
-        "On the 1st of each month Corvo e-mails the accountant a ZIP with the XML and PDF of the previous month (see `GET /v1/companies/:companyId/invoice-package`). Live companies only.",
-        "No dia 1º de cada mês a Corvo envia ao contador, por e-mail, um ZIP com o XML e o PDF do mês anterior (veja `GET /v1/companies/:companyId/invoice-package`). Somente empresas em produção.",
+        "On the 1st of each month Conceito Fiscal e-mails the accountant a ZIP with the XML and PDF of the previous month (see `GET /v1/companies/:companyId/invoice-package`). Live companies only.",
+        "No dia 1º de cada mês o Conceito Fiscal envia ao contador, por e-mail, um ZIP com o XML e o PDF do mês anterior (veja `GET /v1/companies/:companyId/invoice-package`). Somente empresas em produção.",
       ),
     },
     endpoint({
@@ -517,8 +517,8 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
     {
       kind: "text",
       body: t(
-        "A MEI company can see how much of the yearly limit (R$ 81,000; proportional in the year the company opened) is used. Revenue is the sum of the NFS-e issued by Corvo, the NFS-e from the national portal issued elsewhere, and an amount you inform for what was issued outside Corvo (NF-e and NFC-e issued elsewhere only count if you inform them). Up to 20% over the limit (R$ 97,200) the company pays tax on the excess and becomes ME the next year; above that it is excluded from MEI retroactively to January. The limit only warns: it never blocks an emission. Set `openingDate` (`YYYY-MM-DD`) on the company, with `POST` or `PATCH /v1/companies`, to get the proportional limit in the first year.",
-        "Uma empresa MEI vê quanto do limite do ano (R$ 81.000; proporcional no ano de abertura) já foi usado. O faturamento soma as NFS-e emitidas pela Corvo, as NFS-e do portal nacional emitidas em outro lugar e o valor que você informa do que foi emitido fora da Corvo (NF-e e NFC-e emitidas em outro sistema só contam se você informar). Até 20% acima do limite (R$ 97.200) a empresa paga imposto sobre o excesso e vira ME no ano seguinte; acima disso é desenquadrada do MEI desde janeiro. O limite só avisa: nunca bloqueia uma emissão. Informe `openingDate` (`YYYY-MM-DD`) na empresa, com `POST` ou `PATCH /v1/companies`, para ter o limite proporcional no primeiro ano.",
+        "A MEI company can see how much of the yearly limit (R$ 81,000; proportional in the year the company opened) is used. Revenue is the sum of the NFS-e issued by Conceito Fiscal, the NFS-e from the national portal issued elsewhere, and an amount you inform for what was issued outside Conceito Fiscal (NF-e and NFC-e issued elsewhere only count if you inform them). Up to 20% over the limit (R$ 97,200) the company pays tax on the excess and becomes ME the next year; above that it is excluded from MEI retroactively to January. The limit only warns: it never blocks an emission. Set `openingDate` (`YYYY-MM-DD`) on the company, with `POST` or `PATCH /v1/companies`, to get the proportional limit in the first year.",
+        "Uma empresa MEI vê quanto do limite do ano (R$ 81.000; proporcional no ano de abertura) já foi usado. O faturamento soma as NFS-e emitidas pelo Conceito Fiscal, as NFS-e do portal nacional emitidas em outro lugar e o valor que você informa do que foi emitido fora do Conceito Fiscal (NF-e e NFC-e emitidas em outro sistema só contam se você informar). Até 20% acima do limite (R$ 97.200) a empresa paga imposto sobre o excesso e vira ME no ano seguinte; acima disso é desenquadrada do MEI desde janeiro. O limite só avisa: nunca bloqueia uma emissão. Informe `openingDate` (`YYYY-MM-DD`) na empresa, com `POST` ou `PATCH /v1/companies`, para ter o limite proporcional no primeiro ano.",
       ),
     },
     endpoint({
@@ -543,7 +543,7 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
   "toleranceLimit": 97200,
   "proportional": false,
   "openingDate": "2020-03-10",
-  "revenue": { "total": 30375, "corvo": 25000, "portal": 3375, "manual": 2000 },
+  "revenue": { "total": 30375, "conceito-fiscal": 25000, "portal": 3375, "manual": 2000 },
   "remaining": 50625,
   "percentUsed": 37.5,
   "status": "ok"
@@ -555,8 +555,8 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
       scopes: FULL,
       success: "200 OK",
       summary: t(
-        "Sets what the company invoiced outside Corvo in a year (NF-e and NFC-e from other systems, for example). Answers like the `GET`. Needs `nfse.companies.manage`.",
-        "Define o que a empresa faturou fora da Corvo em um ano (NF-e e NFC-e de outros sistemas, por exemplo). Responde como o `GET`. Exige `nfse.companies.manage`.",
+        "Sets what the company invoiced outside Conceito Fiscal in a year (NF-e and NFC-e from other systems, for example). Answers like the `GET`. Needs `nfse.companies.manage`.",
+        "Define o que a empresa faturou fora do Conceito Fiscal em um ano (NF-e e NFC-e de outros sistemas, por exemplo). Responde como o `GET`. Exige `nfse.companies.manage`.",
       ),
       body: { year: 2026, amount: 2000 },
       params: {
@@ -566,7 +566,7 @@ export function companyToolsBlocks(locale: DocsLocale): DocBlock[] {
         ],
       },
       label: "200 OK",
-      json: `{ "data": { "applicable": true, "year": 2026, "limit": 81000, "toleranceLimit": 97200, "proportional": false, "openingDate": null, "revenue": { "total": 2000, "corvo": 0, "portal": 0, "manual": 2000 }, "remaining": 79000, "percentUsed": 2.47, "status": "ok" } }`,
+      json: `{ "data": { "applicable": true, "year": 2026, "limit": 81000, "toleranceLimit": 97200, "proportional": false, "openingDate": null, "revenue": { "total": 2000, "conceito-fiscal": 0, "portal": 0, "manual": 2000 }, "remaining": 79000, "percentUsed": 2.47, "status": "ok" } }`,
     }),
     {
       kind: "text",

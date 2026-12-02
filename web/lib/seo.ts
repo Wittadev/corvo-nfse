@@ -4,17 +4,17 @@ import type { Metadata } from "next";
  * Public origin. The apex (`https://corvo.tech`) already 301s here at the edge;
  * sitemaps, canonicals and in-app redirects must keep using this host.
  */
-export const SITE_URL = "https://www.corvo.tech";
-export const SITE_NAME = "Corvo";
+export const SITE_URL = "https://fiscal.conceitotecnologia.com";
+export const SITE_NAME = "Conceito Fiscal";
 export const SEO_LOCALES = ["en", "pt"] as const;
 export type SeoLocale = (typeof SEO_LOCALES)[number];
 export const DEFAULT_SEO_LOCALE: SeoLocale = "pt";
 /** Organization url: one value for both languages, because the @id is shared. */
 export const ORGANIZATION_URL = SITE_URL;
-/** Official profiles for schema.org sameAs. The X profile is left out until its handle is confirmed in the repo or on the site. */
-export const ORGANIZATION_SAME_AS = ["https://github.com/corvo-technology"];
+/** Official profiles for schema.org sameAs. */
+export const ORGANIZATION_SAME_AS = ["https://www.conceitotecnologia.com"];
 /** Social-sharing card (1200x630), used by Open Graph and Twitter. */
-export const OG_IMAGE_PATH = "/og-corvo-1200x630.png";
+export const OG_IMAGE_PATH = "/og-conceito-1200x630.png";
 
 const OPEN_GRAPH_LOCALE: Record<SeoLocale, string> = { en: "en_US", pt: "pt_BR" };
 
@@ -29,10 +29,10 @@ export interface SiteCopy {
 
 export const SITE_COPY: Record<SeoLocale, SiteCopy> = {
   en: {
-    title: "Corvo — Brazilian NFS-e API for MEI and Simples Nacional",
+    title: "Conceito Fiscal — Brazilian NFS-e API for MEI & Simples",
     description:
-      "REST API to issue Brazilian NFS-e: MEI and Simples Nacional, tax calculation, multi-company, webhooks and AI agents (MCP). The first 5 invoices are free.",
-    ogAlt: "Corvo — Brazilian NFS-e API for developers",
+      "REST API to issue Brazilian NFS-e: MEI and Simples Nacional, tax calculation, multi-company, webhooks and AI agents (MCP). Built by Conceito Tecnologia.",
+    ogAlt: "Conceito Fiscal — Brazilian NFS-e API for developers",
     tagline:
       "REST API and MCP server to issue Brazilian service invoices (NFS-e) for MEI and Simples Nacional companies.",
     keywords: [
@@ -49,10 +49,10 @@ export const SITE_COPY: Record<SeoLocale, SiteCopy> = {
     ],
   },
   pt: {
-    title: "Corvo — API de NFS-e para MEI e Simples Nacional",
+    title: "Conceito Fiscal — API de NFS-e para MEI e Simples Nacional",
     description:
-      "API REST para emitir NFS-e: MEI e Simples Nacional, cálculo de tributos, multiempresa, webhooks e agentes de IA (MCP). As 5 primeiras notas são grátis.",
-    ogAlt: "Corvo — API de NFS-e para desenvolvedores",
+      "API REST para emitir NFS-e: MEI e Simples Nacional, cálculo de tributos, multiempresa, webhooks e agentes de IA (MCP). Plataforma Conceito Tecnologia.",
+    ogAlt: "Conceito Fiscal — API de NFS-e para desenvolvedores",
     tagline:
       "API REST e servidor MCP para emitir notas fiscais de serviço (NFS-e) de empresas MEI e do Simples Nacional.",
     keywords: [
@@ -121,8 +121,8 @@ interface PageMetadataInput {
 
 const TITLE_TAIL: Record<SeoLocale, string> = { en: " — NFS-e API", pt: " — API de NFS-e" };
 const DESCRIPTION_TAIL: Record<SeoLocale, string[]> = {
-  en: [" Corvo is a REST API to issue Brazilian NFS-e for MEI and Simples Nacional.", " The first 5 invoices are free."],
-  pt: [" A Corvo é uma API REST para emitir NFS-e de MEI e Simples Nacional.", " As 5 primeiras notas são grátis."],
+  en: [" Conceito Fiscal is a REST API to issue Brazilian NFS-e for MEI and Simples Nacional.", " Built for ERPs, SaaS and AI agents."],
+  pt: [" O Conceito Fiscal é uma API REST para emitir NFS-e de MEI e Simples Nacional.", " Pronto para ERPs, SaaS e agentes de IA."],
 };
 const MIN_TITLE = 30;
 const MAX_TITLE = 60;

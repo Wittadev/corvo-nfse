@@ -8,11 +8,11 @@ const fallback = SITE_COPY.en;
 export const rootMetadata: Metadata = {
   title: {
     default: fallback.title,
-    template: "%s | Corvo",
+    template: "%s | Conceito Fiscal",
   },
   description: fallback.description,
-  authors: [{ name: "Corvo Tech" }],
-  creator: "Corvo Tech",
+  authors: [{ name: "Conceito Tecnologia" }],
+  creator: "Conceito Tecnologia",
   metadataBase: new URL(SITE_URL),
   icons: {
     icon: [
@@ -25,7 +25,7 @@ export const rootMetadata: Metadata = {
   openGraph: {
     title: fallback.title,
     description: fallback.description,
-    siteName: "Corvo",
+    siteName: "Conceito Fiscal",
     type: "website",
     images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: fallback.ogAlt, type: "image/png" }],
   },
@@ -49,5 +49,8 @@ export const rootMetadata: Metadata = {
 };
 
 export const rootViewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0a0d12" },
+    { media: "(prefers-color-scheme: light)", color: "#f7fbfe" },
+  ],
 };

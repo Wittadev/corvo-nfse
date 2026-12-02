@@ -28,7 +28,7 @@ function CopyCommand() {
     }
   };
   return (
-    <div className="flex items-start gap-2 rounded-[11px] border border-white/[0.08] bg-[#080808] py-1.5 pl-4 pr-1.5">
+    <div className="flex items-start gap-2 rounded-[11px] border border-border bg-surface-alt py-1.5 pl-4 pr-1.5">
       <span aria-hidden className="select-none py-2 font-mono text-[13px] leading-snug text-accent">$</span>
       <code className="min-w-0 flex-1 py-1.5 font-mono text-[12.5px] leading-snug text-text-2">
         claude mcp add --transport http corvo <span className="whitespace-nowrap">{MCP_SERVER_URL}</span>
@@ -87,7 +87,7 @@ export function Conversation({ compact = false }: { compact?: boolean }) {
   });
 
   return (
-    <div ref={ref} className="relative overflow-hidden rounded-[8px] border border-border-strong bg-[#0a0a0a]">
+    <div ref={ref} className="relative overflow-hidden rounded-[8px] border border-border-strong bg-surface">
       <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-3.5">
         <span className="flex items-center gap-2.5 font-mono text-[11.5px] text-text-3">
           <span className="relative flex h-2 w-2">
@@ -113,7 +113,7 @@ export function Conversation({ compact = false }: { compact?: boolean }) {
           </div>
           {!compact && <motion.p {...fade(STEP.reply)} className="text-[14px] leading-relaxed text-text-2">{t("reply")}</motion.p>}
 
-          <motion.div {...fade(STEP.card)} className={cn("flex items-center justify-between gap-4 rounded-[14px] border border-white/[0.08] bg-[#101010]", compact ? "p-3" : "mt-1 p-4")}>
+          <motion.div {...fade(STEP.card)} className={cn("flex items-center justify-between gap-4 rounded-[14px] border border-border bg-surface-alt", compact ? "p-3" : "mt-1 p-4")}>
             <div className="min-w-0">
               <p className="font-mono text-[10px] tracking-[0.14em] text-text-4">{t("card.label")}</p>
               <p className={cn("mt-1 font-semibold tracking-[-0.03em] tabular-nums text-text", compact ? "text-[18px]" : "text-[22px]")}>R$ 450,00</p>

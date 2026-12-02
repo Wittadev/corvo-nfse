@@ -62,7 +62,7 @@ export class IntegrationsController {
   @Get('providers')
   @ApiKeyEndpoint()
   @RequirePermission('integrations.view')
-  @ApiOperation({ summary: 'List the payment platforms Corvo can connect to' })
+  @ApiOperation({ summary: 'List the payment platforms Conceito Fiscal can connect to' })
   providers(): ConnectorManifest[] {
     return this.registry.manifests();
   }

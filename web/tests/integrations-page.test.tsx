@@ -543,7 +543,7 @@ describe("Connection page", () => {
   it("a refund notice that is not one of our sales says so in plain words", async () => {
     mocks.events.mockResolvedValue([{ id: "e9", deliveryId: "d9", externalType: "PIX_TRANSACTION_REFUND_SENT_CONFIRMED", state: "ignored", attempts: 1, lastError: "refund_sale_not_found", operationId: null, createdAt: "2026-10-29T16:00:00Z" }]);
     await openDetails();
-    expect(await screen.findByText("Refund of a payment that is not a Corvo sale.")).toBeTruthy();
+    expect(await screen.findByText("Refund of a payment that is not a Conceito Fiscal sale.")).toBeTruthy();
     expect(screen.queryByText("refund_sale_not_found")).toBeNull();
   });
 

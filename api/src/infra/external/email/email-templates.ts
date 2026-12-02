@@ -1,11 +1,11 @@
 /**
- * Corvo's transactional emails, written as plain TypeScript.
+ * Conceito Fiscal's transactional emails, written as plain TypeScript.
  * One function per email; the layout and blocks below keep them all alike.
  */
 
 /** E-mail de contato exibido nos e-mails; self-hosted pode trocar via SUPPORT_EMAIL. */
 export const supportEmail = (): string =>
-  process.env.SUPPORT_EMAIL?.trim() || 'contato@corvo.tech';
+  process.env.SUPPORT_EMAIL?.trim() || 'contato@conceitotecnologia.com';
 
 export type RenderedEmail = {
   subject: string;
@@ -18,8 +18,8 @@ export type RenderedEmail = {
   headers?: Record<string, string>;
 };
 
-const LOGO_URL = 'https://www.corvo.tech/icon-192.png';
-const GREEN = '#2f7a55';
+const LOGO_URL = 'https://fiscal.conceitotecnologia.com/icon-192.png';
+const GREEN = '#2383c4';
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 
 const ESCAPES: Record<string, string> = {
@@ -87,7 +87,7 @@ export function emailLayout(
 <table role="presentation" width="100%" style="max-width:480px">
 ${
   logo
-    ? `<tr><td style="padding:0 0 16px"><img src="${LOGO_URL}" width="32" height="32" alt="Corvo" style="vertical-align:middle;border-radius:8px"> <span style="vertical-align:middle;margin-left:8px;font-size:18px;font-weight:700;color:#18181b">Corvo</span></td></tr>`
+    ? `<tr><td style="padding:0 0 16px"><img src="${LOGO_URL}" width="32" height="32" alt="Conceito Fiscal" style="vertical-align:middle;border-radius:8px"> <span style="vertical-align:middle;margin-left:8px;font-size:18px;font-weight:700;color:#18181b">Conceito Fiscal</span></td></tr>`
     : ''
 }
 <tr><td style="padding:28px;background:#ffffff;border:1px solid #e4e4e7;border-radius:16px">${blocks.map((b) => b.html).join('')}</td></tr>
@@ -99,8 +99,8 @@ export function otpEmail(input: {
   code: string;
   expiresInMinutes: number;
 }): RenderedEmail {
-  return emailLayout('Seu código de acesso ao Corvo', [
-    paragraph('Digite este código para entrar no Corvo:'),
+  return emailLayout('Seu código de acesso ao Conceito Fiscal', [
+    paragraph('Digite este código para entrar no Conceito Fiscal:'),
     code(input.code),
     note(
       `O código expira em ${input.expiresInMinutes} minutos. Se não foi você, ignore este e-mail.`,
@@ -112,13 +112,13 @@ export function welcomeEmail(input: {
   name?: string;
   dashboardUrl: string;
 }): RenderedEmail {
-  return emailLayout('Sua conta no Corvo está pronta', [
+  return emailLayout('Sua conta no Conceito Fiscal está pronta', [
     paragraph(
       input.name?.trim()
-        ? `Olá, ${input.name.trim()}. Sua conta no Corvo está pronta.`
-        : 'Olá. Sua conta no Corvo está pronta.',
+        ? `Olá, ${input.name.trim()}. Sua conta no Conceito Fiscal está pronta.`
+        : 'Olá. Sua conta no Conceito Fiscal está pronta.',
     ),
-    button(input.dashboardUrl, 'Abrir o Corvo'),
+    button(input.dashboardUrl, 'Abrir o Conceito Fiscal'),
   ]);
 }
 
@@ -211,12 +211,12 @@ export function senderDisplayName(name: string | null | undefined): string {
     .trim()
     .slice(0, DISPLAY_NAME_MAX)
     .trim();
-  return clean || 'Corvo';
+  return clean || 'Conceito Fiscal';
 }
 
 const NEEDS_QUOTING = /[()<>[\]:;@,."]/;
 
-/** `Greenflow <noreply@corvo.tech>`; the name is quoted (RFC 5322) only when it has special characters. */
+/** `Greenflow <noreply@fiscal.conceitotecnologia.com>`; the name is quoted (RFC 5322) only when it has special characters. */
 export function formatFromHeader(
   displayName: string | null | undefined,
   address: string,
@@ -258,7 +258,7 @@ const downloadBlock = (links: DownloadLinksInput): Block => ({
   text: downloadLinksText(links),
 });
 
-/** The e-mail that delivers an invoice to the taker. It looks like it comes from the issuing company, not from Corvo. */
+/** The e-mail that delivers an invoice to the taker. It looks like it comes from the issuing company, not from Conceito Fiscal. */
 function invoiceEmailLayout(input: {
   subject: string;
   greeting: string;
@@ -303,7 +303,7 @@ ${downloadButtonsHtml(input.links, '#111827')}
 }
 
 function invoiceFooter(company: string): string {
-  return `Este e-mail foi enviado pelo sistema de emissão de nota fiscal Corvo. Em caso de dúvidas, fale direto com ${company}.`;
+  return `Este e-mail foi enviado pelo sistema de emissão de nota fiscal Conceito Fiscal. Em caso de dúvidas, fale direto com ${company}.`;
 }
 
 function invoiceGreeting(customerName: string | null | undefined): string {
@@ -489,7 +489,7 @@ export function firstInvoiceEmail(input: {
   integrationsUrl: string;
 }): RenderedEmail {
   return emailLayout('Sua primeira nota fiscal saiu', [
-    paragraph('Parabéns: sua primeira nota fiscal pelo Corvo foi autorizada.'),
+    paragraph('Parabéns: sua primeira nota fiscal pelo Conceito Fiscal foi autorizada.'),
     paragraph(
       input.customerEmailed
         ? 'Ela já foi enviada por e-mail ao seu cliente.'
@@ -667,7 +667,7 @@ export function subscriptionCanceledEmail(input: {
 }): RenderedEmail {
   return emailLayout('Sua assinatura foi cancelada', [
     paragraph(
-      'Sua assinatura do Corvo foi cancelada. Veja seu plano e seus créditos na página de cobrança.',
+      'Sua assinatura do Conceito Fiscal foi cancelada. Veja seu plano e seus créditos na página de cobrança.',
     ),
     button(input.billingUrl, 'Ver planos'),
   ]);
@@ -688,10 +688,10 @@ export function memberInvitedEmail(input: {
   const who = input.inviterName
     ? `${input.inviterName} convidou você`
     : 'Você foi convidado';
-  return emailLayout('Convite para uma conta no Corvo', [
+  return emailLayout('Convite para uma conta no Conceito Fiscal', [
     ...(input.name?.trim() ? [paragraph(`Olá, ${input.name.trim()}.`)] : []),
     paragraph(
-      `${who} para uma conta no Corvo como ${ROLE_LABELS[input.role] ?? input.role}.`,
+      `${who} para uma conta no Conceito Fiscal como ${ROLE_LABELS[input.role] ?? input.role}.`,
     ),
     button(input.acceptUrl, 'Aceitar convite'),
     note(
@@ -748,7 +748,7 @@ export function invoiceCancelledOnPortalEmail(input: {
 }): RenderedEmail {
   return emailLayout('Uma nota foi cancelada no portal', [
     paragraph(
-      `${invoiceLabel(input.nfseNumber)} foi cancelada direto no portal nacional da NFS-e, não pelo Corvo. Ela já aparece como cancelada no painel.`,
+      `${invoiceLabel(input.nfseNumber)} foi cancelada direto no portal nacional da NFS-e, não pelo Conceito Fiscal. Ela já aparece como cancelada no painel.`,
     ),
     ...(input.reason ? [paragraph(`Motivo informado: ${input.reason}`)] : []),
     button(input.invoiceUrl, 'Ver nota'),
@@ -890,7 +890,7 @@ export function accountantWelcomeEmail(input: {
 }): RenderedEmail {
   return emailLayout('Você vai receber as notas fiscais de uma empresa', [
     paragraph(
-      `A empresa ${input.companyName} (CNPJ ${formatTaxId(input.companyTaxId)}) vai enviar as notas fiscais do mês para este e-mail todo dia 1º pela Corvo.`,
+      `A empresa ${input.companyName} (CNPJ ${formatTaxId(input.companyTaxId)}) vai enviar as notas fiscais do mês para este e-mail todo dia 1º pelo Conceito Fiscal.`,
     ),
     note('Se não for você, ignore este e-mail e avise a empresa.'),
   ]);
@@ -971,13 +971,13 @@ export function manualReviewWarningEmail(input: {
     [
       paragraph(
         one
-          ? 'O governo ainda não confirmou se esta nota foi emitida. Por segurança, o Corvo não emite de novo sozinho para não duplicar a nota.'
-          : 'O governo ainda não confirmou se estas notas foram emitidas. Por segurança, o Corvo não emite de novo sozinho para não duplicar as notas.',
+          ? 'O governo ainda não confirmou se esta nota foi emitida. Por segurança, o Conceito Fiscal não emite de novo sozinho para não duplicar a nota.'
+          : 'O governo ainda não confirmou se estas notas foram emitidas. Por segurança, o Conceito Fiscal não emite de novo sozinho para não duplicar as notas.',
       ),
       ...(input.final
         ? [
             paragraph(
-              'Elas já passam de 25 dias e logo o Corvo para de perguntar ao governo por conta própria. Resolva agora.',
+              'Elas já passam de 25 dias e logo o Conceito Fiscal para de perguntar ao governo por conta própria. Resolva agora.',
             ),
           ]
         : []),
@@ -991,7 +991,7 @@ export function manualReviewWarningEmail(input: {
         ? [note(`E mais ${input.more}: veja todas no painel.`)]
         : []),
       paragraph(
-        'O que você pode fazer: abra a nota e escolha "Tentar de novo" (o Corvo pergunta ao governo e, se a nota existir, ela é autorizada, sem duplicar) ou "Descartar" (só encerra a nota e devolve o crédito se o governo confirmar que ela não existe).',
+        'O que você pode fazer: abra a nota e escolha "Tentar de novo" (o Conceito Fiscal pergunta ao governo e, se a nota existir, ela é autorizada, sem duplicar) ou "Descartar" (só encerra a nota e devolve o crédito se o governo confirmar que ela não existe).',
       ),
       button(
         input.notes[0].url,
@@ -1009,7 +1009,7 @@ export function manualReviewOpsEmail(input: {
   rows: Array<[string, string]>;
 }): RenderedEmail {
   return emailLayout(
-    `[Corvo] Notas em revisão manual há dias (${input.count})`,
+    `[Conceito Fiscal] Notas em revisão manual há dias (${input.count})`,
     [
       paragraph(
         `O workspace ${input.tenantId} tem ${input.count} nota(s) em revisão manual ${input.final ? 'perto do limite de consulta automática' : 'há alguns dias'}. Os administradores do workspace foram avisados.`,
@@ -1065,7 +1065,7 @@ export function meiLimitEmail(input: MeiLimitEmailInput): RenderedEmail {
         'O que a tolerância significa: se o ano fechar até 20% acima do teto, o MEI paga imposto sobre o que passou e vira ME (microempresa) no ano seguinte. Se passar de 20%, a exclusão do MEI vale desde janeiro, com imposto de todo o ano.',
       ),
       note(
-        'O Corvo continua emitindo as notas: este é só um aviso. O total soma as notas emitidas pelo Corvo, as NFS-e emitidas fora dele que o portal nacional mostra e o valor que você informou como faturado fora do Corvo. NF-e e NFC-e emitidas em outros sistemas só entram se você informar o valor.',
+        'O Conceito Fiscal continua emitindo as notas: este é só um aviso. O total soma as notas emitidas pelo Conceito Fiscal, as NFS-e emitidas fora dele que o portal nacional mostra e o valor que você informou como faturado fora do Conceito Fiscal. NF-e e NFC-e emitidas em outros sistemas só entram se você informar o valor.',
       ),
       button(input.url, 'Ver o teto do MEI'),
     ],

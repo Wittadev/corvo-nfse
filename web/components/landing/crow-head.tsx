@@ -3,12 +3,11 @@
 import { useEffect } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 
-const ENTER = { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const };
+const ENTER = { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const };
 
 /**
- * The brand mark, drawn large and flipped to face the headline. Its two facets and the eye are
- * separate layers: they slide into place on load, then drift by different amounts with a fine
- * pointer, so the still mark gains depth. Transform only; none of it runs with reduced motion.
+ * Crisp vector SVG of the Conceito Tecnologia orbital mark for the landing hero,
+ * with subtle pointer parallax across its orbital layers.
  */
 export function CrowHead({ className }: { className?: string }) {
   const reduce = useReducedMotion();
@@ -17,13 +16,12 @@ export function CrowHead({ className }: { className?: string }) {
   const x = useSpring(nx, { stiffness: 110, damping: 18, mass: 0.6 });
   const y = useSpring(ny, { stiffness: 110, damping: 18, mass: 0.6 });
 
-  // The svg is mirrored with scale-x-[-1], so horizontal drift is negated to follow the pointer.
-  const headX = useTransform(x, (v) => -v * 1.0);
-  const headY = useTransform(y, (v) => v * 0.7);
-  const beakX = useTransform(x, (v) => -v * 2.2);
-  const beakY = useTransform(y, (v) => v * 1.5);
-  const eyeX = useTransform(x, (v) => -v * 3.2);
-  const eyeY = useTransform(y, (v) => v * 2.1);
+  const crescentX = useTransform(x, (v) => v * 8);
+  const crescentY = useTransform(y, (v) => v * 6);
+  const orbitX = useTransform(x, (v) => v * 14);
+  const orbitY = useTransform(y, (v) => v * 10);
+  const dotX = useTransform(x, (v) => v * 20);
+  const dotY = useTransform(y, (v) => v * 14);
 
   useEffect(() => {
     if (reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -35,29 +33,64 @@ export function CrowHead({ className }: { className?: string }) {
     return () => window.removeEventListener("pointermove", onMove);
   }, [reduce, nx, ny]);
 
-  const enter = (from: { x: number; y: number }, delay: number) =>
-    reduce
-      ? {}
-      : { initial: { x: from.x, y: from.y }, animate: { x: 0, y: 0 }, transition: { ...ENTER, delay } };
-
   return (
-    <svg aria-hidden viewBox="14 13 50 37" className={className}>
-      <motion.g {...enter({ x: 5, y: 3 }, 0.05)}>
-        <motion.path d="M39 16L45 25L61 26L45 30L41 44L20 47Z" fill="#3fd6a8" fillOpacity={0.55} style={{ x: beakX, y: beakY }} />
+    <motion.svg
+      aria-hidden
+      viewBox="0 0 460 260"
+      className={`overflow-visible ${className ?? ""}`}
+      {...(reduce
+        ? {}
+        : {
+            initial: { opacity: 0, scale: 0.95 },
+            animate: { opacity: 1, scale: 1 },
+            transition: ENTER,
+          })}
+    >
+      <defs>
+        <radialGradient id="conceito-orb-grad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#38bdf8" />
+          <stop offset="55%" stopColor="#008fd5" />
+          <stop offset="100%" stopColor="#005a9e" />
+        </radialGradient>
+        <linearGradient id="conceito-c-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#00a0e3" />
+          <stop offset="100%" stopColor="#0066b3" />
+        </linearGradient>
+      </defs>
+
+      {/* Upper-left orange orbital arc */}
+      <motion.path
+        d="M346 30 C248 22, 118 68, 42 134 C12 160, 14 190, 48 205 C110 232, 232 212, 338 158 C232 204, 118 214, 62 188 C36 176, 36 150, 62 128 C132 70, 250 32, 346 30 Z"
+        fill="#eb6b2c"
+        style={reduce ? undefined : { x: orbitX, y: orbitY }}
+      />
+
+      {/* Deep-blue sweeping tail */}
+      <motion.path
+        d="M110 198 C186 218, 306 164, 386 78 C330 156, 206 238, 110 214 C72 204, 58 176, 68 140 C78 104, 112 72, 162 56 L146 92 C110 106, 90 132, 86 156 C82 178, 92 193, 110 198 Z"
+        fill="#005fa3"
+        style={reduce ? undefined : { x: crescentX, y: crescentY }}
+      />
+
+      {/* Main cyan-blue C crescent */}
+      <motion.path
+        d="M206 44 C132 34, 66 76, 60 138 C55 186, 94 214, 152 208 C108 198, 92 168, 98 134 C106 94, 144 74, 190 80 L206 44 Z"
+        fill="url(#conceito-c-grad)"
+        style={reduce ? undefined : { x: crescentX, y: crescentY }}
+      />
+
+      {/* Lower-right amber/yellow orbital arc */}
+      <motion.path
+        d="M140 212 C248 216, 374 166, 424 102 C442 80, 438 56, 418 46 C432 60, 432 82, 412 104 C358 164, 236 206, 140 212 Z"
+        fill="#f9b233"
+        style={reduce ? undefined : { x: orbitX, y: orbitY }}
+      />
+
+      {/* Orbiting blue sphere */}
+      <motion.g style={reduce ? undefined : { x: dotX, y: dotY }}>
+        <circle cx="388" cy="36" r="19" fill="url(#conceito-orb-grad)" />
+        <ellipse cx="383" cy="29" rx="6" ry="4" fill="#ffffff" fillOpacity={0.85} transform="rotate(-25 383 29)" />
       </motion.g>
-      <motion.g {...enter({ x: -4, y: 2 }, 0.15)}>
-        <motion.path d="M17 44L21 21L39 16L45 25L20 47Z" fill="#3fd6a8" style={{ x: headX, y: headY }} />
-      </motion.g>
-      <motion.g {...enter({ x: 0, y: 0 }, 0.4)}>
-        <motion.circle
-          cx="33"
-          cy="24.5"
-          r="2.4"
-          fill="#0a0a0a"
-          style={{ x: eyeX, y: eyeY, transformBox: "fill-box", transformOrigin: "center" }}
-          {...(reduce ? {} : { initial: { scale: 0.3 }, animate: { scale: 1 }, transition: { ...ENTER, delay: 0.4 } })}
-        />
-      </motion.g>
-    </svg>
+    </motion.svg>
   );
 }

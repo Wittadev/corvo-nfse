@@ -24,7 +24,7 @@ export class AuthOauthModule implements OnModuleInit {
     await this.clientRepo.upsert(
       {
         id: 'corvo-mcp',
-        name: 'Corvo AI Integration',
+        name: 'Conceito Fiscal AI Integration',
         redirectUris,
         scopes: ['nfse:read', 'nfse:write'],
         isFirstParty: true,

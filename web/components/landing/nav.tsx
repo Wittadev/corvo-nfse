@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { CorvoWordmark } from "@/components/ui/corvo-logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { REPO_URL } from "@/lib/repo";
 
 const navLinks: { key: string; href: string; locale?: string }[] = [
@@ -26,7 +27,7 @@ export function Nav() {
     <nav
       className={cn(
         "sticky top-0 z-50 flex items-center justify-between px-6 sm:px-10 py-4",
-        "bg-[rgba(10,10,10,0.86)] backdrop-blur-md"
+        "bg-bg/85 border-b border-border-soft backdrop-blur-md"
       )}
     >
       {/* Left */}
@@ -58,7 +59,8 @@ export function Nav() {
       </div>
 
       {/* Right */}
-      <div className="hidden md:flex items-center gap-5">
+      <div className="hidden md:flex items-center gap-4">
+        <ThemeToggle />
         <LocaleSwitcher />
         <Link
           href="/login?mode=login"
@@ -68,7 +70,7 @@ export function Nav() {
         </Link>
         <Link
           href="/login?mode=signup"
-          className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-4 py-2 rounded-[7px] font-medium text-[14px] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
+          className="inline-flex items-center justify-center bg-accent text-white px-4 py-2 rounded-[7px] font-medium text-[14px] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]"
         >
           {t("startFree")}
         </Link>

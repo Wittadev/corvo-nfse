@@ -26,7 +26,7 @@ type Step = "email" | "code";
 const PERK_KEYS = ["nfse", "multiCompany", "automation", "simpleApi"] as const;
 
 const socialBtn =
-  "group relative flex items-center justify-center gap-2.5 w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-4 py-3 text-[14px] font-medium text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:border-white/20 hover:bg-white/[0.06] active:scale-[0.99] cursor-pointer";
+  "group relative flex items-center justify-center gap-2.5 w-full rounded-[10px] border border-border-strong bg-surface px-4 py-3 text-[14px] font-medium text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:border-accent-border hover:bg-hover active:scale-[0.99] cursor-pointer";
 
 function ErrorBox({ message }: { message: string }) {
   return (
@@ -34,7 +34,7 @@ function ErrorBox({ message }: { message: string }) {
       role="alert"
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mb-4 flex w-full items-start gap-2.5 rounded-[10px] border border-[#3a2218] bg-[#1c1210] px-4 py-3"
+      className="mb-4 flex w-full items-start gap-2.5 rounded-[10px] border border-danger-border bg-danger-surface px-4 py-3"
     >
       <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger/20 text-[10px] font-bold text-danger">
         !
@@ -180,10 +180,10 @@ function LoginPageContent() {
             <CorvoWordmark size={17} variant="green" />
           </Link>
 
-          <div className="w-full rounded-2xl border border-white/[0.07] bg-[#0c0c0c] p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+          <div className="w-full rounded-2xl border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
             {/* Mode switch */}
             {step === "email" && (
-              <div className="relative mb-7 grid grid-cols-2 rounded-full border border-white/[0.07] bg-[#101010] p-1">
+              <div className="relative mb-7 grid grid-cols-2 rounded-full border border-border bg-surface-alt p-1">
                 {(["signup", "login"] as const).map((m) => (
                   <button
                     key={m}
@@ -199,7 +199,7 @@ function LoginPageContent() {
                       <motion.span
                         layoutId="auth-mode"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-[#1d1d1d] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                        className="absolute inset-0 rounded-full bg-active shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                       />
                     )}
                     <span className="relative">
@@ -281,7 +281,7 @@ function LoginPageContent() {
                           handleSendCode();
                         }
                       }}
-                      className="mb-4 w-full rounded-[10px] border border-white/[0.09] bg-[#101010] px-4 py-3 text-[14.5px] text-text outline-none transition-[border-color,box-shadow,background-color] placeholder:text-text-5 focus:border-accent/60 focus:shadow-[0_0_0_4px_rgba(52,211,153,0.08)]"
+                      className="mb-4 w-full rounded-[10px] border border-border-strong bg-bg px-4 py-3 text-[14.5px] text-text outline-none transition-[border-color,box-shadow,background-color] placeholder:text-text-5 focus:border-accent/60 focus:shadow-[0_0_0_4px_rgba(52,152,219,0.14)]"
                     />
 
                     {error && <ErrorBox message={error} />}
@@ -290,7 +290,7 @@ function LoginPageContent() {
                       type="button"
                       onClick={handleSendCode}
                       disabled={loading || !email.trim() || waitSeconds > 0}
-                      className="w-full cursor-pointer rounded-[10px] bg-[#ededec] p-3 text-center text-[14.5px] font-medium text-[#0a0a0a] shadow-[inset_0_-1px_0_rgba(0,0,0,0.15)] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="w-full cursor-pointer rounded-[10px] bg-accent p-3 text-center text-[14.5px] font-medium text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.15)] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? t("magicLink.sending") : t("magicLink.sendCode")}
                     </button>
@@ -312,7 +312,7 @@ function LoginPageContent() {
                             <div
                               key={i}
                               className={cn(
-                                "flex h-14 items-center justify-center rounded-[10px] border bg-[#101010] font-mono text-[22px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow]",
+                                "flex h-14 items-center justify-center rounded-[10px] border bg-bg font-mono text-[22px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow]",
                                 current
                                   ? "border-accent/70 shadow-[0_0_0_4px_rgba(52,211,153,0.08)]"
                                   : filled
@@ -351,7 +351,7 @@ function LoginPageContent() {
                       type="button"
                       onClick={() => void handleVerifyCode()}
                       disabled={loading || code.length !== 6 || expired || cookieIssued}
-                      className="mb-4 w-full cursor-pointer rounded-[10px] bg-[#ededec] p-3 text-center text-[14.5px] font-medium text-[#0a0a0a] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="mb-4 w-full cursor-pointer rounded-[10px] bg-accent p-3 text-center text-[14.5px] font-medium text-white transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? t("magicLink.sending") : t("magicLink.verifyCode")}
                     </button>
@@ -446,7 +446,7 @@ function LoginPageContent() {
           </div>
 
           {/* Code snippet */}
-          <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#0d0d0d]">
+          <div className="overflow-hidden rounded-xl border border-border bg-surface">
             <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
               <span className="h-2 w-2 rounded-full bg-accent" />
               <span className="font-mono text-[10px] tracking-[0.12em] text-text-4">
@@ -455,14 +455,14 @@ function LoginPageContent() {
             </div>
             <div className="px-4 py-3.5 font-mono text-[12px] leading-[1.85]">
               <div>
-                <span className="text-text-2">CORVO_API_KEY=</span>
+                <span className="text-text-2">CONCEITO_API_KEY=</span>
                 <span className="text-[#8fd6a0]">&lt;sua-chave-de-integração&gt;</span>
               </div>
               <div className="mt-1.5 text-text-3">
-                <span className="text-text">curl</span> -X POST api.corvo.tech/v1/invoices \
+                <span className="text-text">curl</span> -X POST api.fiscal.conceitotecnologia.com/v1/invoices \
               </div>
               <div className="pl-4 text-text-3">
-                -H <span className="text-[#8fd6a0]">&quot;x-api-key: $CORVO_API_KEY&quot;</span>
+                -H <span className="text-[#8fd6a0]">&quot;x-api-key: $CONCEITO_API_KEY&quot;</span>
               </div>
             </div>
           </div>

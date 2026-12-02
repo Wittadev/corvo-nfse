@@ -11,6 +11,7 @@ import { CookieConsentWrapper } from "@/components/CookieConsentWrapper";
 import { ToastProvider } from "@/components/ui/toast";
 import { pickClientMessages } from "@/lib/client-messages";
 import { rootMetadata, rootViewport } from "@/lib/root-metadata";
+import { ThemeScript } from "@/components/theme-script";
 import "../globals.css";
 
 export const viewport = rootViewport;
@@ -62,7 +63,7 @@ export default async function LocaleLayout({
       {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Corvo Tech",
+        name: "Conceito Tecnologia",
         // Same @id in every language, so the url must not change with the locale.
         url: ORGANIZATION_URL,
         logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
@@ -87,7 +88,10 @@ export default async function LocaleLayout({
   };
 
   return (
-    <html lang={language} className="h-full antialiased">
+    <html lang={language} suppressHydrationWarning className="h-full antialiased">
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages} locale={locale}>
           <CookieConsentWrapper />

@@ -51,11 +51,11 @@ type ClientId = (typeof CLIENTS)[number];
 function sampleFor(client: ClientId): CodeSample | null {
   const url = MCP_SERVER_URL;
   switch (client) {
-    case "claude-code": return { label: "bash", language: "bash", code: `claude mcp add --transport http corvo ${url}` };
-    case "cursor": return { label: ".cursor/mcp.json", language: "json", code: JSON.stringify({ mcpServers: { corvo: { url } } }, null, 2) };
-    case "vscode": return { label: ".vscode/mcp.json", language: "json", code: JSON.stringify({ servers: { corvo: { type: "http", url } } }, null, 2) };
-    case "codex": return { label: "~/.codex/config.toml", language: "toml", code: `[mcp_servers.corvo]\nurl = "${url}"` };
-    case "windsurf": return { label: "mcp_config.json", language: "json", code: JSON.stringify({ mcpServers: { corvo: { serverUrl: url } } }, null, 2) };
+    case "claude-code": return { label: "bash", language: "bash", code: `claude mcp add --transport http conceito-fiscal ${url}` };
+    case "cursor": return { label: ".cursor/mcp.json", language: "json", code: JSON.stringify({ mcpServers: { "conceito-fiscal": { url } } }, null, 2) };
+    case "vscode": return { label: ".vscode/mcp.json", language: "json", code: JSON.stringify({ servers: { "conceito-fiscal": { type: "http", url } } }, null, 2) };
+    case "codex": return { label: "~/.codex/config.toml", language: "toml", code: `[mcp_servers.conceito-fiscal]\nurl = "${url}"` };
+    case "windsurf": return { label: "mcp_config.json", language: "json", code: JSON.stringify({ mcpServers: { "conceito-fiscal": { serverUrl: url } } }, null, 2) };
     default: return null;
   }
 }

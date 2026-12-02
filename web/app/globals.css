@@ -1,33 +1,67 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a0a;
-  --surface: #0d0d0d;
-  --surface-alt: #0c0c0c;
-  --border: #1f1f1f;
-  --border-soft: #1a1a1a;
-  --border-strong: #2b2b2b;
-  --text: #ededec;
-  --text-2: #a1a1a1;
-  --text-3: #8f8f8f;
-  --text-4: #7d7d7d;
-  --text-5: #6b6b6b;
-  --accent: oklch(0.82 0.14 165);
-  --accent-surface: #0e1512;
-  --accent-border: #2f3d38;
-  --warn: #c9b96e;
-  --danger: #c98a6e;
-  --info: #9ec9ff;
-  --hover: #141414;
-  --active: #1a1a1a;
-  --track: #1f1f1f;
-  --ok: #4ade80;
-  --danger-surface: #1c1210;
-  --danger-border: #3a2218;
+  --bg: #0a0d12;
+  --surface: #10151e;
+  --surface-alt: #0d1118;
+  --border: #1e2736;
+  --border-soft: #171f2b;
+  --border-strong: #2c384d;
+  --text: #f1f5f9;
+  --text-2: #a8b4c4;
+  --text-3: #8c99ab;
+  --text-4: #707e91;
+  --text-5: #576477;
+  --accent: #3498db;
+  --accent-surface: #0d1d2b;
+  --accent-border: #1e4260;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --info: #60a5fa;
+  --hover: #161d29;
+  --active: #1c2534;
+  --track: #1e2736;
+  --ok: #18d26e;
+  --danger-surface: #1f1214;
+  --danger-border: #421f24;
   --paper: #e9e7df;
   --paper-edge: #d3d0c5;
   --ink: #0d0d0c;
   --ink-2: #4a4944;
+  --shadow-card: 0 24px 48px -32px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f7fbfe;
+  --surface: #ffffff;
+  --surface-alt: #f0f6fb;
+  --border: #dce8f2;
+  --border-soft: #e8f1f8;
+  --border-strong: #c2d6e8;
+  --text: #222222;
+  --text-2: #444444;
+  --text-3: #555555;
+  --text-4: #6e7b8b;
+  --text-5: #8a97a6;
+  --accent: #2383c4;
+  --accent-surface: #e1f0fa;
+  --accent-border: #8bc4ea;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --info: #2563eb;
+  --hover: #eef5fb;
+  --active: #e1f0fa;
+  --track: #dce8f2;
+  --ok: #16a34a;
+  --danger-surface: #fef2f2;
+  --danger-border: #fecaca;
+  --paper: #ffffff;
+  --paper-edge: #dce8f2;
+  --ink: #222222;
+  --ink-2: #444444;
+  --shadow-card: 0 12px 32px -20px rgb(15 23 42 / 0.14);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -75,7 +109,7 @@ body {
 }
 
 ::selection {
-  background: oklch(0.82 0.14 165 / 0.3);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 @layer base {
@@ -245,16 +279,16 @@ html {
     @apply min-h-8 rounded-[7px] px-3 text-[12.5px];
   }
   .btn-primary {
-    @apply bg-text text-bg hover:bg-white;
+    @apply bg-text text-bg hover:opacity-90;
   }
   .btn-accent {
-    @apply bg-accent text-bg hover:brightness-110;
+    @apply bg-accent text-white hover:brightness-110;
   }
   .btn-secondary {
-    @apply border border-border-strong text-text hover:bg-white/5;
+    @apply border border-border-strong text-text hover:bg-hover;
   }
   .btn-ghost {
-    @apply text-text-2 hover:bg-white/5 hover:text-text;
+    @apply text-text-2 hover:bg-hover hover:text-text;
   }
   .btn-danger {
     @apply border border-danger-border text-danger hover:bg-danger/10;
@@ -265,11 +299,11 @@ html {
     min-height: 42px;
   }
   .field:hover {
-    border-color: #3a3a3a;
+    border-color: color-mix(in srgb, var(--border-strong) 80%, var(--text));
   }
   .field:focus-visible {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px oklch(0.82 0.14 165 / 0.18);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
     outline: none;
   }
   .field[aria-invalid="true"] {
@@ -287,10 +321,8 @@ html {
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--accent);
-    color-scheme: dark;
   }
   select.field {
-    color-scheme: dark;
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
@@ -308,8 +340,8 @@ html {
     opacity: 0.55;
   }
   select.field option {
-    background-color: #151515;
-    color: #ededed;
+    background-color: var(--surface);
+    color: var(--text);
   }
   .field-label {
     @apply text-[13px] font-medium text-text-2;
@@ -364,7 +396,7 @@ html {
   }
 
   .row-hover {
-    @apply transition-colors hover:bg-white/[0.025];
+    @apply transition-colors hover:bg-hover;
   }
 }
 
@@ -400,7 +432,7 @@ html {
 }
 .skeleton {
   border-radius: 6px;
-  background: linear-gradient(90deg, #121212 25%, #1b1b1b 50%, #121212 75%);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--hover) 50%, var(--surface) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -439,7 +471,7 @@ html {
   background:
     radial-gradient(120% 80% at 0% 0%, color-mix(in oklch, var(--accent) 7%, transparent), transparent 55%),
     linear-gradient(180deg, color-mix(in oklch, var(--surface) 92%, white), var(--surface));
-  box-shadow: inset 0 1px 0 color-mix(in oklch, white 6%, transparent), 0 24px 48px -32px rgb(0 0 0 / 0.8);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 6%, transparent), var(--shadow-card);
 }
 .kpi-tile { position: relative; transition: background-color 0.2s; }
 .kpi-tile::before {

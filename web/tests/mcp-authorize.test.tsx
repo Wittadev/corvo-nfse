@@ -62,14 +62,14 @@ describe("MCP authorize screen", () => {
 
   it("shows the app, what it can do and only offers workspaces the user can grant", async () => {
     renderPage();
-    await screen.findByText("Claude Code wants to access your Corvo account");
+    await screen.findByText("Claude Code wants to access your Conceito Fiscal account");
     expect(screen.getByText("Read and prepare operations")).toBeTruthy();
     expect(screen.getByText("Create and change operations")).toBeTruthy();
     expect(screen.getByText("Companies")).toBeTruthy();
     expect(screen.getByText("Tax preview")).toBeTruthy();
     expect(screen.getByText("Plan and quotas")).toBeTruthy();
     expect(screen.getByText("Create company")).toBeTruthy();
-    expect(screen.getByText("If you allow it, the agent can upload the certificate. Corvo stores it encrypted and never returns the password.")).toBeTruthy();
+    expect(screen.getByText("If you allow it, the agent can upload the certificate. Conceito Fiscal stores it encrypted and never returns the password.")).toBeTruthy();
     expect((screen.getByLabelText("Acme") as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText(/Billing only/) as HTMLInputElement).disabled).toBe(true);
   });

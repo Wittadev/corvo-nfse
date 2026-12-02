@@ -2,7 +2,7 @@ import { SDKS } from "@/lib/sdks";
 import { SITE_NAME, SITE_URL, pageUrl, type SeoLocale } from "@/lib/seo";
 
 /** Public contact address, the same one the security page shows. */
-export const CONTACT_EMAIL = "contato@corvo.tech";
+export const CONTACT_EMAIL = "contato@conceitotecnologia.com";
 
 const ORG_REF = { "@id": `${SITE_URL}/#organization` };
 
@@ -35,7 +35,7 @@ export function sdkSourceCode(locale: SeoLocale): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: locale === "pt" ? "SDKs oficiais da Corvo" : "Official Corvo SDKs",
+    name: locale === "pt" ? "SDKs oficiais do Conceito Fiscal" : "Official Conceito Fiscal SDKs",
     itemListElement: SDKS.map((sdk, index) => ({
       "@type": "ListItem",
       position: index + 1,
