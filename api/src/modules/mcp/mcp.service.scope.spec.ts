@@ -10,6 +10,8 @@ import { ITenantMembershipRepository } from '../auth/domain/tenant-membership.re
 import { McpServer } from './mcp.server';
 import { TOOL_MEMBER_PERMISSION } from './mcp-client-policy';
 import { McpService } from './mcp.service';
+import { permissionsForApiKeyScopes } from '../auth/application/auth-context.service';
+import type { ApiKeyScope } from '../auth/domain/api-key';
 
 type Wrapper = (
   handler: (p: unknown, c: AuthContext) => Promise<unknown>,
@@ -177,5 +179,61 @@ describe('McpService member permissions', () => {
         (name) => !['credits_purchase', 'payment_status'].includes(name),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('McpService API key scope enforcement', () => {
+  const apiKeyCtx = (scopes: ApiKeyScope[]) =>
+    ({
+      principalType: 'api_key',
+      authUserId: 'api-key',
+      activeTenantId: 'tenant-1',
+      permissions: permissionsForApiKeyScopes(scopes),
+    }) as AuthContext;
+
+  it('allows tools whose required scope is granted and returns a model-readable error when missing', async () => {
+    const wrap = wrapperWith(null);
+
+    await expect(
+      wrap(ok, 'nfse:read', TOOL_MEMBER_PERMISSION.nfse_query)(
+        {},
+        apiKeyCtx(['nfse:ler']),
+      ),
+    ).resolves.toBe('done');
+
+    await expect(
+      wrap(ok, 'nfse:write', TOOL_MEMBER_PERMISSION.nfse_issue)(
+        {},
+        apiKeyCtx(['nfse:ler']),
+      ),
+    ).rejects.toThrow('Esta chave de API não tem o escopo necessário: nfse:emitir');
+
+    await expect(
+      wrap(ok, 'nfse:write', TOOL_MEMBER_PERMISSION.nfse_cancel)(
+        {},
+        apiKeyCtx(['nfse:emitir']),
+      ),
+    ).rejects.toThrow('Esta chave de API não tem o escopo necessário: nfse:cancelar');
+
+    await expect(
+      wrap(ok, 'nfse:write', TOOL_MEMBER_PERMISSION.nfse_cancel)(
+        {},
+        apiKeyCtx(['nfse:cancelar']),
+      ),
+    ).resolves.toBe('done');
+
+    await expect(
+      wrap(ok, 'nfse:read', TOOL_MEMBER_PERMISSION.customer_list)(
+        {},
+        apiKeyCtx(['nfse:ler']),
+      ),
+    ).rejects.toThrow('Esta chave de API não tem o escopo necessário: clientes:ler');
+
+    await expect(
+      wrap(ok, 'nfse:read', TOOL_MEMBER_PERMISSION.customer_list)(
+        {},
+        apiKeyCtx(['clientes:ler']),
+      ),
+    ).resolves.toBe('done');
   });
 });

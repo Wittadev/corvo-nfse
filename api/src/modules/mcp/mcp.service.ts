@@ -65,6 +65,7 @@ import {
   permissionsForTenantRole,
   type TenantPermission,
 } from '../auth/domain/permission';
+import { requiredScopeForPermission } from '../auth/domain/api-key';
 import { ITenantMembershipRepository } from '../auth/domain/tenant-membership.repository';
 import {
   NFSE_ISSUE_TOOL,
@@ -801,6 +802,16 @@ export class McpService {
     memberPermission: MemberPermission,
   ): ToolHandler & { memberPermission: MemberPermission } {
     const wrapped = async (params: unknown, ctx: AuthContext) => {
+      const needed = [memberPermission].flat();
+      if (ctx.principalType === 'api_key') {
+        if (!needed.some((permission) => ctx.permissions.includes(permission))) {
+          const required = requiredScopeForPermission(needed[0]);
+          throw new Error(
+            `Esta chave de API não tem o escopo necessário: ${required}`,
+          );
+        }
+        return handler(params, ctx);
+      }
       const scopes = ctx.scope?.split(' ') ?? [];
       if (!scopes.includes(requiredScope)) {
         throw new Error(missingScopeMessage(requiredScope));
@@ -810,7 +821,6 @@ export class McpService {
         ctx.authUserId,
         ctx.activeTenantId,
       );
-      const needed = [memberPermission].flat();
       const allowed: TenantPermission[] = membership?.isActive
         ? permissionsForTenantRole(membership.role)
         : [];
