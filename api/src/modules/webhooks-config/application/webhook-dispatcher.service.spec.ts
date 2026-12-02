@@ -25,6 +25,7 @@ describe('WebhookDispatcherService.test', () => {
 
     await expect(service.test('tenant-1', 'hook-1')).resolves.toEqual({
       sent: true,
+      latencyMs: expect.any(Number) as number,
     });
   });
 
@@ -36,6 +37,7 @@ describe('WebhookDispatcherService.test', () => {
     await expect(service.test('tenant-1', 'hook-1')).resolves.toEqual({
       sent: false,
       statusCode: 405,
+      latencyMs: expect.any(Number) as number,
       error: expect.stringContaining('405') as string,
     });
   });
@@ -48,6 +50,7 @@ describe('WebhookDispatcherService.test', () => {
     await expect(service.test('tenant-1', 'hook-1')).resolves.toEqual({
       sent: false,
       statusCode: null,
+      latencyMs: expect.any(Number) as number,
       error: 'connect ECONNREFUSED',
     });
   });

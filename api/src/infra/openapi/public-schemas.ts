@@ -1390,10 +1390,11 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
   },
   WebhookTestResult: {
     oneOf: [
-      obj({ sent: bool({ enum: [true] }) }),
+      obj({ sent: bool({ enum: [true] }), latencyMs: int() }),
       obj({
         sent: bool({ enum: [false] }),
         statusCode: nullable(int()),
+        latencyMs: int(),
         error: str(),
       }),
     ],

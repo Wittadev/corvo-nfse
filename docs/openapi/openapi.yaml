@@ -7453,10 +7453,65 @@ paths:
         - Webhooks
       x-required-permissions:
         - webhooks.view
+  /webhooks/deliveries/{id}/redeliver:
+    post:
+      description: >-
+        Alias of `/webhooks/deliveries/{id}/retry`: schedules immediate redelivery of a failed
+        delivery reusing the same event id.
+
+
+        Permission: `webhooks.manage`.
+      operationId: webhookDeliveries_redeliver
+      parameters:
+        - description: Identifier (UUID) of the delivery.
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WebhookRetried'
+                required:
+                  - data
+                type: object
+          description: OK
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+            X-RateLimit-Reset:
+              $ref: '#/components/headers/X-RateLimit-Reset'
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+      security:
+        - ApiKeyAuth: []
+      summary: Redeliver a failed webhook delivery (same event id)
+      tags:
+        - Webhooks
+      x-required-permissions:
+        - webhooks.manage
   /webhooks/deliveries/{id}/retry:
     post:
       description: |-
-        Queues a failed or delayed delivery to be sent again, with the exact same event body.
+        Queues a failed or delayed delivery to be sent again, with the exact same event id and body.
 
         Permission: `webhooks.manage`.
       operationId: webhookDeliveries_retry
@@ -14560,16 +14615,21 @@ components:
     WebhookTestResult:
       oneOf:
         - properties:
+            latencyMs:
+              type: integer
             sent:
               enum:
                 - true
               type: boolean
           required:
             - sent
+            - latencyMs
           type: object
         - properties:
             error:
               type: string
+            latencyMs:
+              type: integer
             sent:
               enum:
                 - false
@@ -14580,6 +14640,7 @@ components:
           required:
             - sent
             - statusCode
+            - latencyMs
             - error
           type: object
     WebhookWithSecret:

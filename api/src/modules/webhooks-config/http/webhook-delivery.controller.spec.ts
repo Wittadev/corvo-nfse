@@ -73,13 +73,21 @@ describe('WebhookDeliveryController environment', () => {
     );
   });
 
-  it('passes the key environment to the retry', async () => {
+  it('passes the key environment to the retry and redeliver alias', async () => {
     const { controller, outbox } = setup();
     await controller.retryDelivery(keyOf('test'), 'delivery-1');
-    expect(outbox.manualRetry).toHaveBeenCalledWith(
+    await controller.redeliverDelivery(keyOf('live'), 'delivery-2');
+    expect(outbox.manualRetry).toHaveBeenNthCalledWith(
+      1,
       tenantId,
       'delivery-1',
       'test',
+    );
+    expect(outbox.manualRetry).toHaveBeenNthCalledWith(
+      2,
+      tenantId,
+      'delivery-2',
+      'live',
     );
   });
 });

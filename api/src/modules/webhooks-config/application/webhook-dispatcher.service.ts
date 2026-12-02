@@ -48,7 +48,8 @@ export class WebhookDispatcherService {
     id: string,
     keyEnvironment?: 'test' | 'live',
   ): Promise<
-    { sent: true } | { sent: false; statusCode: number | null; error: string }
+    | { sent: true; latencyMs: number }
+    | { sent: false; statusCode: number | null; latencyMs: number; error: string }
   > {
     const webhook = await this.configService.findOne(
       tenantId,
@@ -73,6 +74,7 @@ export class WebhookDispatcherService {
       secret: webhook.secret,
     });
 
+    const startedAt = Date.now();
     try {
       await this.outboxService.attemptDelivery(
         delivery,
@@ -80,7 +82,7 @@ export class WebhookDispatcherService {
         webhook.secret,
         false,
       );
-      return { sent: true };
+      return { sent: true, latencyMs: Date.now() - startedAt };
     } catch (error: unknown) {
       // The attempt is already stored as failed. The caller's request was fine, so
       // report what happened at their endpoint instead of answering 500.
@@ -88,6 +90,7 @@ export class WebhookDispatcherService {
         sent: false,
         statusCode:
           error instanceof WebhookDeliveryHttpError ? error.statusCode : null,
+        latencyMs: Date.now() - startedAt,
         error: error instanceof Error ? error.message : 'Unknown error',
       };
     }

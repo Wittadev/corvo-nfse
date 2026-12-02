@@ -39,8 +39,12 @@ export type CreatedApiKeyResult = {
   plaintext: string;
 };
 
+const LAST_TOUCH_THROTTLE_MS = 60_000;
+
 @Injectable()
 export class ApiKeyService {
+  private readonly lastTouchedAt = new Map<string, number>();
+
   listPage(authContext: AuthContext, options: CursorQuery) {
     return this.apiKeyRepo.listPage(authContext.activeTenantId, options);
   }
@@ -216,8 +220,20 @@ export class ApiKeyService {
     return apiKey;
   }
 
-  async touchLastUsed(apiKeyId: string, tenantId: string): Promise<void> {
-    await this.apiKeyRepo.touchLastUsed(apiKeyId, tenantId, new Date());
+  async touchLastUsed(
+    apiKeyId: string,
+    tenantId: string,
+    nowMs: number = Date.now(),
+  ): Promise<void> {
+    const prev = this.lastTouchedAt.get(apiKeyId);
+    if (prev !== undefined && nowMs - prev < LAST_TOUCH_THROTTLE_MS) {
+      return;
+    }
+    if (this.lastTouchedAt.size > 10_000) {
+      this.lastTouchedAt.clear();
+    }
+    this.lastTouchedAt.set(apiKeyId, nowMs);
+    await this.apiKeyRepo.touchLastUsed(apiKeyId, tenantId, new Date(nowMs));
   }
 
   private buildPrefix(

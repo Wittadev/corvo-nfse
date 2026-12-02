@@ -159,6 +159,7 @@ Where each part lives:
 | `imports_updateRow` | PATCH | `/imports/{id}/rows/{line}` | 0.3.0 | Correct one row and check it again (only while the import is ready) |
 | **Webhooks** | | | | |
 | `webhookDeliveries_list` | GET | `/webhooks/deliveries` | 0.2.0 | List recent webhook deliveries (last 24h) |
+| `webhookDeliveries_redeliver` | POST | `/webhooks/deliveries/{id}/redeliver` | 0.2.0 | Redeliver a failed webhook delivery (same event id) |
 | `webhookDeliveries_retry` | POST | `/webhooks/deliveries/{id}/retry` | 0.2.0 | Manual retry webhook delivery |
 | `webhookDeliveries_stats` | GET | `/webhooks/deliveries/stats` | 0.2.0 | Get webhook delivery stats |
 | `webhooks_create` | POST | `/webhooks` | 0.2.0 | Register webhook |

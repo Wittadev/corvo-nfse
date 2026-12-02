@@ -232,6 +232,17 @@ describe(ApiKeyService.name, () => {
       expect(repository.save).not.toHaveBeenCalled();
     });
 
+    it('throttles DB writes to at most once per 60s per API key', async () => {
+      repository.touchLastUsed.mockResolvedValue(undefined);
+      const t0 = 1_700_000_000_000;
+
+      await service.touchLastUsed('key-throttle', 'tenant-id', t0);
+      await service.touchLastUsed('key-throttle', 'tenant-id', t0 + 30_000);
+      await service.touchLastUsed('key-throttle', 'tenant-id', t0 + 60_000);
+
+      expect(repository.touchLastUsed).toHaveBeenCalledTimes(2);
+    });
+
     it('keeps a deleted key deleted and authentication failing', async () => {
       const plaintext = `corvo_live_abcdef012345${'f'.repeat(28)}`;
       const key: ApiKey = {

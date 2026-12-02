@@ -1069,7 +1069,14 @@ export const PUBLIC_OPERATIONS: Record<string, PublicOperation> = {
     id: 'webhookDeliveries_retry',
     tag: 'Webhooks',
     description:
-      'Queues a failed or delayed delivery to be sent again, with the exact same event body.',
+      'Queues a failed or delayed delivery to be sent again, with the exact same event id and body.',
+    ok: { 200: data(ref('WebhookRetried')) },
+  },
+  'POST /webhooks/deliveries/{id}/redeliver': {
+    id: 'webhookDeliveries_redeliver',
+    tag: 'Webhooks',
+    description:
+      'Alias of `/webhooks/deliveries/{id}/retry`: schedules immediate redelivery of a failed delivery reusing the same event id.',
     ok: { 200: data(ref('WebhookRetried')) },
   },
 

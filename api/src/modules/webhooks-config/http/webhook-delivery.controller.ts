@@ -73,4 +73,16 @@ export class WebhookDeliveryController {
     );
     return { retried: true };
   }
+
+  @Post(':id/redeliver')
+  @HttpCode(200)
+  @ApiKeyEndpoint()
+  @RequirePermission('webhooks.manage')
+  @ApiOperation({ summary: 'Redeliver a failed webhook delivery (same event id)' })
+  async redeliverDelivery(
+    @Req() req: RequestWithAuthContext,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.retryDelivery(req, id);
+  }
 }
