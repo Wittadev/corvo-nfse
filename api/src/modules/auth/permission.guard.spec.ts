@@ -5,8 +5,12 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { RoutePermissionService } from './application/route-permission.service';
+import { permissionsForApiKeyScope } from './application/auth-context.service';
 import { PermissionGuard } from './permission.guard';
-import { REQUIRED_TENANT_PERMISSION } from './require-permission.decorator';
+import {
+  PERMISSION_DENIED_AS,
+  REQUIRED_TENANT_PERMISSION,
+} from './require-permission.decorator';
 
 function createContext(request: unknown): ExecutionContext {
   return {
@@ -153,5 +157,91 @@ describe('PermissionGuard', () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  it('returns 403 insufficient_scope with the required granular scope for API keys', () => {
+    const cases: Array<[string, string | undefined, string]> = [
+      ['nfse.invoices.cancel', undefined, 'nfse:cancelar'],
+      ['nfse.invoices.issue', undefined, 'nfse:emitir'],
+      ['nfse.invoices.view', undefined, 'nfse:ler'],
+      ['nfse.customers.view', undefined, 'clientes:ler'],
+      ['nfse.customers.manage', undefined, 'clientes:escrever'],
+      ['webhooks.manage', undefined, 'webhooks:gerenciar'],
+      ['nfe.documents.manage', 'nfse.invoices.cancel', 'nfse:cancelar'],
+    ];
+
+    for (const [perm, deniedAs, expectedScope] of cases) {
+      const reflector = {
+        getAllAndOverride: jest.fn((key: string) => {
+          if (key === REQUIRED_TENANT_PERMISSION) return perm;
+          if (key === PERMISSION_DENIED_AS) return deniedAs;
+          return false;
+        }),
+      } as unknown as Reflector;
+      const guard = new PermissionGuard(reflector, new RoutePermissionService());
+
+      try {
+        guard.canActivate(
+          createContext({
+            authContext: {
+              authUserId: 'api-key',
+              userId: 'api-key',
+              tenantId: 'tenant-1',
+              activeTenantId: 'tenant-1',
+              role: 'admin',
+              principalType: 'api_key',
+              permissions: [],
+              isPlatformAdmin: false,
+            },
+          }),
+        );
+        throw new Error('Expected ForbiddenException');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ForbiddenException);
+        expect((err as ForbiddenException).getResponse()).toEqual({
+          error: 'insufficient_scope',
+          required: expectedScope,
+        });
+      }
+    }
+  });
+
+  it('allows API key routes matching each granular scope and translated legacy scopes', () => {
+    const check = (
+      scope: Parameters<typeof permissionsForApiKeyScope>[0],
+      required: string,
+    ) => {
+      const reflector = {
+        getAllAndOverride: jest.fn((key: string) =>
+          key === REQUIRED_TENANT_PERMISSION ? required : false,
+        ),
+      } as unknown as Reflector;
+      const guard = new PermissionGuard(reflector, new RoutePermissionService());
+      return guard.canActivate(
+        createContext({
+          authContext: {
+            authUserId: 'api-key',
+            userId: 'api-key',
+            tenantId: 'tenant-1',
+            activeTenantId: 'tenant-1',
+            role: 'admin',
+            principalType: 'api_key',
+            permissions: permissionsForApiKeyScope(scope),
+            isPlatformAdmin: false,
+          },
+        }),
+      );
+    };
+
+    expect(check('nfse:emitir', 'nfse.invoices.issue')).toBe(true);
+    expect(check('nfse:ler', 'nfse.invoices.view')).toBe(true);
+    expect(check('nfse:cancelar', 'nfse.invoices.cancel')).toBe(true);
+    expect(check('clientes:ler', 'nfse.customers.view')).toBe(true);
+    expect(check('clientes:escrever', 'nfse.customers.manage')).toBe(true);
+    expect(check('webhooks:gerenciar', 'webhooks.manage')).toBe(true);
+    expect(check('invoices_issue', 'nfse.invoices.issue')).toBe(true);
+    expect(check('invoices_view', 'nfse.invoices.view')).toBe(true);
+    expect(check('invoices_read_write', 'nfse.invoices.cancel')).toBe(true);
+    expect(check('full_access', 'webhooks.manage')).toBe(true);
   });
 });

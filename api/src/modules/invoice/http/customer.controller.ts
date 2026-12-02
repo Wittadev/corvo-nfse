@@ -73,7 +73,7 @@ export class CustomerController {
 
   @Get()
   @ApiKeyEndpoint()
-  @RequirePermission('nfse.invoices.view')
+  @RequirePermission('nfse.customers.view')
   @ApiOperation({ summary: 'List saved customers, most recently used first' })
   async list(
     @Query() query: ListCustomersQuery,
@@ -109,7 +109,7 @@ export class CustomerController {
 
   @Get(':taxId')
   @ApiKeyEndpoint()
-  @RequirePermission(['nfse.invoices.view', 'nfe.documents.issue'])
+  @RequirePermission(['nfse.customers.view', 'nfe.documents.issue'])
   @ApiOperation({ summary: 'Get a saved customer by CPF or CNPJ' })
   async get(@Param('taxId') taxId: string, @Req() req: RequestWithAuthContext) {
     const customer = await this.customers.find(
@@ -122,7 +122,7 @@ export class CustomerController {
 
   @Patch(':taxId')
   @ApiKeyEndpoint()
-  @RequirePermission('nfse.invoices.issue')
+  @RequirePermission('nfse.customers.manage')
   @ApiOperation({
     summary:
       'Correct the name, email, address or state registration of a saved customer',
@@ -152,7 +152,7 @@ export class CustomerController {
 
   @Delete(':taxId')
   @ApiKeyEndpoint()
-  @RequirePermission('nfse.invoices.issue')
+  @RequirePermission('nfse.customers.manage')
   @ApiOperation({
     summary: 'Forget a saved customer (issued invoices are not changed)',
   })

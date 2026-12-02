@@ -644,7 +644,31 @@
     "scopes": {
       "full_access": {
         "label": "Acesso completo",
-        "description": "Todas as permissões de integração."
+        "description": "Libera todas as permissões de integração (notas, clientes, empresas e webhooks)."
+      },
+      "nfse:emitir": {
+        "label": "Emitir notas (nfse:emitir)",
+        "description": "Permite criar e transmitir NFS-e."
+      },
+      "nfse:ler": {
+        "label": "Consultar notas (nfse:ler)",
+        "description": "Permite listar e consultar notas, empresas e certificados."
+      },
+      "nfse:cancelar": {
+        "label": "Cancelar notas (nfse:cancelar)",
+        "description": "Permite solicitar o cancelamento de notas emitidas ou na fila."
+      },
+      "clientes:ler": {
+        "label": "Consultar clientes (clientes:ler)",
+        "description": "Permite listar e buscar tomadores salvos."
+      },
+      "clientes:escrever": {
+        "label": "Gerenciar clientes (clientes:escrever)",
+        "description": "Permite consultar, cadastrar, editar e remover tomadores."
+      },
+      "webhooks:gerenciar": {
+        "label": "Gerenciar webhooks (webhooks:gerenciar)",
+        "description": "Permite configurar URLs de webhook e consultar/reenviar entregas."
       },
       "invoices_issue": {
         "label": "Emitir notas",

@@ -644,7 +644,31 @@
     "scopes": {
       "full_access": {
         "label": "Full access",
-        "description": "All integration permissions."
+        "description": "All integration permissions (invoices, customers, companies and webhooks)."
+      },
+      "nfse:emitir": {
+        "label": "Issue invoices (nfse:emitir)",
+        "description": "Allows creating and transmitting NFS-e."
+      },
+      "nfse:ler": {
+        "label": "Read invoices (nfse:ler)",
+        "description": "Allows listing and reading invoices, companies and certificates."
+      },
+      "nfse:cancelar": {
+        "label": "Cancel invoices (nfse:cancelar)",
+        "description": "Allows cancelling queued or authorized invoices."
+      },
+      "clientes:ler": {
+        "label": "Read customers (clientes:ler)",
+        "description": "Allows listing and looking up saved customers."
+      },
+      "clientes:escrever": {
+        "label": "Manage customers (clientes:escrever)",
+        "description": "Allows reading, creating, editing and deleting customers."
+      },
+      "webhooks:gerenciar": {
+        "label": "Manage webhooks (webhooks:gerenciar)",
+        "description": "Allows configuring webhook URLs and inspecting/retrying deliveries."
       },
       "invoices_issue": {
         "label": "Issue invoices",

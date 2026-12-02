@@ -1,6 +1,11 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { AuthContext } from '../auth-context';
-import { ApiKeyEnvironment, ApiKeyScope } from '../domain/api-key';
+import {
+  ApiKeyEnvironment,
+  ApiKeyScope,
+  GranularApiKeyScope,
+  translateLegacyScope,
+} from '../domain/api-key';
 import {
   TenantAccessDeniedError,
   TenantMembershipInactiveError,
@@ -155,45 +160,47 @@ const FULL_ACCESS_PERMISSIONS: TenantPermission[] = [
   'nfse.certificates.manage',
   'nfse.invoices.view',
   'nfse.invoices.issue',
+  'nfse.invoices.cancel',
+  'nfse.customers.view',
+  'nfse.customers.manage',
   'nfe.documents.view',
   'nfe.documents.issue',
   'nfe.documents.manage',
 ];
 
-const INVOICES_READ_WRITE_PERMISSIONS: TenantPermission[] = [
-  'nfse.invoices.view',
-  'nfse.invoices.issue',
-  'nfse.companies.view',
-  'nfse.certificates.view',
-  'webhooks.view',
-  'nfe.documents.view',
-  'nfe.documents.issue',
-  'nfe.documents.manage',
-];
-
-const INVOICES_ISSUE_PERMISSIONS: TenantPermission[] = [
-  'nfse.invoices.issue',
-  'nfe.documents.issue',
-];
-
-const INVOICES_VIEW_PERMISSIONS: TenantPermission[] = [
-  'nfse.invoices.view',
-  'nfe.documents.view',
-];
+const GRANULAR_SCOPE_PERMISSIONS: Record<
+  GranularApiKeyScope,
+  readonly TenantPermission[]
+> = {
+  'nfse:emitir': ['nfse.invoices.issue', 'nfe.documents.issue'],
+  'nfse:ler': [
+    'nfse.invoices.view',
+    'nfe.documents.view',
+    'nfse.companies.view',
+    'nfse.certificates.view',
+  ],
+  'nfse:cancelar': ['nfse.invoices.cancel', 'nfe.documents.manage'],
+  'clientes:ler': ['nfse.customers.view'],
+  'clientes:escrever': ['nfse.customers.view', 'nfse.customers.manage'],
+  'webhooks:gerenciar': ['webhooks.view', 'webhooks.manage'],
+};
 
 export function permissionsForApiKeyScope(
   scope: ApiKeyScope,
 ): TenantPermission[] {
-  switch (scope) {
-    case 'full_access':
-      return [...FULL_ACCESS_PERMISSIONS];
-    case 'invoices_read_write':
-      return [...INVOICES_READ_WRITE_PERMISSIONS];
-    case 'invoices_issue':
-      return [...INVOICES_ISSUE_PERMISSIONS];
-    case 'invoices_view':
-      return [...INVOICES_VIEW_PERMISSIONS];
-    default:
-      return [];
+  if (scope === 'full_access') return [...FULL_ACCESS_PERMISSIONS];
+  // Legacy invoices_view / invoices_read_write keep exact historical permission sets.
+  if (scope === 'invoices_view') return ['nfse.invoices.view', 'nfe.documents.view'];
+  const translated = translateLegacyScope(scope);
+  const set = new Set<TenantPermission>();
+  for (const s of translated) {
+    if (s === 'full_access') return [...FULL_ACCESS_PERMISSIONS];
+    for (const perm of GRANULAR_SCOPE_PERMISSIONS[s] ?? []) {
+      set.add(perm);
+    }
   }
+  if (scope === 'invoices_read_write') {
+    set.add('webhooks.view');
+  }
+  return [...set];
 }

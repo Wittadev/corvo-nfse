@@ -348,7 +348,15 @@ export default function ApiKeysPage() {
               {t("modal.scope")} <span className="text-danger">{t("modal.nameRequired")}</span>
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
-              {["full_access", "invoices_issue", "invoices_view", "invoices_read_write"].map((scopeValue) => (
+              {[
+                "full_access",
+                "nfse:emitir",
+                "nfse:ler",
+                "nfse:cancelar",
+                "clientes:ler",
+                "clientes:escrever",
+                "webhooks:gerenciar",
+              ].map((scopeValue) => (
                 <label key={scopeValue} className="choice">
                   <input type="radio" name="scope" value={scopeValue} defaultChecked={scopeValue === "full_access"} className="h-4 w-4 accent-[var(--accent)]" />
                   <span className="flex flex-col">

@@ -132,7 +132,7 @@ const ISSUE: InvoiceGate = {
   nfe: 'nfe.documents.issue',
 };
 const CANCEL: InvoiceGate = {
-  nfse: 'nfse.invoices.issue',
+  nfse: 'nfse.invoices.cancel',
   nfe: 'nfe.documents.manage',
 };
 

@@ -15,6 +15,9 @@ export type TenantPermission =
   | 'nfse.certificates.manage'
   | 'nfse.invoices.view'
   | 'nfse.invoices.issue'
+  | 'nfse.invoices.cancel'
+  | 'nfse.customers.view'
+  | 'nfse.customers.manage'
   | 'nfe.documents.view'
   | 'nfe.documents.issue'
   | 'nfe.documents.manage';
@@ -51,6 +54,9 @@ export const TENANT_ADMIN_PERMISSIONS: TenantPermission[] = [
   'nfse.certificates.manage',
   'nfse.invoices.view',
   'nfse.invoices.issue',
+  'nfse.invoices.cancel',
+  'nfse.customers.view',
+  'nfse.customers.manage',
   'nfe.documents.view',
   'nfe.documents.issue',
   'nfe.documents.manage',
@@ -69,6 +75,9 @@ const DEVELOPER_PERMISSIONS: TenantPermission[] = [
   'nfse.certificates.view',
   'nfse.invoices.view',
   'nfse.invoices.issue',
+  'nfse.invoices.cancel',
+  'nfse.customers.view',
+  'nfse.customers.manage',
   'nfe.documents.view',
   'nfe.documents.issue',
   'nfe.documents.manage',
@@ -82,6 +91,7 @@ const BILLING_PERMISSIONS: TenantPermission[] = [
   'billing.manage',
   'nfse.companies.view',
   'nfse.invoices.view',
+  'nfse.customers.view',
   'nfe.documents.view',
 ];
 
@@ -193,6 +203,21 @@ const PERMISSION_LABELS: Record<
   'nfse.invoices.issue': {
     name: 'Issue NFS-e invoices',
     description: 'Can create and emit NFS-e invoices',
+    category: 'nfse',
+  },
+  'nfse.invoices.cancel': {
+    name: 'Cancel NFS-e invoices',
+    description: 'Can cancel NFS-e invoices',
+    category: 'nfse',
+  },
+  'nfse.customers.view': {
+    name: 'View customers',
+    description: 'Can list and view saved customers',
+    category: 'nfse',
+  },
+  'nfse.customers.manage': {
+    name: 'Manage customers',
+    description: 'Can create, edit and delete saved customers',
     category: 'nfse',
   },
   'nfe.documents.view': {

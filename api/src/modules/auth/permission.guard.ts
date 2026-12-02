@@ -15,6 +15,8 @@ import {
 import { PUBLIC_ROUTE_KEY } from './application/public-route.decorator';
 import type { RequestWithAuthContext } from './auth-context';
 import { RoutePermissionService } from './application/route-permission.service';
+import { requiredScopeForPermission } from './domain/api-key';
+import type { TenantPermission } from './domain/permission';
 
 @Injectable()
 export class PermissionGuard implements CanActivate {
@@ -70,6 +72,14 @@ export class PermissionGuard implements CanActivate {
         }),
       )
     ) {
+      if (authContext.principalType === 'api_key') {
+        const requiredPermission = (deniedAs ??
+          permissions[0]) as TenantPermission;
+        throw new ForbiddenException({
+          error: 'insufficient_scope',
+          required: requiredScopeForPermission(requiredPermission),
+        });
+      }
       throw new ForbiddenException({
         code: 'PERMISSION_DENIED',
         message: `One of these permissions is required: ${(deniedAs
