@@ -127,7 +127,7 @@ export class McpConfirmationService implements OnModuleInit {
 
   constructor(
     @Optional() @Inject(REDIS_CLIENT) private readonly redis?: Redis,
-    private readonly ttlMs: number = CONFIRMATION_TTL_MS,
+    @Optional() private readonly ttlMs: number = CONFIRMATION_TTL_MS,
   ) {}
 
   onModuleInit(): void {
