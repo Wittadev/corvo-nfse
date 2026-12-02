@@ -129,7 +129,7 @@ export function createNfseCancelHandler(
         };
       }
 
-      const issued = confirmations.issueToken({
+      const issued = await confirmations.issueToken({
         action: 'nfse_cancel',
         tenantId: ctx.activeTenantId,
         actorId,
@@ -149,7 +149,7 @@ export function createNfseCancelHandler(
       };
     }
 
-    const decision = confirmations.consumeOrReplay({
+    const decision = await confirmations.consumeOrReplay({
       token: params.confirmation_token,
       action: 'nfse_cancel',
       tenantId: ctx.activeTenantId,
@@ -173,7 +173,7 @@ export function createNfseCancelHandler(
       status: invoice.status,
       cancelled_at: invoice.cancelledAt?.toISOString() ?? null,
     };
-    confirmations.recordResult(params.confirmation_token, result);
+    await confirmations.recordResult(params.confirmation_token, result);
     return result;
   };
 }

@@ -34,6 +34,7 @@ import { McpAuthService } from './mcp-auth.service';
 import { McpAuthGuard } from './mcp-auth.guard';
 import { McpService } from './mcp.service';
 import { McpNfe } from './tools/nfe-access';
+import { McpConfirmationService } from './tools/confirmation';
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { McpNfe } from './tools/nfe-access';
     McpUrlService,
     HttpApiRateLimitGuard,
     McpService,
+    McpConfirmationService,
     McpNfe,
     McpAuthService,
     McpAuthGuard,

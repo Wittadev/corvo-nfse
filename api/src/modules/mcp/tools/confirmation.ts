@@ -1,6 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import type Redis from 'ioredis';
+import { REDIS_CLIENT } from '@/infra/redis/redis.constants';
 
 export const CONFIRMATION_TTL_MS = 10 * 60 * 1000;
+export const CONFIRMATION_TTL_SEC = 10 * 60;
 
 /**
  * Two-step confirmation for the tools that do something big or that cannot be undone.
@@ -89,28 +93,77 @@ export function hashCanonicalPayload(payload: unknown): string {
     .digest('hex');
 }
 
+const CONSUME_LUA = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then
+  return {'MISSING'}
+end
+local data = cjson.decode(raw)
+if data.action ~= ARGV[1] or data.tenantId ~= ARGV[2] or data.actorId ~= ARGV[3] or data.targetRef ~= ARGV[4] or data.payloadHash ~= ARGV[5] then
+  return {'MISMATCH'}
+end
+if data.used then
+  if data.result ~= nil then
+    return {'REPLAY', cjson.encode(data.result)}
+  end
+  return {'USED'}
+end
+data.used = true
+local ttl = redis.call('TTL', KEYS[1])
+if ttl < 1 then ttl = tonumber(ARGV[6]) end
+redis.call('SET', KEYS[1], cjson.encode(data), 'EX', ttl)
+return {'PROCEED'}
+`;
+
 /**
- * In-process short-lived confirmation token store (10 min TTL, single-use + idempotent replay).
- * Bound to tenant, actor, target company/invoice, and exact payload hash.
+ * Short-lived (10 min) single-use confirmation token store backed by Redis (`SET NX` + atomic Lua).
+ * Falls back to memory only when `NODE_ENV !== 'production'`; refuses phase-2 confirmation in production without Redis.
  */
-export class McpConfirmationService {
-  private readonly entries = new Map<string, StoredConfirmation>();
+@Injectable()
+export class McpConfirmationService implements OnModuleInit {
+  private readonly logger = new Logger(McpConfirmationService.name);
+  private readonly devEntries = new Map<string, StoredConfirmation>();
+  private warnedMissingRedis = false;
 
-  constructor(private readonly ttlMs: number = CONFIRMATION_TTL_MS) {}
+  constructor(
+    @Optional() @Inject(REDIS_CLIENT) private readonly redis?: Redis,
+    private readonly ttlMs: number = CONFIRMATION_TTL_MS,
+  ) {}
 
-  issueToken(params: {
+  onModuleInit(): void {
+    if (!this.redis && !this.warnedMissingRedis) {
+      this.warnedMissingRedis = true;
+      this.logger.warn(
+        'REDIS_CLIENT is not configured: MCP confirmation_token uses in-memory fallback in non-production and is blocked in production.',
+      );
+    }
+  }
+
+  private assertStorageAllowed(): void {
+    if (!this.redis && process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'Confirmação MCP indisponível em produção: Redis (REDIS_CLIENT) é obrigatório para tokens de uso único.',
+      );
+    }
+  }
+
+  private redisKey(token: string): string {
+    return `mcp:confirm:${token}`;
+  }
+
+  async issueToken(params: {
     action: ConfirmationAction;
     tenantId: string;
     actorId: string;
     targetRef: string;
     payloadHash: string;
     nowMs?: number;
-  }): { token: string; expiresAt: string } {
+  }): Promise<{ token: string; expiresAt: string }> {
+    this.assertStorageAllowed();
     const now = params.nowMs ?? Date.now();
-    this.pruneExpired(now);
     const token = `mcf_${randomBytes(18).toString('hex')}`;
     const expiresAt = now + this.ttlMs;
-    this.entries.set(token, {
+    const entry: StoredConfirmation = {
       action: params.action,
       tenantId: params.tenantId,
       actorId: params.actorId,
@@ -118,20 +171,72 @@ export class McpConfirmationService {
       payloadHash: params.payloadHash,
       expiresAt,
       used: false,
-    });
+    };
+
+    if (this.redis) {
+      const ttlSec = Math.max(1, Math.ceil(this.ttlMs / 1000));
+      await this.redis.set(
+        this.redisKey(token),
+        JSON.stringify(entry),
+        'EX',
+        ttlSec,
+        'NX',
+      );
+    } else {
+      this.pruneExpired(now);
+      this.devEntries.set(token, entry);
+    }
     return { token, expiresAt: new Date(expiresAt).toISOString() };
   }
 
-  consumeOrReplay(input: ConfirmationCheckInput): ConfirmationConsumeResult {
+  async consumeOrReplay(
+    input: ConfirmationCheckInput,
+  ): Promise<ConfirmationConsumeResult> {
+    this.assertStorageAllowed();
+    if (this.redis) {
+      const ttlSec = Math.max(1, Math.ceil(this.ttlMs / 1000));
+      const res = (await this.redis.eval(
+        CONSUME_LUA,
+        1,
+        this.redisKey(input.token),
+        input.action,
+        input.tenantId,
+        input.actorId,
+        input.targetRef,
+        input.payloadHash,
+        String(ttlSec),
+      )) as [string, string?];
+
+      switch (res[0]) {
+        case 'PROCEED':
+          return { kind: 'proceed' };
+        case 'REPLAY':
+          return { kind: 'replay', result: JSON.parse(res[1]!) };
+        case 'MISMATCH':
+          throw new Error(
+            'Os dados enviados diferem da prévia aprovada. Gere uma nova prévia antes de confirmar.',
+          );
+        case 'USED':
+          throw new Error(
+            'Este token de confirmação já foi utilizado. Gere uma nova prévia para outra operação.',
+          );
+        case 'MISSING':
+        default:
+          throw new Error(
+            'Token de confirmação inválido ou expirado. Execute primeiro a prévia sem confirmation_token.',
+          );
+      }
+    }
+
     const now = input.nowMs ?? Date.now();
-    const entry = this.entries.get(input.token);
+    const entry = this.devEntries.get(input.token);
     if (!entry) {
       throw new Error(
         'Token de confirmação inválido ou não encontrado. Execute primeiro a prévia sem confirmation_token.',
       );
     }
     if (now > entry.expiresAt) {
-      this.entries.delete(input.token);
+      this.devEntries.delete(input.token);
       throw new Error(
         'Token de confirmação expirado (validade de 10 minutos). Gere uma nova prévia e peça aprovação ao usuário.',
       );
@@ -159,16 +264,27 @@ export class McpConfirmationService {
     return { kind: 'proceed' };
   }
 
-  recordResult(token: string, result: unknown): void {
-    const entry = this.entries.get(token);
+  async recordResult(token: string, result: unknown): Promise<void> {
+    if (this.redis) {
+      const key = this.redisKey(token);
+      const raw = await this.redis.get(key);
+      if (!raw) return;
+      const entry = JSON.parse(raw) as StoredConfirmation;
+      entry.result = result;
+      const ttl = await this.redis.ttl(key);
+      const ttlSec = ttl > 0 ? ttl : Math.max(1, Math.ceil(this.ttlMs / 1000));
+      await this.redis.set(key, JSON.stringify(entry), 'EX', ttlSec);
+      return;
+    }
+    const entry = this.devEntries.get(token);
     if (entry) entry.result = result;
   }
 
   private pruneExpired(now: number): void {
-    if (this.entries.size < 500) return;
-    for (const [key, entry] of this.entries) {
+    if (this.devEntries.size < 500) return;
+    for (const [key, entry] of this.devEntries) {
       if (now > entry.expiresAt && !entry.used) {
-        this.entries.delete(key);
+        this.devEntries.delete(key);
       }
     }
   }

@@ -466,7 +466,7 @@ export function createNfseIssueHandler(
         };
       }
 
-      const issued = confirmations.issueToken({
+      const issued = await confirmations.issueToken({
         action: 'nfse_issue',
         tenantId: ctx.tenantId,
         actorId,
@@ -486,7 +486,7 @@ export function createNfseIssueHandler(
       };
     }
 
-    const decision = confirmations.consumeOrReplay({
+    const decision = await confirmations.consumeOrReplay({
       token: params.confirmation_token,
       action: 'nfse_issue',
       tenantId: ctx.tenantId,
@@ -525,7 +525,7 @@ export function createNfseIssueHandler(
             status: emitted.invoice.status,
             ...(emitted.warnings?.length && { warnings: emitted.warnings }),
           };
-    confirmations.recordResult(params.confirmation_token, result);
+    await confirmations.recordResult(params.confirmation_token, result);
     return result;
   };
 }

@@ -4,7 +4,7 @@ import {
 } from '@/modules/invoice/domain/invoice.repository';
 import { CompanyService } from '@/modules/company/application/company.service';
 import { ICompanyCertificateReader } from '@/modules/company/domain/i-company-certificate-reader';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { AuthContext } from '../auth/auth-context';
 import { InvoiceService } from '../invoice/application/invoice.service';
 import { InvoiceReviewService } from '../invoice/application/invoice-review.service';
@@ -66,6 +66,10 @@ import {
   type TenantPermission,
 } from '../auth/domain/permission';
 import { requiredScopeForPermission } from '../auth/domain/api-key';
+import {
+  McpConfirmationService,
+  sharedMcpConfirmationService,
+} from './tools/confirmation';
 import { ITenantMembershipRepository } from '../auth/domain/tenant-membership.repository';
 import {
   NFSE_ISSUE_TOOL,
@@ -311,6 +315,7 @@ export class McpService {
     private readonly webhookOutbox: WebhookOutboxService,
     private readonly nfe: McpNfe,
     private readonly meiLimit: MeiLimitService,
+    @Optional() private readonly confirmationService?: McpConfirmationService,
   ) {
     this.server = new McpServer({
       instructions: mcpInstructions(IS_SELF_HOSTED),
@@ -448,7 +453,11 @@ export class McpService {
       NFSE_ISSUE_TOOL,
       this.wrapWithScopeCheck(
         byType(
-          createNfseIssueHandler(this.emissionRouter, this.calculationService),
+          createNfseIssueHandler(
+            this.emissionRouter,
+            this.calculationService,
+            this.confirmationService ?? sharedMcpConfirmationService,
+          ),
           {
           nfe: createNfeIssueHandler(this.nfe, 'nfe', this.emissionRouter),
           nfce: createNfeIssueHandler(this.nfe, 'nfce', this.emissionRouter),
@@ -468,7 +477,12 @@ export class McpService {
     this.server.registerTool(
       NFSE_CANCEL_TOOL,
       this.wrapWithScopeCheck(
-        byType(createNfseCancelHandler(this.invoiceService), {
+        byType(
+          createNfseCancelHandler(
+            this.invoiceService,
+            this.confirmationService ?? sharedMcpConfirmationService,
+          ),
+          {
           nfe: createNfeCancelHandler(this.nfe),
           nfce: createNfeCancelHandler(this.nfe, 'nfce'),
         }),
