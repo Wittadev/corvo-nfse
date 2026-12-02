@@ -701,17 +701,19 @@ export class InvoiceController {
   @ApiKeyEndpoint()
   @RequireDocumentPermission(CANCEL)
   @ApiBody({ type: CancelInvoiceDto })
+  @ApiHeader({ name: 'idempotency-key', required: false })
   @ApiOperation({
     summary:
       'Cancel an invoice: 200 when a queued invoice is cancelled locally, 202 while the NFS-e cancellation event is processed or when the request is registered on a processing invoice',
     description:
-      'A processing invoice (being issued) accepts the request with 202 and stays processing with cancellationRequestedAt set; description (15-255 characters) is required. When the invoice is authorized it is cancelled automatically at the Sefin (event 101101) and the credit is not refunded (cancelling an issued NFS-e does not refund credit); if the emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). retry_pending, reconciliation_required and manual_review return 409 ERROR_INVOICE_NOT_CANCELLABLE.',
+      'A processing invoice (being issued) accepts the request with 202 and stays processing with cancellationRequestedAt set; description (15-255 characters) is required. When the invoice is authorized it is cancelled automatically at the Sefin (event 101101) and the credit is not refunded (cancelling an issued NFS-e does not refund credit); if the emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). retry_pending, reconciliation_required and manual_review return 409 ERROR_INVOICE_NOT_CANCELLABLE. Sending `Idempotency-Key` replays the same result for identical bodies and returns 409 on payload mismatch.',
   })
   async cancel(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(UntypedBodyPipe) body: CancelInvoiceDto | UntypedBody,
     @Req() req: RequestWithAuthContext,
     @Res({ passthrough: true }) res: Response,
+    @Headers('idempotency-key') idempotencyKey?: string,
   ) {
     return this.byId(
       id,
@@ -728,6 +730,7 @@ export class InvoiceController {
           req.authContext!.activeTenantId,
           executionEnvironment(req.authContext!),
           dto,
+          ...(idempotencyKey !== undefined ? [idempotencyKey] : []),
         );
         res.status(invoice.status === 'cancelled' ? 200 : 202);
         return invoice;

@@ -2,6 +2,7 @@ import { VALID_CNPJ } from '@/shared/fiscal/fixtures';
 import { Invoice } from '../domain/invoice';
 import {
   ConcurrentInvoiceTransitionError,
+  IdempotencyConflictError,
   InvoiceNotCancellableError,
   InvalidCancellationReasonError,
 } from '../domain/errors';
@@ -417,5 +418,40 @@ describe('InvoiceService.cancel with a note of another environment', () => {
     });
     await service.cancel(invoice.id, tenantId, 'live', fiscal);
     expect(lifecycle.transition).toHaveBeenCalled();
+  });
+
+  it('replays the same cancel response when Idempotency-Key and body match', async () => {
+    const invoice = invoiceIn('queued');
+    const { service, lifecycle } = build(invoice);
+    const body = { reason: 'erro_emissao' as const, description: 'Emissão duplicada pelo cliente' };
+
+    const first = await service.cancel(invoice.id, tenantId, 'test', body, 'cancel-key-1');
+    const second = await service.cancel(invoice.id, tenantId, 'test', body, 'cancel-key-1');
+
+    expect(second).toBe(first);
+    expect(lifecycle.transition).toHaveBeenCalledTimes(1);
+  });
+
+  it('throws IdempotencyConflictError when Idempotency-Key is reused with a different body', async () => {
+    const invoice = invoiceIn('queued');
+    const { service } = build(invoice);
+
+    await service.cancel(
+      invoice.id,
+      tenantId,
+      'test',
+      { reason: 'erro_emissao', description: 'Primeiro motivo válido para cancelar' },
+      'cancel-key-2',
+    );
+
+    await expect(
+      service.cancel(
+        invoice.id,
+        tenantId,
+        'test',
+        { reason: 'servico_nao_prestado', description: 'Segundo motivo diferente do primeiro' },
+        'cancel-key-2',
+      ),
+    ).rejects.toBeInstanceOf(IdempotencyConflictError);
   });
 });

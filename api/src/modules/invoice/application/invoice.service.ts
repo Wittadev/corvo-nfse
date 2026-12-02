@@ -72,6 +72,20 @@ import { AccountAuditRecorder } from '@/modules/account-audit/domain/account-aud
 import { recordSafely } from '@/shared/audit/record-safely';
 
 const EMAIL_LIMIT_PER_MINUTE = 10;
+const CANCEL_IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+const CANCEL_IDEMPOTENCY_MAX_ENTRIES = 5000;
+
+function computeCancelHash(id: string, input: CancelInvoiceDto): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify({
+        id,
+        reason: input.reason ?? null,
+        description: input.description ?? null,
+      }),
+    )
+    .digest('hex');
+}
 
 export type PreparedEmission =
   | { kind: 'replay'; invoice: Invoice }
@@ -444,7 +458,53 @@ export class InvoiceService {
   }
 
   /** Local for a queued invoice; otherwise requests the fiscal event and returns `cancelling`. */
+  private readonly cancelIdempotency = new Map<
+    string,
+    { requestHash: string; invoice: Invoice; expiresAt: number }
+  >();
+
   async cancel(
+    id: string,
+    tenantId: string,
+    environment: ExecutionEnvironment,
+    input: CancelInvoiceDto,
+    idempotencyKey?: string,
+  ): Promise<Invoice> {
+    const normalizedKey = idempotencyKey?.trim();
+    const requestHash = normalizedKey ? computeCancelHash(id, input) : undefined;
+    const cacheKey = normalizedKey
+      ? `${tenantId}:${environment}:cancel:${id}:${normalizedKey}`
+      : undefined;
+
+    if (cacheKey && requestHash) {
+      const cached = this.cancelIdempotency.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        if (cached.requestHash !== requestHash) {
+          throw new IdempotencyConflictError(normalizedKey!);
+        }
+        return cached.invoice;
+      }
+      if (cached) this.cancelIdempotency.delete(cacheKey);
+    }
+
+    const result = await this.executeCancel(id, tenantId, environment, input);
+
+    if (cacheKey && requestHash) {
+      if (this.cancelIdempotency.size >= CANCEL_IDEMPOTENCY_MAX_ENTRIES) {
+        const oldest = this.cancelIdempotency.keys().next().value;
+        if (oldest) this.cancelIdempotency.delete(oldest);
+      }
+      this.cancelIdempotency.set(cacheKey, {
+        requestHash,
+        invoice: result,
+        expiresAt: Date.now() + CANCEL_IDEMPOTENCY_TTL_MS,
+      });
+    }
+
+    return result;
+  }
+
+  private async executeCancel(
     id: string,
     tenantId: string,
     environment: ExecutionEnvironment,
