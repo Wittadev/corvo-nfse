@@ -32,9 +32,9 @@ describe('McpAuthGuard', () => {
     const mcpAuth = { validateAccessToken: jest.fn() } as never;
     const guard = new McpAuthGuard(mcpAuth, urls, { validate, touchLastUsed } as never, authContextService);
 
-    const { ctx, req } = ctxWithHeaders({ 'x-api-key': 'corvo_test_123' });
+    const { ctx, req } = ctxWithHeaders({ 'x-api-key': 'cf_test_123' });
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
-    expect(validate).toHaveBeenCalledWith('corvo_test_123');
+    expect(validate).toHaveBeenCalledWith('cf_test_123');
     expect(req.authContext).toMatchObject({
       principalType: 'api_key',
       tenantId: 't1',
@@ -55,14 +55,16 @@ describe('McpAuthGuard', () => {
     const mcpAuth = { validateAccessToken: jest.fn() } as never;
     const guard = new McpAuthGuard(mcpAuth, urls, { validate, touchLastUsed } as never, authContextService);
 
-    const { ctx, req } = ctxWithHeaders({ authorization: 'Bearer corvo_live_abc' });
-    await expect(guard.canActivate(ctx)).resolves.toBe(true);
-    expect(validate).toHaveBeenCalledWith('corvo_live_abc');
-    expect(req.authContext).toMatchObject({
-      principalType: 'api_key',
-      tenantId: 't2',
-      executionEnvironment: 'live',
-    });
+    for (const token of ['cf_live_abc', 'corvo_live_abc']) {
+      const { ctx, req } = ctxWithHeaders({ authorization: `Bearer ${token}` });
+      await expect(guard.canActivate(ctx)).resolves.toBe(true);
+      expect(validate).toHaveBeenCalledWith(token);
+      expect(req.authContext).toMatchObject({
+        principalType: 'api_key',
+        tenantId: 't2',
+        executionEnvironment: 'live',
+      });
+    }
   });
 
   it('falls back to OAuth JWT for non-API-key Bearer tokens and sets WWW-Authenticate on missing auth', async () => {

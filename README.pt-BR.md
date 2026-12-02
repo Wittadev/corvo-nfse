@@ -120,18 +120,18 @@ Use um remetente autorizado pelo seu provedor. Os valores locais do Stripe só p
 
 ## Usar a API
 
-Crie uma chave de API no painel (**Chaves de API**; chaves que começam com `corvo_test_` usam o ambiente de teste), depois cadastre uma empresa e emita uma nota:
+Crie uma chave de API no painel (**Chaves de API**; chaves que começam com `cf_test_` usam o ambiente de teste), depois cadastre uma empresa e emita uma nota:
 
 ```bash
 export BASE_URL=http://localhost:3000/v1
-export CORVO_API_KEY=corvo_test_sua_chave
+export CONCEITO_API_KEY=cf_test_sua_chave
 
 curl -X POST "$BASE_URL/companies" \
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $CONCEITO_API_KEY" -H "Content-Type: application/json" \
   -d '{"legalName":"Empresa Exemplo Ltda","taxId":"11222333000181","taxRegime":"MEI","municipalityCode":"3550308","defaultServiceCode":"060101"}'
 
 curl -X POST "$BASE_URL/invoices" \
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $CONCEITO_API_KEY" -H "Content-Type: application/json" \
   -H "Idempotency-Key: pedido_123" \
   -d '{"companyTaxId":"11222333000181","service":{"description":"Corte de cabelo"},"amount":50,"competenceDate":"2026-10-16"}'
 ```
@@ -140,7 +140,7 @@ A segunda chamada devolve `202` com a nota no estado `queued`. Acompanhe com `GE
 
 ## SDKs e CLI
 
-Os SDKs oficiais envolvem a API, então você não precisa escrever as chamadas HTTP. Cada um lê `CORVO_API_KEY` e `CORVO_BASE_URL` do ambiente. Veja a [lista de SDKs](https://corvo.tech/pt/docs/sdks).
+Os SDKs oficiais envolvem a API, então você não precisa escrever as chamadas HTTP. Cada um lê `CONCEITO_API_KEY` e `CORVO_BASE_URL` do ambiente. Veja a [lista de SDKs](https://corvo.tech/pt/docs/sdks).
 
 | Linguagem | Instalar | Apontar para a sua instância | Repositório |
 | --- | --- | --- | --- |

@@ -6,7 +6,7 @@
       "name": "Conceito Tecnologia",
       "url": "https://www.conceitotecnologia.com"
     },
-    "description": "Conceito Fiscal API — emissão de NFS-e, NF-e e NFC-e no padrão nacional (Conceito Tecnologia).\n\n## Authentication & Scopes\nSend your key in the `x-api-key` header. Keys come in two environments:\n\n- `corvo_test_...` works on the **test** environment (homologação, sem valor fiscal).\n- `corvo_live_...` works on the **live** environment (produção).\n\nKeys support multiple granular scopes: `nfse:ler`, `nfse:emitir`, `nfse:cancelar`, `clientes:ler`, `clientes:escrever`, `webhooks:gerenciar` e `full_access` (legacy `invoices_*` scopes remain supported). Missing scope returns `403` with `{\"error\":\"insufficient_scope\",\"required\":\"<scope>\"}`.\n\n## Responses\nSuccessful answers are wrapped: `{ \"data\": ... }`. Lists are `{ \"data\": [...], \"pagination\": { \"limit\", \"hasMore\", \"nextCursor\" } }`: pass `nextCursor` as `cursor` to get the next page. Errors are `{ \"statusCode\", \"code\", \"message\", \"details\"?, \"requestId\" }`.\n\n## Issuing & Webhooks\n`POST /invoices` answers `202` with the invoice queued. Follow it with `GET /invoices/{id}` or signed webhooks (`X-Conceito-Signature: t=<unix>,v1=<hex>` HMAC-SHA256 of `<t>.<rawBody>`, plus `X-Conceito-Event-Id` and `X-Conceito-Event-Type`).\n\n## Idempotency\nSend an `Idempotency-Key` header on `POST /invoices`, `POST /invoices/{id}/cancel`, `POST /invoices/{id}/substitute` and `POST /invoices/{id}/email`. Repeating with the same key and body returns the first result; a different body returns `409 ERROR_IDEMPOTENCY_CONFLICT`.\n\n## Rate limits\nEvery answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (epoch seconds). When exceeded the API answers `429` with `Retry-After` (seconds).",
+    "description": "Conceito Fiscal API — emissão de NFS-e, NF-e e NFC-e no padrão nacional (Conceito Tecnologia).\n\n## Authentication & Scopes\nSend your key in the `x-api-key` header. Keys come in two environments:\n\n- `cf_test_...` works on the **test** environment (homologação, sem valor fiscal).\n- `cf_live_...` works on the **live** environment (produção).\n- Legacy `corvo_test_...` / `corvo_live_...` keys remain accepted for backward compatibility.\n\nKeys support multiple granular scopes: `nfse:ler`, `nfse:emitir`, `nfse:cancelar`, `clientes:ler`, `clientes:escrever`, `webhooks:gerenciar` e `full_access` (legacy `invoices_*` scopes remain supported). Missing scope returns `403` with `{\"error\":\"insufficient_scope\",\"required\":\"<scope>\"}`.\n\n## Responses\nSuccessful answers are wrapped: `{ \"data\": ... }`. Lists are `{ \"data\": [...], \"pagination\": { \"limit\", \"hasMore\", \"nextCursor\" } }`: pass `nextCursor` as `cursor` to get the next page. Errors are `{ \"statusCode\", \"code\", \"message\", \"details\"?, \"requestId\" }`.\n\n## Issuing & Webhooks\n`POST /invoices` answers `202` with the invoice queued. Follow it with `GET /invoices/{id}` or signed webhooks (`X-Conceito-Signature: t=<unix>,v1=<hex>` HMAC-SHA256 of `<t>.<rawBody>`, plus `X-Conceito-Event-Id` and `X-Conceito-Event-Type`).\n\n## Idempotency\nSend an `Idempotency-Key` header on `POST /invoices`, `POST /invoices/{id}/cancel`, `POST /invoices/{id}/substitute` and `POST /invoices/{id}/email`. Repeating with the same key and body returns the first result; a different body returns `409 ERROR_IDEMPOTENCY_CONFLICT`.\n\n## Rate limits\nEvery answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (epoch seconds). When exceeded the API answers `429` with `Retry-After` (seconds).",
     "license": {
       "name": "AGPL-3.0-only",
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
@@ -393,7 +393,7 @@
         ]
       },
       "post": {
-        "description": "Creates a company in the environment of the API key (`corvo_test_` or `corvo_live_`). The CNPJ cannot be changed later. The answer may carry `warnings` when the public CNPJ registry disagrees with what you sent.\n\nPermission: `nfse.companies.manage`.",
+        "description": "Creates a company in the environment of the API key (`cf_test_` or `cf_live_`). The CNPJ cannot be changed later. The answer may carry `warnings` when the public CNPJ registry disagrees with what you sent.\n\nPermission: `nfse.companies.manage`.",
         "operationId": "companies_create",
         "requestBody": {
           "content": {
@@ -19632,13 +19632,13 @@
     },
     "securitySchemes": {
       "ApiKeyAuth": {
-        "description": "Chave de API (`corvo_test_...` para teste, `corvo_live_...` para produção) com escopos granulares.",
+        "description": "Chave de API (`cf_test_...` para teste, `cf_live_...` para produção; chaves legadas `corvo_*` também são aceitas) com escopos granulares.",
         "in": "header",
         "name": "x-api-key",
         "type": "apiKey"
       },
       "McpBearerAuth": {
-        "description": "OAuth MCP ou API key via Bearer (`Authorization: Bearer corvo_...`) para o servidor `/mcp`.",
+        "description": "OAuth MCP ou API key via Bearer (`Authorization: Bearer cf_...`) para o servidor `/mcp`.",
         "scheme": "bearer",
         "type": "http"
       }

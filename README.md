@@ -119,18 +119,18 @@ Use a sender authorized by your provider. The local Stripe values only let the a
 
 ## Use the API
 
-Create an API key in the dashboard (**API keys**; keys starting with `corvo_test_` use the test environment), then register a company and issue an invoice:
+Create an API key in the dashboard (**API keys**; keys starting with `cf_test_` use the test environment), then register a company and issue an invoice:
 
 ```bash
 export BASE_URL=http://localhost:3000/v1
-export CORVO_API_KEY=corvo_test_your_key
+export CONCEITO_API_KEY=cf_test_your_key
 
 curl -X POST "$BASE_URL/companies" \
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $CONCEITO_API_KEY" -H "Content-Type: application/json" \
   -d '{"legalName":"Empresa Exemplo Ltda","taxId":"11222333000181","taxRegime":"MEI","municipalityCode":"3550308","defaultServiceCode":"060101"}'
 
 curl -X POST "$BASE_URL/invoices" \
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $CONCEITO_API_KEY" -H "Content-Type: application/json" \
   -H "Idempotency-Key: order_123" \
   -d '{"companyTaxId":"11222333000181","service":{"description":"Haircut"},"amount":50,"competenceDate":"2026-10-16"}'
 ```
@@ -139,7 +139,7 @@ The second call returns `202` with the invoice in `queued` state. Follow it with
 
 ## SDKs and CLI
 
-Official SDKs wrap the API, so you do not have to write the HTTP calls. Each one reads `CORVO_API_KEY` and `CORVO_BASE_URL` from the environment. See the [SDK list](https://corvo.tech/en/docs/sdks).
+Official SDKs wrap the API, so you do not have to write the HTTP calls. Each one reads `CONCEITO_API_KEY` and `CORVO_BASE_URL` from the environment. See the [SDK list](https://corvo.tech/en/docs/sdks).
 
 | Language | Install | Point to your instance | Repository |
 | --- | --- | --- | --- |

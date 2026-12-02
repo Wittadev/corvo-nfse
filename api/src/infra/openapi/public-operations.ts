@@ -430,7 +430,7 @@ export const PUBLIC_OPERATIONS: Record<string, PublicOperation> = {
     id: 'companies_create',
     tag: 'Companies',
     description:
-      'Creates a company in the environment of the API key (`corvo_test_` or `corvo_live_`). The CNPJ cannot be changed later. The answer may carry `warnings` when the public CNPJ registry disagrees with what you sent.',
+      'Creates a company in the environment of the API key (`cf_test_` or `cf_live_`). The CNPJ cannot be changed later. The answer may carry `warnings` when the public CNPJ registry disagrees with what you sent.',
     ok: { 201: data(ref('Company')) },
     errors: [409, 422],
   },

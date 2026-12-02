@@ -77,12 +77,12 @@ export const post: BlogPost = {
         ["Contrato da API (OpenAPI)", "Link na [referência da API](/pt/api-docs)", "Gerar um cliente ou conferir o que o agente escreveu"],
         ["Servidor MCP", "`https://api.fiscal.conceitotecnologia.com/mcp`", "O agente cadastra empresas, emite e consulta notas direto, numa conversa"],
         ["Bibliotecas oficiais", "Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir e .NET", "Chamar a API sem montar as requisições à mão"],
-        ["Chave de teste", "Começa com `corvo_test_`", "Emitir notas sem valor fiscal, de graça"],
+        ["Chave de teste", "Começa com `cf_test_`", "Emitir notas sem valor fiscal, de graça"],
       ],
     },
     {
       kind: "p",
-      text: "A API usa a chave no cabeçalho `X-API-Key`, e o prefixo da chave decide o ambiente: `corvo_test_` é teste, `corvo_live_` emite notas reais. Há uma [página só sobre IA na documentação](/pt/docs/llms) e outra sobre o [servidor MCP](/pt/docs/mcp).",
+      text: "A API usa a chave no cabeçalho `X-API-Key`, e o prefixo da chave decide o ambiente: `cf_test_` é teste, `cf_live_` emite notas reais. Há uma [página só sobre IA na documentação](/pt/docs/llms) e outra sobre o [servidor MCP](/pt/docs/mcp).",
     },
     { kind: "h2", text: "Prompt para colar no seu agente" },
     {
@@ -93,7 +93,7 @@ export const post: BlogPost = {
       kind: "code",
       label: "Prompt para colar no seu agente",
       language: "text",
-      code: "Leia https://fiscal.conceitotecnologia.com/llms-full.txt (a documentação da API de NFS-e do Conceito Fiscal) e integre a emissão de notas fiscais neste sistema de gestão. Cada estabelecimento cadastrado no meu sistema é uma empresa no Conceito Fiscal.\n\nMinha stack: [linguagem e framework]. Os estabelecimentos ficam em [tabela ou modelo], com CNPJ, razão social, regime tributário e município.\n\nO que construir:\n1. Quando o estabelecimento ativar a nota fiscal, cadastre a empresa no Conceito Fiscal (consulte os dados do CNPJ antes) e salve o id que o Conceito Fiscal devolver junto do estabelecimento.\n2. Crie a tela de envio do certificado A1 (arquivo e senha) e envie à Conceito Fiscal pela API. A senha nunca pode ser salva nem aparecer em log.\n3. Ao [fechar a comanda / concluir a venda], emita a NFS-e da empresa daquele estabelecimento, com os dados do cliente da venda.\n4. A emissão é assíncrona: salve o id da nota e atualize o status pelos avisos automáticos nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura). Mostre o status e o link do PDF na tela da venda.\n\nRegras:\n- Use só o ambiente de teste. Leia a chave da variável de ambiente CORVO_API_KEY (começa com corvo_test_). Nunca escreva a chave no código, nos testes nem em commits.\n- Envie um Idempotency-Key montado com o id da venda, para que uma nova tentativa nunca crie uma segunda nota.\n- Trate os erros documentados, inclusive o de limite de empresas do plano.\n- Escreva testes com HTTP simulado. Não chame o ambiente de produção.\n\nNo fim, liste os arquivos que mudou e o que ainda preciso configurar.",
+      code: "Leia https://fiscal.conceitotecnologia.com/llms-full.txt (a documentação da API de NFS-e do Conceito Fiscal) e integre a emissão de notas fiscais neste sistema de gestão. Cada estabelecimento cadastrado no meu sistema é uma empresa no Conceito Fiscal.\n\nMinha stack: [linguagem e framework]. Os estabelecimentos ficam em [tabela ou modelo], com CNPJ, razão social, regime tributário e município.\n\nO que construir:\n1. Quando o estabelecimento ativar a nota fiscal, cadastre a empresa no Conceito Fiscal (consulte os dados do CNPJ antes) e salve o id que o Conceito Fiscal devolver junto do estabelecimento.\n2. Crie a tela de envio do certificado A1 (arquivo e senha) e envie à Conceito Fiscal pela API. A senha nunca pode ser salva nem aparecer em log.\n3. Ao [fechar a comanda / concluir a venda], emita a NFS-e da empresa daquele estabelecimento, com os dados do cliente da venda.\n4. A emissão é assíncrona: salve o id da nota e atualize o status pelos avisos automáticos nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura). Mostre o status e o link do PDF na tela da venda.\n\nRegras:\n- Use só o ambiente de teste. Leia a chave da variável de ambiente CONCEITO_API_KEY (começa com cf_test_). Nunca escreva a chave no código, nos testes nem em commits.\n- Envie um Idempotency-Key montado com o id da venda, para que uma nova tentativa nunca crie uma segunda nota.\n- Trate os erros documentados, inclusive o de limite de empresas do plano.\n- Escreva testes com HTTP simulado. Não chame o ambiente de produção.\n\nNo fim, liste os arquivos que mudou e o que ainda preciso configurar.",
     },
     { kind: "h3", text: "Exemplo: emitir a nota de um estabelecimento" },
     {
@@ -104,7 +104,7 @@ export const post: BlogPost = {
       kind: "code",
       label: "Emitir uma NFS-e de teste para um estabelecimento",
       language: "bash",
-      code: "curl -X POST https://api.fiscal.conceitotecnologia.com/v1/invoices \\\n  -H \"X-API-Key: $CORVO_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Idempotency-Key: venda_2087\" \\\n  -d '{\n    \"companyTaxId\": \"12345678000195\",\n    \"amount\": 180,\n    \"competenceDate\": \"2026-11-27\",\n    \"externalId\": \"venda_2087\",\n    \"service\": { \"description\": \"Corte e escova\" },\n    \"customer\": {\n      \"taxId\": \"12345678909\",\n      \"name\": \"Maria Souza\",\n      \"email\": \"maria@exemplo.com.br\"\n    },\n    \"email\": true\n  }'",
+      code: "curl -X POST https://api.fiscal.conceitotecnologia.com/v1/invoices \\\n  -H \"X-API-Key: $CONCEITO_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Idempotency-Key: venda_2087\" \\\n  -d '{\n    \"companyTaxId\": \"12345678000195\",\n    \"amount\": 180,\n    \"competenceDate\": \"2026-11-27\",\n    \"externalId\": \"venda_2087\",\n    \"service\": { \"description\": \"Corte e escova\" },\n    \"customer\": {\n      \"taxId\": \"12345678909\",\n      \"name\": \"Maria Souza\",\n      \"email\": \"maria@exemplo.com.br\"\n    },\n    \"email\": true\n  }'",
     },
     {
       kind: "p",
@@ -113,7 +113,7 @@ export const post: BlogPost = {
     {
       kind: "callout",
       tone: "warn",
-      text: "Nunca cole uma chave de produção (`corvo_live_`) em um prompt ou chat. Quanto ao certificado digital, o arquivo e a senha do cliente só devem passar pelo seu sistema até o Conceito Fiscal, nunca por uma conversa com o agente.",
+      text: "Nunca cole uma chave de produção (`cf_live_`) em um prompt ou chat. Quanto ao certificado digital, o arquivo e a senha do cliente só devem passar pelo seu sistema até o Conceito Fiscal, nunca por uma conversa com o agente.",
     },
     { kind: "h2", text: "Checklist: do cadastro do estabelecimento à produção" },
     {
@@ -126,7 +126,7 @@ export const post: BlogPost = {
         "**Emita a primeira nota de teste** e confira o resultado.",
         "**Ligue os avisos automáticos** para o seu sistema saber quando a nota foi autorizada ou recusada.",
         "**Revise o código** que o agente escreveu. O código do serviço e o regime tributário de cada cliente, você confirma com o contador dele.",
-        "**Crie a chave `corvo_live_`**, troque a variável de ambiente e libere a emissão real para o primeiro estabelecimento.",
+        "**Crie a chave `cf_live_`**, troque a variável de ambiente e libere a emissão real para o primeiro estabelecimento.",
       ],
     },
     {

@@ -69,8 +69,9 @@ const INFO_DESCRIPTION = `Conceito Fiscal API — emissão de NFS-e, NF-e e NFC-
 ## Authentication & Scopes
 Send your key in the \`x-api-key\` header. Keys come in two environments:
 
-- \`corvo_test_...\` works on the **test** environment (homologação, sem valor fiscal).
-- \`corvo_live_...\` works on the **live** environment (produção).
+- \`cf_test_...\` works on the **test** environment (homologação, sem valor fiscal).
+- \`cf_live_...\` works on the **live** environment (produção).
+- Legacy \`corvo_test_...\` / \`corvo_live_...\` keys remain accepted for backward compatibility.
 
 Keys support multiple granular scopes: \`nfse:ler\`, \`nfse:emitir\`, \`nfse:cancelar\`, \`clientes:ler\`, \`clientes:escrever\`, \`webhooks:gerenciar\` e \`full_access\` (legacy \`invoices_*\` scopes remain supported). Missing scope returns \`403\` with \`{"error":"insufficient_scope","required":"<scope>"}\`.
 
@@ -687,13 +688,13 @@ export function toPublicDocument(
           in: 'header',
           name: 'x-api-key',
           description:
-            'Chave de API (`corvo_test_...` para teste, `corvo_live_...` para produção) com escopos granulares.',
+            'Chave de API (`cf_test_...` para teste, `cf_live_...` para produção; chaves legadas `corvo_*` também são aceitas) com escopos granulares.',
         },
         McpBearerAuth: {
           type: 'http',
           scheme: 'bearer',
           description:
-            'OAuth MCP ou API key via Bearer (`Authorization: Bearer corvo_...`) para o servidor `/mcp`.',
+            'OAuth MCP ou API key via Bearer (`Authorization: Bearer cf_...`) para o servidor `/mcp`.',
         },
       },
       headers: shared.headers,

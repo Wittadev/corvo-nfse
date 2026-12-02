@@ -1,7 +1,8 @@
 // Cenários fiscais pela API (somente chave corvo_test_): cria empresas de vários
 // regimes/municípios, calcula e emite notas e imprime uma tabela de resultados.
 //
-//   CORVO_API_KEY=corvo_test_... node scripts/api-scenarios.mjs [--no-emit] [--only=mei]
+//   CONCEITO_API_KEY=cf_test_... node scripts/api-scenarios.mjs [--no-emit] [--only=mei]
+// (também aceita CORVO_API_KEY / corvo_test_ legado)
 //
 // Variáveis: CORVO_API_BASE_URL (padrão http://localhost:3000/v1),
 // CORVO_SCENARIO_TIMEOUT_SECONDS (padrão 60). Nenhuma chave é gravada em disco.
@@ -9,9 +10,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const apiKey = process.env.CORVO_API_KEY?.trim() ?? '';
-if (!/^corvo_test_[a-f0-9]{40}$/.test(apiKey))
-  throw new Error('Defina CORVO_API_KEY com uma chave corvo_test_ válida.');
+const apiKey = (process.env.CONCEITO_API_KEY ?? process.env.CORVO_API_KEY)?.trim() ?? '';
+if (!/^(cf|corvo)_test_[a-f0-9]{40}$/.test(apiKey))
+  throw new Error('Defina CONCEITO_API_KEY (ou CORVO_API_KEY) com uma chave cf_test_ válida.');
 const base = (process.env.CORVO_API_BASE_URL ?? 'http://localhost:3000/v1').replace(/\/+$/, '');
 const timeoutMs = Number(process.env.CORVO_SCENARIO_TIMEOUT_SECONDS ?? 60) * 1000;
 const emit = !process.argv.includes('--no-emit');

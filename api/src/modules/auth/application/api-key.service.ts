@@ -22,7 +22,8 @@ import { permissionsForApiKeyScopes } from './auth-context.service';
 
 const API_KEY_TOKEN_BYTE_LENGTH = 20;
 const API_KEY_LOOKUP_TOKEN_HEX_LENGTH = 12;
-const API_KEY_FORMAT = /^corvo_(live|test)_([a-f0-9]{40})$/;
+const API_KEY_BRAND_PREFIX = 'cf';
+const API_KEY_FORMAT = /^(cf|corvo)_(live|test)_([a-f0-9]{40})$/;
 
 export type CreateApiKeyInput = {
   name: string;
@@ -63,8 +64,12 @@ export class ApiKeyService {
       ? 'full_access'
       : scopes[0];
     const random = randomBytes(API_KEY_TOKEN_BYTE_LENGTH).toString('hex');
-    const prefix = this.buildPrefix(input.environment, random);
-    const plaintext = `corvo_${input.environment}_${random}`;
+    const prefix = this.buildPrefix(
+      input.environment,
+      random,
+      API_KEY_BRAND_PREFIX,
+    );
+    const plaintext = `${API_KEY_BRAND_PREFIX}_${input.environment}_${random}`;
     const keyHash = await argon2.hash(plaintext);
 
     const apiKey: ApiKey = {
@@ -172,15 +177,21 @@ export class ApiKeyService {
    * Throws if the key is invalid, expired, or not found.
    */
   async validate(rawKey: string): Promise<ApiKey> {
-    const prefix = this.prefixFromRawKey(rawKey);
-    if (!prefix) {
+    const match = API_KEY_FORMAT.exec(rawKey);
+    if (!match) {
       throw new UnauthorizedException({
         code: 'API_KEY_INVALID',
         message: 'Invalid API key',
       });
     }
+    const [, brand, environment, token] = match;
+    const prefix = this.buildPrefix(
+      environment as ApiKeyEnvironment,
+      token,
+      brand,
+    );
     const apiKey = await this.apiKeyRepo.findByKeyPrefix(prefix);
-    if (!apiKey || apiKey.environment !== API_KEY_FORMAT.exec(rawKey)?.[1]) {
+    if (!apiKey || apiKey.environment !== environment) {
       throw new UnauthorizedException({
         code: 'API_KEY_INVALID',
         message: 'Invalid API key',
@@ -209,15 +220,11 @@ export class ApiKeyService {
     await this.apiKeyRepo.touchLastUsed(apiKeyId, tenantId, new Date());
   }
 
-  private buildPrefix(environment: ApiKeyEnvironment, token: string): string {
-    return `corvo_${environment}_${token.substring(0, API_KEY_LOOKUP_TOKEN_HEX_LENGTH)}`;
-  }
-
-  private prefixFromRawKey(rawKey: string): string | null {
-    const match = API_KEY_FORMAT.exec(rawKey);
-    if (!match) return null;
-
-    const [, environment, token] = match;
-    return this.buildPrefix(environment as ApiKeyEnvironment, token);
+  private buildPrefix(
+    environment: ApiKeyEnvironment,
+    token: string,
+    brand = API_KEY_BRAND_PREFIX,
+  ): string {
+    return `${brand}_${environment}_${token.substring(0, API_KEY_LOOKUP_TOKEN_HEX_LENGTH)}`;
   }
 }

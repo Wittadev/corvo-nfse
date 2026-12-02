@@ -10,7 +10,7 @@
 
 1. Generate the client, or compare your hand-written one, from `openapi.json`.
 2. Name each method after the `operationId` (`resource_action`, for example `invoices_create`, `customers_search`, `cnpj_lookup`, `serviceFavorites_list`). The ids are stable: a route can move or change, the id stays. A removed id is announced in the changelog.
-3. Send the key in the `x-api-key` header: `corvo_test_...` for the test environment, `corvo_live_...` for live. A key only sees its own environment.
+3. Send the key in the `x-api-key` header: `cf_test_...` for the test environment, `cf_live_...` for live (legacy `corvo_*` keys remain accepted). A key only sees its own environment.
 
 ## Conventions the SDKs must follow
 

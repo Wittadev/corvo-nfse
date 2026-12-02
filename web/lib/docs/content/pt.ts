@@ -30,9 +30,9 @@ const ptWithRetiredCredits: DocsTree = {
         body: "A API do Conceito Fiscal permite cadastrar empresas (MEI e Simples Nacional), enviar certificados A1, calcular tributos antes de emitir, emitir notas fiscais de serviço (NFS-e) e acompanhar o ciclo de vida completo por webhooks. Agentes de IA como Claude Code, Cursor e Codex fazem o mesmo pelo servidor MCP (veja Agentes de IA).",
       },
       { kind: "heading", level: 2, body: "Quickstart" },
-      { kind: "text", body: "Do cadastro à primeira nota, no ambiente de teste. Em teste não é preciso certificado; em produção são necessários uma chave `corvo_live_` e um certificado A1." },
-      { kind: "list", items: ["Crie a conta grátis em https://fiscal.conceitotecnologia.com/login?mode=signup (sem cartão de crédito).", "No painel, gere uma chave de teste. Ela começa com `corvo_test_`; notas emitidas com ela não têm valor fiscal.", "Cadastre a empresa emissora com `POST /v1/companies` (`legalName`, `taxId`, `taxRegime` e `municipalityCode` são obrigatórios).", "Emita a nota com `POST /v1/invoices`. A resposta é `202` com status `queued`: a emissão é assíncrona.", "Acompanhe com `GET /v1/invoices/:id` ou receba o webhook `nfse.invoice.authorized` / `nfse.invoice.rejected`.", "Vá para produção: crie uma chave `corvo_live_` e envie o certificado A1 da empresa pelo painel ou pela API (`POST /v1/companies/:companyId/certificates`)."] },
-      { kind: "code", label: "bash", language: "bash", code: "export BASE_URL='https://api.fiscal.conceitotecnologia.com/v1'\nexport CORVO_API_KEY='corvo_test_sua_chave'\n\n# 3. Cadastrar a empresa\ncurl -X POST \"$BASE_URL/companies\" \\\n  -H \"X-API-Key: $CORVO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"legalName\":\"Empresa Exemplo Ltda\",\"taxId\":\"11222333000181\",\"taxRegime\":\"MEI\",\"municipalityCode\":\"3550308\"}'\n\n# 4. Emitir a nota (202, status queued)\ncurl -X POST \"$BASE_URL/invoices\" \\\n  -H \"X-API-Key: $CORVO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -H 'Idempotency-Key: pedido_123_emissao' \\\n  -d '{\"companyTaxId\":\"11222333000181\",\"amount\":100,\"service\":{\"description\":\"Consultoria\"}}'\n\n# 5. Acompanhar\ncurl \"$BASE_URL/invoices/<id>\" -H \"X-API-Key: $CORVO_API_KEY" },
+      { kind: "text", body: "Do cadastro à primeira nota, no ambiente de teste. Em teste não é preciso certificado; em produção são necessários uma chave `cf_live_` e um certificado A1." },
+      { kind: "list", items: ["Crie a conta grátis em https://fiscal.conceitotecnologia.com/login?mode=signup (sem cartão de crédito).", "No painel, gere uma chave de teste. Ela começa com `cf_test_`; notas emitidas com ela não têm valor fiscal.", "Cadastre a empresa emissora com `POST /v1/companies` (`legalName`, `taxId`, `taxRegime` e `municipalityCode` são obrigatórios).", "Emita a nota com `POST /v1/invoices`. A resposta é `202` com status `queued`: a emissão é assíncrona.", "Acompanhe com `GET /v1/invoices/:id` ou receba o webhook `nfse.invoice.authorized` / `nfse.invoice.rejected`.", "Vá para produção: crie uma chave `cf_live_` e envie o certificado A1 da empresa pelo painel ou pela API (`POST /v1/companies/:companyId/certificates`)."] },
+      { kind: "code", label: "bash", language: "bash", code: "export BASE_URL='https://api.fiscal.conceitotecnologia.com/v1'\nexport CONCEITO_API_KEY='cf_test_sua_chave'\n\n# 3. Cadastrar a empresa\ncurl -X POST \"$BASE_URL/companies\" \\\n  -H \"X-API-Key: $CONCEITO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"legalName\":\"Empresa Exemplo Ltda\",\"taxId\":\"11222333000181\",\"taxRegime\":\"MEI\",\"municipalityCode\":\"3550308\"}'\n\n# 4. Emitir a nota (202, status queued)\ncurl -X POST \"$BASE_URL/invoices\" \\\n  -H \"X-API-Key: $CONCEITO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -H 'Idempotency-Key: pedido_123_emissao' \\\n  -d '{\"companyTaxId\":\"11222333000181\",\"amount\":100,\"service\":{\"description\":\"Consultoria\"}}'\n\n# 5. Acompanhar\ncurl \"$BASE_URL/invoices/<id>\" -H \"X-API-Key: $CONCEITO_API_KEY" },
       {
         kind: "text",
         body: "Todos os caminhos desta documentação são relativos a `BASE_URL` (`https://api.fiscal.conceitotecnologia.com/v1`).",
@@ -149,13 +149,13 @@ const ptWithRetiredCredits: DocsTree = {
           head: ["Linguagem", "Pacote", "Instalação", "Código"],
           rows: SDKS.map((sdk) => [sdk.name, `\`${sdk.pkg}\` (${sdk.registry})`, `\`${sdk.install}\``, `\`corvo-technology/${sdk.repo}\``]),
         },
-        { kind: "callout", tone: "accent", body: "Comece com uma chave de teste: notas emitidas com uma chave `corvo_test_` não têm valor fiscal." },
+        { kind: "callout", tone: "accent", body: "Comece com uma chave de teste: notas emitidas com uma chave `cf_test_` não têm valor fiscal." },
         { kind: "heading", level: 2, body: "O que todo SDK faz" },
         {
           kind: "list",
           items: [
-          "Autentica com `X-API-Key`. Lê `CORVO_API_KEY`, e `CORVO_BASE_URL` se você usar outra URL da API.",
-          "A chave decide o ambiente: `corvo_test_...` para teste e `corvo_live_...` para produção.",
+          "Autentica com `X-API-Key`. Lê `CONCEITO_API_KEY`, e `CORVO_BASE_URL` se você usar outra URL da API.",
+          "A chave decide o ambiente: `cf_test_...` para teste e `cf_live_...` para produção.",
           "Os erros voltam como um resultado tipado com `code`, `status`, `requestId`, `details` e `retryAfter`, não como exceção. Os helpers de iteração lançam erro quando uma página falha.",
           "As listas usam paginação por cursor, e todo SDK tem um helper de iteração que percorre todas as páginas.",
           "Emitir uma nota e enviar um email aceitam chave de idempotência, enviada como `Idempotency-Key`.",
@@ -163,7 +163,7 @@ const ptWithRetiredCredits: DocsTree = {
           ],
         },
         { kind: "heading", level: 2, body: "Emitir uma nota" },
-        { kind: "text", body: "A mesma chamada em cada linguagem. Cada exemplo lê a chave de `CORVO_API_KEY` e passa uma chave de idempotência, então repetir a chamada nunca emite a nota duas vezes." },
+        { kind: "text", body: "A mesma chamada em cada linguagem. Cada exemplo lê a chave de `CONCEITO_API_KEY` e passa uma chave de idempotência, então repetir a chamada nunca emite a nota duas vezes." },
         ...SDKS.map((sdk) => ({ kind: "code" as const, label: sdk.name, language: (sdk.id === "node" ? "js" : "text") as "js" | "text", code: sdk.snippet })),
         { kind: "text", body: "A troca de plano e o portal de cobrança existem só no painel, por isso não estão nos SDKs. O código de cada SDK está em github.com/corvo-technology." },
       ],
@@ -174,7 +174,7 @@ const ptWithRetiredCredits: DocsTree = {
       blocks: [
         {
           kind: "text",
-          body: "Formato das chaves: `corvo_test_` ou `corvo_live_` seguido de 40 caracteres hexadecimais minúsculos.",
+          body: "Formato das chaves: `cf_test_` ou `cf_live_` seguido de 40 caracteres hexadecimais minúsculos.",
         },
         {
           kind: "callout",
@@ -237,7 +237,7 @@ const ptWithRetiredCredits: DocsTree = {
           kind: "code",
           label: "bash",
           language: "bash",
-          code: "export BASE_URL='https://api.fiscal.conceitotecnologia.com/v1'\nexport CORVO_API_KEY='SUA_CHAVE'\ncurl \"$BASE_URL/companies\" -H \"X-API-Key: $CORVO_API_KEY\"",
+          code: "export BASE_URL='https://api.fiscal.conceitotecnologia.com/v1'\nexport CONCEITO_API_KEY='SUA_CHAVE'\ncurl \"$BASE_URL/companies\" -H \"X-API-Key: $CONCEITO_API_KEY\"",
         },
       ],
     },
@@ -390,7 +390,7 @@ const ptWithRetiredCredits: DocsTree = {
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/companies" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "legalName": "Empresa Exemplo Ltda",
@@ -412,7 +412,7 @@ const ptWithRetiredCredits: DocsTree = {
             node: `const res = await fetch(\`\${BASE_URL}/companies\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -473,9 +473,9 @@ console.log(body.data.id); // { data: Company }`,
           },
           examples: {
             curl: `curl "$BASE_URL/companies?limit=50&cursor=2026-10-10T12%3A00%3A00.000Z%7C3f1c8a90" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/companies?limit=50\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination); // { data: Company[], pagination }`,
@@ -513,9 +513,9 @@ console.log(body.data, body.pagination); // { data: Company[], pagination }`,
           summary: "Consulta uma empresa pelo id.",
           examples: {
             curl: `curl "$BASE_URL/companies/$COMPANY_ID" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/companies/\${companyId}\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.status); // { data: Company }`,
@@ -547,13 +547,13 @@ console.log(body.data.status); // { data: Company }`,
           summary: "Atualiza uma empresa. Aceita os campos da criação, todos opcionais, **exceto o CNPJ**: ele não pode ser alterado (enviar o CNPJ atual é aceito e ignorado; outro valor retorna `422`). Para outro CNPJ, cadastre uma nova empresa. Envie `simplesRate` (e `simplesIssRate`, ou `null` para remover) para atualizar a alíquota do Simples, por exemplo todo mês.",
           examples: {
             curl: `curl -X PATCH "$BASE_URL/companies/$COMPANY_ID" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "tradeName": "Novo nome", "municipalReg": "987654" }'`,
             node: `const res = await fetch(\`\${BASE_URL}/companies/\${companyId}\`, {
   method: "PATCH",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({ tradeName: "Novo nome", municipalReg: "987654" }),
@@ -587,10 +587,10 @@ console.log(body.data.tradeName); // { data: Company }`,
           summary: "Exclui uma empresa (exclusão lógica).",
           examples: {
             curl: `curl -X DELETE "$BASE_URL/companies/$COMPANY_ID" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/companies/\${companyId}\`, {
   method: "DELETE",
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data); // { data: null }`,
@@ -629,7 +629,7 @@ console.log(body.data); // { data: null }`,
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/companies/$COMPANY_ID/certificates" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -F 'file=@certificado.pfx' \\
   -F 'password=SENHA_DO_CERTIFICADO'`,
             node: `// FormData com File — suportado em navegadores e Node 18+
@@ -639,7 +639,7 @@ form.append("password", process.env.CERT_PASSWORD);
 const res = await fetch(\`\${BASE_URL}/companies/\${companyId}/certificates\`, {
   method: "POST",
   // sem Content-Type: o navegador/Node define o boundary do multipart
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
   body: form,
 });
 const body = await res.json();
@@ -676,9 +676,9 @@ console.log(body.data.id); // { data: Certificate }`,
           summary: "Lista os certificados de uma empresa.",
           examples: {
             curl: `curl "$BASE_URL/companies/$COMPANY_ID/certificates" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/companies/\${companyId}/certificates\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination); // { data: Certificate[], pagination }`,
@@ -712,10 +712,10 @@ console.log(body.data, body.pagination); // { data: Certificate[], pagination }`
           summary: "Revoga um certificado e atualiza a prontidão da empresa.",
           examples: {
             curl: `curl -X DELETE "$BASE_URL/companies/$COMPANY_ID/certificates/$CERT_ID" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(
   \`\${BASE_URL}/companies/\${companyId}/certificates/\${certId}\`,
-  { method: "DELETE", headers: { "X-API-Key": process.env.CORVO_API_KEY } },
+  { method: "DELETE", headers: { "X-API-Key": process.env.CONCEITO_API_KEY } },
 );
 console.log(res.status); // 204`,
           },
@@ -760,7 +760,7 @@ console.log(res.status); // 204`,
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/invoices" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H 'Content-Type: application/json' \\
   -H 'Idempotency-Key: pedido_123_emissao' \\
   -d '{
@@ -782,7 +782,7 @@ console.log(res.status); // 204`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
     "Idempotency-Key": "pedido_123_emissao",
   },
@@ -842,7 +842,7 @@ console.log(body.data.id); // { data: Invoice }`,
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/invoices/batches" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H 'Content-Type: application/json' \\
   -d '{
     "invoices": [
@@ -866,7 +866,7 @@ console.log(body.data.id); // { data: Invoice }`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/batches\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -954,7 +954,7 @@ for (const item of data.results) {
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/invoices/calculate" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "companyTaxId": "11222333000181",
@@ -965,7 +965,7 @@ for (const item of data.results) {
             node: `const res = await fetch(\`\${BASE_URL}/invoices/calculate\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -1087,7 +1087,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
           ["Mais de 200 agendas ativas na conta", "`422` com `ERROR_SCHEDULE_LIMIT`."],
         ] },
         { kind: "code", label: "Criar uma recorrência mensal", language: "bash", code: `curl -X POST "$BASE_URL/invoices" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "companyTaxId": "11222333000181",
@@ -1152,7 +1152,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
           ["Não pode vir junto", "`customer.taxId` e `customer.address` (o endereço brasileiro) retornam `422` com `not_allowed`."],
         ] },
         { kind: "code", label: "Nota para cliente no exterior", language: "bash", code: `curl -X POST "$BASE_URL/invoices" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: pedido_981_emissao" \\
   -d '{
@@ -1204,7 +1204,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/invoices/$INVOICE_ID/substitute" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: pedido_981_substituicao" \\
   -d '{
@@ -1215,7 +1215,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${process.env.INVOICE_ID}/substitute\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
     "Idempotency-Key": "pedido_981_substituicao",
   },
@@ -1274,9 +1274,9 @@ console.log(res.status, data.status, data.substitutesInvoiceId); // 202 "queued"
           },
           examples: {
             curl: `curl "$BASE_URL/customers?search=acme&limit=50" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/customers?search=acme&limit=50\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const { data } = await res.json();
 console.log(data.map((customer) => customer.name));`,
@@ -1307,9 +1307,9 @@ console.log(data.map((customer) => customer.name));`,
           summary: "Consulta um cliente salvo pelo CPF ou CNPJ, com ou sem pontuação. Responde `404` quando o documento nunca foi salvo.",
           examples: {
             curl: `curl "$BASE_URL/customers/11222333000181" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/customers/11222333000181\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const { data } = await res.json();
 console.log(res.status, data?.name); // 200 "Acme Ltda"`,
@@ -1346,12 +1346,12 @@ console.log(res.status, data?.name); // 200 "Acme Ltda"`,
           },
           examples: {
             curl: `curl -X PATCH "$BASE_URL/customers/11222333000181" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H 'Content-Type: application/json' \\
   -d '{"name":"Acme S.A."}'`,
             node: `const res = await fetch(\`\${BASE_URL}/customers/11222333000181\`, {
   method: "PATCH",
-  headers: { "X-API-Key": process.env.CORVO_API_KEY, "Content-Type": "application/json" },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY, "Content-Type": "application/json" },
   body: JSON.stringify({ name: "Acme S.A." }),
 });
 const { data } = await res.json();
@@ -1380,10 +1380,10 @@ console.log(data.name); // "Acme S.A."`,
           summary: "Apaga o cliente salvo. As notas já emitidas não mudam, e o nome deixa de ser preenchido.",
           examples: {
             curl: `curl -X DELETE "$BASE_URL/customers/11222333000181" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/customers/11222333000181\`, {
   method: "DELETE",
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 console.log(res.status); // 200`,
           },
@@ -1408,7 +1408,7 @@ console.log(res.status); // 200`,
           ["Resposta", "A nota devolve `deduction` quando uma dedução foi declarada."],
         ] },
         { kind: "code", label: "Nota com dedução", language: "bash", code: `curl -X POST "$BASE_URL/invoices" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: pedido_123" \\
   -d '{
@@ -1482,9 +1482,9 @@ console.log(res.status); // 200`,
           },
           examples: {
             curl: `curl "$BASE_URL/invoices?status=authorized&limit=50" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices?status=authorized&limit=50\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination.nextCursor); // { data: Invoice[], pagination }`,
@@ -1520,9 +1520,9 @@ console.log(body.data, body.pagination.nextCursor); // { data: Invoice[], pagina
           summary: "Acha uma nota pela sua própria referência (o `externalId` enviado na emissão). Mesma resposta de `GET /v1/invoices/:id`, procurando em NFS-e, NF-e e NFC-e; o `type` no corpo diz qual é.",
           examples: {
             curl: `curl "$BASE_URL/invoices/external/pedido_123" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/external/\${encodeURIComponent("pedido_123")}\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.id, body.data.type); // { data: Invoice }`,
@@ -1551,9 +1551,9 @@ console.log(body.data.id, body.data.type); // { data: Invoice }`,
           summary: "Consulta uma nota pelo id.",
           examples: {
             curl: `curl "$BASE_URL/invoices/$INVOICE_ID" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${invoiceId}\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.status); // { data: Invoice }`,
@@ -1583,9 +1583,9 @@ console.log(body.data.status); // { data: Invoice }`,
           summary: "Baixa o XML da nota autorizada.",
           examples: {
             curl: `curl "$BASE_URL/invoices/$INVOICE_ID/xml" \\
-  -H "X-API-Key: $CORVO_API_KEY" --fail --output nfse.xml`,
+  -H "X-API-Key: $CONCEITO_API_KEY" --fail --output nfse.xml`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${invoiceId}/xml\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const xml = await res.text(); // conteúdo XML bruto
 console.log(xml.slice(0, 100));`,
@@ -1604,9 +1604,9 @@ console.log(xml.slice(0, 100));`,
           summary: "Baixa o PDF da nota autorizada.",
           examples: {
             curl: `curl "$BASE_URL/invoices/$INVOICE_ID/pdf" \\
-  -H "X-API-Key: $CORVO_API_KEY" --fail --output nota.pdf`,
+  -H "X-API-Key: $CONCEITO_API_KEY" --fail --output nota.pdf`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${invoiceId}/pdf\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const buf = Buffer.from(await res.arrayBuffer()); // bytes PDF
 console.log(buf.length);`,
@@ -1625,11 +1625,11 @@ console.log(buf.length);`,
           summary: "Baixa o pacote do mês para o contador: um ZIP com `xml/`, `pdf/` e `resumo.csv`.",
           examples: {
             curl: `curl "$BASE_URL/companies/$COMPANY_ID/invoice-package?month=2026-10" \\
-  -H "X-API-Key: $CORVO_API_KEY" --fail --output nfse-2026-10.zip`,
+  -H "X-API-Key: $CONCEITO_API_KEY" --fail --output nfse-2026-10.zip`,
             node: `import { writeFile } from "node:fs/promises";
 
 const res = await fetch(\`\${BASE_URL}/companies/\${process.env.COMPANY_ID}/invoice-package?month=2026-10\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 if (!res.ok) throw new Error(\`Falha ao baixar o pacote: \${res.status}\`);
 await writeFile("nfse-2026-10.zip", Buffer.from(await res.arrayBuffer()));`,
@@ -1650,9 +1650,9 @@ await writeFile("nfse-2026-10.zip", Buffer.from(await res.arrayBuffer()));`,
           summary: "Consulta o histórico de transições de status da nota, do mais antigo ao mais recente. Paginado como qualquer lista (`limit`, `cursor`).",
           examples: {
             curl: `curl "$BASE_URL/invoices/$INVOICE_ID/events" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${invoiceId}/events\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination); // { data: InvoiceEvent[], pagination }`,
@@ -1695,13 +1695,13 @@ console.log(body.data, body.pagination); // { data: InvoiceEvent[], pagination }
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/invoices/$INVOICE_ID/download-url" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "format": "pdf" }'`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${invoiceId}/download-url\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({ format: "pdf" }),
@@ -1734,12 +1734,12 @@ console.log(body.data.downloadUrl); // { data: { downloadUrl, expiresAt, ... } }
           summary: "Solicita o envio de email com os documentos, por padrão para o endereço armazenado em `customerSnapshot.email`. Envie `{ \"email\": \"alguem@example.com\" }` no corpo para usar outro destinatário (por exemplo, reenviar para um endereço corrigido). A nota precisa estar autorizada, com os documentos prontos.",
           examples: {
             curl: `curl -X POST "$BASE_URL/invoices/$INVOICE_ID/email" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H 'Idempotency-Key: pedido_123_email'`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${invoiceId}/email\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Idempotency-Key": "pedido_123_email",
   },
 });
@@ -1769,12 +1769,12 @@ console.log(body.data); // { data: { emailId, status } }`,
           summary: "Cancela uma nota. Uma nota `queued` (agendada ou ainda não processada) é cancelada na hora; uma NFS-e `authorized` passa a `cancelling` enquanto o evento 101101 é enviado à Sefin. Uma nota `processing` (em emissão) registra o pedido: `202`, ainda `processing`, com `cancellationRequestedAt` preenchido.",
           examples: {
             curl: `curl -X POST "$BASE_URL/invoices/$INVOICE_ID/cancel" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H 'Content-Type: application/json' \\
   -d '{"reason":"issue_error","description":"Valor do serviço informado incorretamente"}'`,
             node: `const res = await fetch(\`\${BASE_URL}/invoices/\${process.env.INVOICE_ID}/cancel\`, {
   method: "POST",
-  headers: { "X-API-Key": process.env.CORVO_API_KEY, "Content-Type": "application/json" },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY, "Content-Type": "application/json" },
   body: JSON.stringify({ reason: "issue_error", description: "Valor do serviço informado incorretamente" }),
 });
 const body = await res.json();
@@ -1815,9 +1815,9 @@ console.log(res.status, body.data.status); // 202 "cancelling"`,
           success: "200 OK",
           summary: "Lista as configurações de webhook da conta.",
           examples: {
-            curl: `curl "$BASE_URL/webhooks" -H "X-API-Key: $CORVO_API_KEY"`,
+            curl: `curl "$BASE_URL/webhooks" -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/webhooks\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination); // { data: [{ id, url, events, active, ... }], pagination }`,
@@ -1864,7 +1864,7 @@ console.log(body.data, body.pagination); // { data: [{ id, url, events, active, 
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/webhooks" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "url": "https://integracao.example.com/webhooks/conceito-fiscal",
@@ -1878,7 +1878,7 @@ console.log(body.data, body.pagination); // { data: [{ id, url, events, active, 
             node: `const res = await fetch(\`\${BASE_URL}/webhooks\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -1949,10 +1949,10 @@ console.log(body.data.secret); // guarde o secret agora`,
           summary: "Exclui uma configuração de webhook.",
           examples: {
             curl: `curl -X DELETE "$BASE_URL/webhooks/$WEBHOOK_ID" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/webhooks/\${webhookId}\`, {
   method: "DELETE",
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.deleted); // { data: { deleted: true } }`,
@@ -1978,10 +1978,10 @@ console.log(body.data.deleted); // { data: { deleted: true } }`,
           summary: "Envia o evento `webhook.test` para a URL cadastrada.",
           examples: {
             curl: `curl -X POST "$BASE_URL/webhooks/$WEBHOOK_ID/test" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/webhooks/\${webhookId}/test\`, {
   method: "POST",
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.sent); // { data: { sent: true } }`,
@@ -2016,9 +2016,9 @@ console.log(body.data.sent); // { data: { sent: true } }`,
           },
           examples: {
             curl: `curl "$BASE_URL/webhooks/deliveries?hours=24&limit=50" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/webhooks/deliveries?hours=24&limit=50\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination); // { data: WebhookDelivery[], pagination }`,
@@ -2065,9 +2065,9 @@ console.log(body.data, body.pagination); // { data: WebhookDelivery[], paginatio
           },
           examples: {
             curl: `curl "$BASE_URL/webhooks/deliveries/stats?hours=24" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/webhooks/deliveries/stats?hours=24\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data); // { data: { total, sent, failed, pending, delayed } }`,
@@ -2097,10 +2097,10 @@ console.log(body.data); // { data: { total, sent, failed, pending, delayed } }`,
           summary: "Agenda nova tentativa de entrega de um webhook.",
           examples: {
             curl: `curl -X POST "$BASE_URL/webhooks/deliveries/$DELIVERY_ID/retry" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/webhooks/deliveries/\${deliveryId}/retry\`, {
   method: "POST",
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.retried); // { data: { retried: true } }`,
@@ -2132,9 +2132,9 @@ console.log(body.data.retried); // { data: { retried: true } }`,
           success: "200 OK",
           summary: "Consulta o saldo de créditos da conta.",
           examples: {
-            curl: `curl "$BASE_URL/credits" -H "X-API-Key: $CORVO_API_KEY"`,
+            curl: `curl "$BASE_URL/credits" -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/credits\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.balance); // { data: { balance, planRemaining, avulsoBalance, hardLimit } }`,
@@ -2159,9 +2159,9 @@ console.log(body.data.balance); // { data: { balance, planRemaining, avulsoBalan
           success: "200 OK",
           summary: "Lista os planos disponíveis com seus limites e preços.",
           examples: {
-            curl: `curl "$BASE_URL/credits/plans" -H "X-API-Key: $CORVO_API_KEY"`,
+            curl: `curl "$BASE_URL/credits/plans" -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/credits/plans\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination); // { data: Plan[], pagination }`,
@@ -2217,9 +2217,9 @@ console.log(body.data, body.pagination); // { data: Plan[], pagination }`,
           },
           examples: {
             curl: `curl "$BASE_URL/credits/history?limit=50" \\
-  -H "X-API-Key: $CORVO_API_KEY"`,
+  -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/credits/history?limit=50\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data, body.pagination); // { data: CreditTransaction[], pagination }`,
@@ -2263,9 +2263,9 @@ console.log(body.data, body.pagination); // { data: CreditTransaction[], paginat
           success: "200 OK",
           summary: "Consulta o plano atual e o consumo do período.",
           examples: {
-            curl: `curl "$BASE_URL/billing/plan" -H "X-API-Key: $CORVO_API_KEY"`,
+            curl: `curl "$BASE_URL/billing/plan" -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/billing/plan\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.usage); // { data: { plan, subscription, usage } }`,
@@ -2318,9 +2318,9 @@ console.log(body.data.usage); // { data: { plan, subscription, usage } }`,
           success: "200 OK",
           summary: "Consulta a disponibilidade de emissão e as cotas do plano.",
           examples: {
-            curl: `curl "$BASE_URL/billing/usage" -H "X-API-Key: $CORVO_API_KEY"`,
+            curl: `curl "$BASE_URL/billing/usage" -H "X-API-Key: $CONCEITO_API_KEY"`,
             node: `const res = await fetch(\`\${BASE_URL}/billing/usage\`, {
-  headers: { "X-API-Key": process.env.CORVO_API_KEY },
+  headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
 });
 const body = await res.json();
 console.log(body.data.canEmit); // { data: QuotaStatus }`,
@@ -2362,13 +2362,13 @@ console.log(body.data.canEmit); // { data: QuotaStatus }`,
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/billing/upgrade" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "plan_slug": "equipe" }'`,
             node: `const res = await fetch(\`\${BASE_URL}/billing/upgrade\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({ plan_slug: "equipe" }),
@@ -2403,13 +2403,13 @@ console.log(body.data); // { data: { scheduled_plan, effective_at } }`,
           },
           examples: {
             curl: `curl -X POST "$BASE_URL/billing/downgrade" \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "plan_slug": "solo" }'`,
             node: `const res = await fetch(\`\${BASE_URL}/billing/downgrade\`, {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.CORVO_API_KEY,
+    "X-API-Key": process.env.CONCEITO_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({ plan_slug: "solo" }),
@@ -2598,7 +2598,7 @@ console.log(body.data.option.planSlug, body.data.option.totalCents);`,
     const res = await fetch(\`\${BASE_URL}/invoices\`, {
       method: "POST",
       headers: {
-        "X-API-Key": process.env.CORVO_API_KEY,
+        "X-API-Key": process.env.CONCEITO_API_KEY,
         "Content-Type": "application/json",
         // mesma chave em toda repetição — deduplicação no servidor
         "Idempotency-Key": key,
@@ -2661,7 +2661,7 @@ const invoiceId = await emitirComRetry(pedido, \`pedido_\${pedido.externalId}_em
     if (cursor) url.searchParams.set("cursor", cursor);
 
     const res = await fetch(url, {
-      headers: { "X-API-Key": process.env.CORVO_API_KEY },
+      headers: { "X-API-Key": process.env.CONCEITO_API_KEY },
     });
     const { data, pagination } = await res.json();
     todas.push(...data);
@@ -2984,7 +2984,7 @@ export function verifyWebhookSignature(rawBody, signatureHeader, secret, toleran
           label: "1. Criar a conexão",
           language: "bash",
           code: `curl -X POST "$BASE_URL/v1/integrations/connections" \
-  -H "X-API-Key: $CORVO_API_KEY" \
+  -H "X-API-Key: $CONCEITO_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "provider": "woovi",
@@ -2999,12 +2999,12 @@ export function verifyWebhookSignature(rawBody, signatureHeader, secret, toleran
           label: "2. Definir a regra de serviço e ativar",
           language: "bash",
           code: `curl -X PUT "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/rules" \
-  -H "X-API-Key: $CORVO_API_KEY" \
+  -H "X-API-Key: $CONCEITO_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "rules": [ { "service": { "code": "010101", "description": "Consultoria" }, "sendEmail": true } ] }'
 
-curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/validate" -H "X-API-Key: $CORVO_API_KEY"
-curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H "X-API-Key: $CORVO_API_KEY"`,
+curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/validate" -H "X-API-Key: $CONCEITO_API_KEY"
+curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H "X-API-Key: $CONCEITO_API_KEY"`,
         },
         {
           kind: "text",
@@ -3551,7 +3551,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "code",
           "label": "Prompt",
           "language": "text",
-          "code": "Leia https://fiscal.conceitotecnologia.com/llms-full.txt (a documentação da API de NFS-e do Conceito Fiscal) e integre a emissão de notas neste projeto.\n\nMinha stack e onde as notas são criadas: [descreva a linguagem/framework e o ponto do código em que um pedido ou venda vira nota].\n\nSiga estas regras:\n- Use o ambiente de teste. Leia a chave da variável de ambiente CORVO_API_KEY (começa com corvo_test_). Nunca escreva uma chave no código, nos testes ou em commits.\n- Cadastre a empresa uma única vez com POST /v1/companies (taxId, taxRegime, municipalityCode) e guarde o id.\n- Antes de emitir, chame POST /v1/invoices/calculate e mostre os tributos quando fizer sentido.\n- Emita com POST /v1/invoices e envie um Idempotency-Key montado com o id do meu pedido, para que uma nova tentativa nunca crie uma segunda nota.\n- A emissão é assíncrona: salve o id da nota e atualize o status pelos webhooks nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura) ou consultando GET /v1/invoices/:id.\n- Trate os erros documentados (validação, 409, 429 com Retry-After) e nunca registre em log documentos de clientes.\n- Escreva testes com HTTP simulado. Não chame o ambiente live.\n\nAo terminar, liste os arquivos que mudou e o que ainda preciso configurar (URL do webhook, variáveis de ambiente)."
+          "code": "Leia https://fiscal.conceitotecnologia.com/llms-full.txt (a documentação da API de NFS-e do Conceito Fiscal) e integre a emissão de notas neste projeto.\n\nMinha stack e onde as notas são criadas: [descreva a linguagem/framework e o ponto do código em que um pedido ou venda vira nota].\n\nSiga estas regras:\n- Use o ambiente de teste. Leia a chave da variável de ambiente CONCEITO_API_KEY (começa com cf_test_). Nunca escreva uma chave no código, nos testes ou em commits.\n- Cadastre a empresa uma única vez com POST /v1/companies (taxId, taxRegime, municipalityCode) e guarde o id.\n- Antes de emitir, chame POST /v1/invoices/calculate e mostre os tributos quando fizer sentido.\n- Emita com POST /v1/invoices e envie um Idempotency-Key montado com o id do meu pedido, para que uma nova tentativa nunca crie uma segunda nota.\n- A emissão é assíncrona: salve o id da nota e atualize o status pelos webhooks nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura) ou consultando GET /v1/invoices/:id.\n- Trate os erros documentados (validação, 409, 429 com Retry-After) e nunca registre em log documentos de clientes.\n- Escreva testes com HTTP simulado. Não chame o ambiente live.\n\nAo terminar, liste os arquivos que mudou e o que ainda preciso configurar (URL do webhook, variáveis de ambiente)."
         },
         {
           "kind": "heading",
@@ -3569,7 +3569,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "Nunca cole uma chave `live` em um prompt ou chat. Mantenha a `corvo_test_...` em uma variável de ambiente, revise o código gerado antes de ir para produção (dados da empresa, código de serviço e regime tributário são você quem confirma) e só então troque a chave."
+          "body": "Nunca cole uma chave `live` em um prompt ou chat. Mantenha a `cf_test_...` em uma variável de ambiente, revise o código gerado antes de ir para produção (dados da empresa, código de serviço e regime tributário são você quem confirma) e só então troque a chave."
         },
         {
           "kind": "heading",

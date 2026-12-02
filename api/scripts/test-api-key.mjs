@@ -24,7 +24,7 @@ Sem --no-email, envia um email real de teste para CORVO_CUSTOMER_EMAIL.`);
   process.exit(0);
 }
 
-const apiKey = process.env.CORVO_API_KEY?.trim();
+const apiKey = (process.env.CONCEITO_API_KEY ?? process.env.CORVO_API_KEY)?.trim();
 const password = process.env.CORVO_CERTIFICATE_PASSWORD;
 const baseUrl = new URL(
   process.env.CORVO_API_BASE_URL ?? 'http://localhost:3000/v1',
@@ -218,9 +218,9 @@ function validateDocument(format, bytes, type) {
 }
 
 async function run() {
-  if (!/^corvo_test_[a-f0-9]{40}$/.test(apiKey ?? ''))
+  if (!/^(cf|corvo)_test_[a-f0-9]{40}$/.test(apiKey ?? ''))
     throw new Error(
-      'Configure uma API key corvo_test_ válida em CORVO_API_KEY.',
+      'Configure uma API key cf_test_ válida em CONCEITO_API_KEY (ou CORVO_API_KEY).',
     );
   if (!password) throw new Error('Configure CORVO_CERTIFICATE_PASSWORD.');
   if (

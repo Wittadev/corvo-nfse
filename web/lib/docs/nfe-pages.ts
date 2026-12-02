@@ -157,7 +157,7 @@ function company(locale: DocsLocale): DocSection {
       )),
       heading(l("Set the NF-e data", "Informar os dados de NF-e")),
       { kind: "code", language: "bash", label: "PUT /v1/companies/:id/nfe-settings", code: `curl -X PUT https://api.fiscal.conceitotecnologia.com/v1/companies/$COMPANY_ID/nfe-settings \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "stateRegistration": "110042490114", "defaultSeries": 1 }'` },
       { kind: "code", language: "json", label: l("Response", "Resposta"), code: SETTINGS },
@@ -208,7 +208,7 @@ function issue(locale: DocsLocale): DocSection {
       { kind: "code", language: "json", label: l("Answer 422", "Resposta 422"), code: ISSUES },
       heading(l("2. Issue", "2. Emitir")),
       { kind: "code", language: "bash", label: "POST /v1/invoices", code: `curl -X POST https://api.fiscal.conceitotecnologia.com/v1/invoices \\
-  -H "X-API-Key: $CORVO_API_KEY" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" \\
   -H "Idempotency-Key: pedido-1042" \\
   -H "Content-Type: application/json" \\
   -d @nfe.json` },
@@ -322,7 +322,7 @@ function events(locale: DocsLocale): DocSection {
     blocks: [
       heading(l("Cancel", "Cancelar")),
       { kind: "code", language: "bash", label: "POST /v1/invoices/:id/cancel", code: `curl -X POST https://api.fiscal.conceitotecnologia.com/v1/invoices/$ID/cancel \\
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" -H "Content-Type: application/json" \\
   -d '{ "justification": "Pedido cancelado pelo cliente antes da entrega" }'` },
       text(l(
         "The justification has 15 to 255 characters (`JUSTIFICATION_LENGTH`). The answer is `202` with `cancelling`; when the SEFAZ registers the event the note becomes `cancelled` and the webhook `nfe.document.cancelled` is sent. The SEFAZ has a deadline for cancelling: past it, you see its refusal as it comes. Credit is not given back for a note that was already authorized.",
@@ -330,7 +330,7 @@ function events(locale: DocsLocale): DocSection {
       )),
       heading(l("Correction letter (CC-e)", "Carta de correção (CC-e)")),
       { kind: "code", language: "bash", label: "POST /v1/invoices/:id/corrections", code: `curl -X POST https://api.fiscal.conceitotecnologia.com/v1/invoices/$ID/corrections \\
-  -H "X-API-Key: $CORVO_API_KEY" -H "Content-Type: application/json" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" -H "Content-Type: application/json" \\
   -d '{ "correction": "Corrigir o endereço de entrega para Rua das Flores, 20" }'` },
       list([
         l("15 to 1000 characters (`CORRECTION_LENGTH`). Up to 20 letters per note (`CORRECTION_LIMIT_REACHED`); each one has a `sequence`.", "De 15 a 1000 caracteres (`CORRECTION_LENGTH`). Até 20 cartas por nota (`CORRECTION_LIMIT_REACHED`); cada uma tem uma `sequence`."),
@@ -343,7 +343,7 @@ function events(locale: DocsLocale): DocSection {
         "Os números da NF-e precisam seguir em sequência. Quando um número nunca será usado (por exemplo o de uma nota descartada), avise a SEFAZ com uma inutilização. `GET /v1/invoices/number-gaps?type=nfe` lista as lacunas por empresa e série; o Conceito Fiscal também confere todo dia.",
       )),
       { kind: "code", language: "bash", label: "POST /v1/invoices/inutilizations", code: `curl -X POST https://api.fiscal.conceitotecnologia.com/v1/invoices/inutilizations \\
-  -H "X-API-Key: $CORVO_API_KEY" -H "Idempotency-Key: inut-2026-11-001" -H "Content-Type: application/json" \\
+  -H "X-API-Key: $CONCEITO_API_KEY" -H "Idempotency-Key: inut-2026-11-001" -H "Content-Type: application/json" \\
   -d '{ "type": "nfe", "companyId": "'$COMPANY_ID'", "series": 1, "start": 10, "end": 12,
         "justification": "Numeração pulada por falha do sistema emissor" }'` },
       list([

@@ -13,9 +13,11 @@ info:
     Send your key in the `x-api-key` header. Keys come in two environments:
 
 
-    - `corvo_test_...` works on the **test** environment (homologação, sem valor fiscal).
+    - `cf_test_...` works on the **test** environment (homologação, sem valor fiscal).
 
-    - `corvo_live_...` works on the **live** environment (produção).
+    - `cf_live_...` works on the **live** environment (produção).
+
+    - Legacy `corvo_test_...` / `corvo_live_...` keys remain accepted for backward compatibility.
 
 
     Keys support multiple granular scopes: `nfse:ler`, `nfse:emitir`, `nfse:cancelar`,
@@ -312,8 +314,8 @@ paths:
         - nfse.companies.view
     post:
       description: >-
-        Creates a company in the environment of the API key (`corvo_test_` or `corvo_live_`). The
-        CNPJ cannot be changed later. The answer may carry `warnings` when the public CNPJ registry
+        Creates a company in the environment of the API key (`cf_test_` or `cf_live_`). The CNPJ
+        cannot be changed later. The answer may carry `warnings` when the public CNPJ registry
         disagrees with what you sent.
 
 
@@ -14634,12 +14636,12 @@ components:
   securitySchemes:
     ApiKeyAuth:
       description: >-
-        Chave de API (`corvo_test_...` para teste, `corvo_live_...` para produção) com escopos
-        granulares.
+        Chave de API (`cf_test_...` para teste, `cf_live_...` para produção; chaves legadas
+        `corvo_*` também são aceitas) com escopos granulares.
       in: header
       name: x-api-key
       type: apiKey
     McpBearerAuth:
-      description: 'OAuth MCP ou API key via Bearer (`Authorization: Bearer corvo_...`) para o servidor `/mcp`.'
+      description: 'OAuth MCP ou API key via Bearer (`Authorization: Bearer cf_...`) para o servidor `/mcp`.'
       scheme: bearer
       type: http

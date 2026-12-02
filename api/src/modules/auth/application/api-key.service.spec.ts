@@ -174,7 +174,7 @@ describe(ApiKeyService.name, () => {
     });
   });
 
-  it('stores the complete generated lookup prefix', async () => {
+  it('stores the complete generated lookup prefix with cf_ brand prefix', async () => {
     (argon2.hash as jest.Mock).mockResolvedValue('hash');
     repository.save.mockImplementation(async (key) => key);
 
@@ -183,29 +183,31 @@ describe(ApiKeyService.name, () => {
       { name: 'Production', environment: 'live', scope: 'full_access' },
     );
 
-    expect(result.apiKey.keyPrefix).toMatch(/^corvo_live_[a-f0-9]{12}$/);
+    expect(result.apiKey.keyPrefix).toMatch(/^cf_live_[a-f0-9]{12}$/);
     expect(result.plaintext.startsWith(result.apiKey.keyPrefix)).toBe(true);
-    expect(result.apiKey.keyPrefix).toHaveLength(23);
+    expect(result.apiKey.keyPrefix).toHaveLength(20);
   });
 
-  it('uses the complete generated lookup prefix when validating a key', async () => {
-    const plaintext = `corvo_live_abcdef012345${'f'.repeat(28)}`;
-    const key: ApiKey = {
-      id: 'key-id',
-      tenantId: 'tenant-id',
-      name: 'Production',
-      environment: 'live',
-      keyPrefix: 'corvo_live_abcdef012345',
-      keyHash: 'hash',
-      scope: 'full_access',
-      createdAt: new Date(),
-    };
-    repository.findByKeyPrefix.mockResolvedValue(key);
-    (argon2.verify as jest.Mock).mockResolvedValue(true);
+  it('uses the complete generated lookup prefix when validating both cf_ and legacy corvo_ keys', async () => {
+    for (const brand of ['cf', 'corvo'] as const) {
+      const plaintext = `${brand}_live_abcdef012345${'f'.repeat(28)}`;
+      const key: ApiKey = {
+        id: `key-${brand}`,
+        tenantId: 'tenant-id',
+        name: 'Production',
+        environment: 'live',
+        keyPrefix: `${brand}_live_abcdef012345`,
+        keyHash: 'hash',
+        scope: 'full_access',
+        createdAt: new Date(),
+      };
+      repository.findByKeyPrefix.mockResolvedValue(key);
+      (argon2.verify as jest.Mock).mockResolvedValue(true);
 
-    await expect(service.validate(plaintext)).resolves.toBe(key);
+      await expect(service.validate(plaintext)).resolves.toBe(key);
 
-    expect(repository.findByKeyPrefix).toHaveBeenCalledWith(key.keyPrefix);
+      expect(repository.findByKeyPrefix).toHaveBeenCalledWith(key.keyPrefix);
+    }
   });
 
   it('rejects malformed API keys without querying the repository', async () => {

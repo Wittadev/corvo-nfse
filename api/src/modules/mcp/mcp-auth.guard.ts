@@ -21,7 +21,7 @@ type McpTokenPayload = {
   connection_id?: string;
 };
 
-const API_KEY_PREFIX = /^corvo_(live|test)_/;
+const API_KEY_PREFIX = /^(cf|corvo)_(live|test)_/;
 
 @Injectable()
 export class McpAuthGuard implements CanActivate {
