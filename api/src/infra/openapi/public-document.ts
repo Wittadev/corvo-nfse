@@ -16,7 +16,7 @@ export type OpenApiDocument = OpenAPIObject;
 
 /** Version of the public contract (bump together with docs/openapi/CHANGELOG.md). */
 export const PUBLIC_API_VERSION = '0.4.0';
-export const PRODUCTION_SERVER = 'https://api.corvo.tech/v1';
+export const PRODUCTION_SERVER = 'https://api.SEU-DOMINIO/v1';
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const;
 type Json = Record<string, any>;
@@ -41,7 +41,7 @@ const FAILURE_DESCRIPTIONS: Record<string, string> = {
   '401': 'The API key is missing, invalid or revoked (`ERROR_UNAUTHORIZED`).',
   '402': 'No credits left to issue (`ERROR_INSUFFICIENT_CREDITS`).',
   '403':
-    'The key lacks the permission, or the resource belongs to the other environment (`ERROR_PERMISSION_DENIED`, `ERROR_TENANT_ACCESS_DENIED`, `ERROR_COMPANY_BLOCKED`).',
+    'The key lacks the required scope (`{"error":"insufficient_scope","required":"..."}`), or the resource belongs to the other environment (`ERROR_PERMISSION_DENIED`, `ERROR_TENANT_ACCESS_DENIED`, `ERROR_COMPANY_BLOCKED`).',
   '404':
     'The resource does not exist in this workspace and environment (`ERROR_NOT_FOUND` and its specific variants).',
   '409':
@@ -64,27 +64,27 @@ const RATE_LIMIT_HEADERS = [
   'X-Request-Id',
 ];
 
-const INFO_DESCRIPTION = `The Corvo API issues Brazilian NFS-e (nota fiscal de servico eletronica) through the national system.
+const INFO_DESCRIPTION = `Conceito Fiscal API — emissão de NFS-e, NF-e e NFC-e no padrão nacional (Conceito Tecnologia).
 
-## Authentication
-Send your key in the \`x-api-key\` header. Keys are created in the dashboard and come in two environments:
+## Authentication & Scopes
+Send your key in the \`x-api-key\` header. Keys come in two environments:
 
-- \`corvo_test_...\` works on the **test** environment (restricted production of the Receita): invoices have no fiscal value and use the company test certificate.
-- \`corvo_live_...\` works on the **live** environment: invoices are real and each one uses a credit.
+- \`corvo_test_...\` works on the **test** environment (homologação, sem valor fiscal).
+- \`corvo_live_...\` works on the **live** environment (produção).
 
-A key only sees the data of its own environment. Every route needs a permission (for example \`nfse.invoices.issue\`) that the key must carry; without it the answer is 403.
+Keys support multiple granular scopes: \`nfse:ler\`, \`nfse:emitir\`, \`nfse:cancelar\`, \`clientes:ler\`, \`clientes:escrever\`, \`webhooks:gerenciar\` e \`full_access\` (legacy \`invoices_*\` scopes remain supported). Missing scope returns \`403\` with \`{"error":"insufficient_scope","required":"<scope>"}\`.
 
 ## Responses
-Successful answers are wrapped: \`{ "data": ... }\`. Lists are \`{ "data": [...], "pagination": { "limit", "hasMore", "nextCursor" } }\`: pass \`nextCursor\` as \`cursor\` to get the next page. Errors are \`{ "statusCode", "code", "message", "details"?, "requestId" }\`. Fields are \`camelCase\`, except in billing, schedules and imports, which use \`snake_case\`.
+Successful answers are wrapped: \`{ "data": ... }\`. Lists are \`{ "data": [...], "pagination": { "limit", "hasMore", "nextCursor" } }\`: pass \`nextCursor\` as \`cursor\` to get the next page. Errors are \`{ "statusCode", "code", "message", "details"?, "requestId" }\`.
 
-## Issuing is asynchronous
-\`POST /invoices\` answers 202 with the invoice queued. Follow it with \`GET /invoices/{id}\` or the invoice webhooks until \`status\` is final (\`authorized\`, \`rejected\`, \`failed\`, \`cancelled\`).
+## Issuing & Webhooks
+\`POST /invoices\` answers \`202\` with the invoice queued. Follow it with \`GET /invoices/{id}\` or signed webhooks (\`X-Conceito-Signature: t=<unix>,v1=<hex>\` HMAC-SHA256 of \`<t>.<rawBody>\`, plus \`X-Conceito-Event-Id\` and \`X-Conceito-Event-Type\`).
 
 ## Idempotency
-Send an \`Idempotency-Key\` header on the routes that accept it. Repeating a request with the same key and body returns the first result; the same key with another body answers 409 \`ERROR_IDEMPOTENCY_CONFLICT\`.
+Send an \`Idempotency-Key\` header on \`POST /invoices\`, \`POST /invoices/{id}/cancel\`, \`POST /invoices/{id}/substitute\` and \`POST /invoices/{id}/email\`. Repeating with the same key and body returns the first result; a different body returns \`409 ERROR_IDEMPOTENCY_CONFLICT\`.
 
 ## Rate limits
-Every answer carries \`X-RateLimit-Limit\`, \`X-RateLimit-Remaining\` and \`X-RateLimit-Reset\` (epoch seconds). When exceeded the API answers 429 with \`Retry-After\` (seconds).`;
+Every answer carries \`X-RateLimit-Limit\`, \`X-RateLimit-Remaining\` and \`X-RateLimit-Reset\` (epoch seconds). When exceeded the API answers \`429\` with \`Retry-After\` (seconds).`;
 
 function collectRefs(node: unknown, into: Set<string>) {
   if (Array.isArray(node)) {
@@ -585,15 +585,15 @@ export function toPublicDocument(
   delete schemas.ApiErrorCode;
   const shared = sharedComponents();
   const document: Json = {
-    openapi: '3.0.0',
+    openapi: '3.1.0',
     info: {
-      title: 'Corvo API',
+      title: 'Conceito Fiscal API',
       version: PUBLIC_API_VERSION,
       description: INFO_DESCRIPTION,
       contact: {
-        name: 'Corvo',
-        email: 'contato@corvo.tech',
-        url: 'https://corvo.tech',
+        name: 'Conceito Tecnologia',
+        email: 'contato@conceitotecnologia.com',
+        url: 'https://www.conceitotecnologia.com',
       },
       license: {
         name: 'AGPL-3.0-only',
@@ -602,15 +602,18 @@ export function toPublicDocument(
     },
     externalDocs: {
       description: 'Guides and examples',
-      url: 'https://corvo.tech/docs',
+      url: 'https://SEU-DOMINIO/pt/docs',
     },
     servers: [
-      { url: PRODUCTION_SERVER, description: 'Production (corvo.tech)' },
+      {
+        url: PRODUCTION_SERVER,
+        description: 'Instância configurada (substitua SEU-DOMINIO pelo domínio oficial)',
+      },
       {
         url: 'https://{host}/v1',
         description:
           'Self-hosted instance: use the public API address (`PUBLIC_API_URL`) of your installation.',
-        variables: { host: { default: 'api.example.com' } },
+        variables: { host: { default: 'api.SEU-DOMINIO' } },
       },
     ],
     security: [{ ApiKeyAuth: [] }],
@@ -619,6 +622,64 @@ export function toPublicDocument(
       description,
     })),
     paths,
+    webhooks: Object.fromEntries(
+      [
+        ['nfse.invoice.authorized', 'NFS-e autorizada pela Sefin'],
+        ['nfse.invoice.cancelled', 'NFS-e cancelada'],
+        ['nfse.invoice.rejected', 'NFS-e rejeitada pela Sefin'],
+        ['nfse.invoice.failed', 'Falha permanente na emissão'],
+      ].map(([eventName, summary]) => [
+        eventName,
+        {
+          post: {
+            summary,
+            description:
+              'Assinado com HMAC-SHA256 em `X-Conceito-Signature: t=<unix>,v1=<hex>` sobre `<t>.<rawBody>`. Inclui `X-Conceito-Event-Id` e `X-Conceito-Event-Type`.',
+            parameters: [
+              {
+                name: 'X-Conceito-Signature',
+                in: 'header',
+                required: true,
+                schema: { type: 'string', example: 't=1700000000,v1=abcdef...' },
+              },
+              {
+                name: 'X-Conceito-Event-Id',
+                in: 'header',
+                required: true,
+                schema: { type: 'string' },
+              },
+              {
+                name: 'X-Conceito-Event-Type',
+                in: 'header',
+                required: true,
+                schema: { type: 'string', example: eventName },
+              },
+            ],
+            requestBody: {
+              required: true,
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    required: ['id', 'type', 'environment', 'createdAt', 'data'],
+                    properties: {
+                      id: { type: 'string' },
+                      type: { type: 'string', example: eventName },
+                      environment: { type: 'string', enum: ['test', 'live'] },
+                      createdAt: { type: 'string', format: 'date-time' },
+                      data: { type: 'object', additionalProperties: true },
+                    },
+                  },
+                },
+              },
+            },
+            responses: {
+              '200': { description: 'Webhook recebido com sucesso' },
+            },
+          },
+        },
+      ]),
+    ),
     components: {
       securitySchemes: {
         ApiKeyAuth: {
@@ -626,7 +687,13 @@ export function toPublicDocument(
           in: 'header',
           name: 'x-api-key',
           description:
-            'Your API key: `corvo_test_...` for the test environment, `corvo_live_...` for live.',
+            'Chave de API (`corvo_test_...` para teste, `corvo_live_...` para produção) com escopos granulares.',
+        },
+        McpBearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          description:
+            'OAuth MCP ou API key via Bearer (`Authorization: Bearer corvo_...`) para o servidor `/mcp`.',
         },
       },
       headers: shared.headers,

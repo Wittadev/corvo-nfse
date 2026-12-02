@@ -21,6 +21,7 @@ const TOP_LEVEL = [
   'tags',
   'externalDocs',
   'paths',
+  'webhooks',
   'components',
 ];
 

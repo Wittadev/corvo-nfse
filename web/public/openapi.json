@@ -1,30 +1,30 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.1.0",
   "info": {
     "contact": {
-      "email": "contato@corvo.tech",
-      "name": "Corvo",
-      "url": "https://corvo.tech"
+      "email": "contato@conceitotecnologia.com",
+      "name": "Conceito Tecnologia",
+      "url": "https://www.conceitotecnologia.com"
     },
-    "description": "The Corvo API issues Brazilian NFS-e (nota fiscal de servico eletronica) through the national system.\n\n## Authentication\nSend your key in the `x-api-key` header. Keys are created in the dashboard and come in two environments:\n\n- `corvo_test_...` works on the **test** environment (restricted production of the Receita): invoices have no fiscal value and use the company test certificate.\n- `corvo_live_...` works on the **live** environment: invoices are real and each one uses a credit.\n\nA key only sees the data of its own environment. Every route needs a permission (for example `nfse.invoices.issue`) that the key must carry; without it the answer is 403.\n\n## Responses\nSuccessful answers are wrapped: `{ \"data\": ... }`. Lists are `{ \"data\": [...], \"pagination\": { \"limit\", \"hasMore\", \"nextCursor\" } }`: pass `nextCursor` as `cursor` to get the next page. Errors are `{ \"statusCode\", \"code\", \"message\", \"details\"?, \"requestId\" }`. Fields are `camelCase`, except in billing, schedules and imports, which use `snake_case`.\n\n## Issuing is asynchronous\n`POST /invoices` answers 202 with the invoice queued. Follow it with `GET /invoices/{id}` or the invoice webhooks until `status` is final (`authorized`, `rejected`, `failed`, `cancelled`).\n\n## Idempotency\nSend an `Idempotency-Key` header on the routes that accept it. Repeating a request with the same key and body returns the first result; the same key with another body answers 409 `ERROR_IDEMPOTENCY_CONFLICT`.\n\n## Rate limits\nEvery answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (epoch seconds). When exceeded the API answers 429 with `Retry-After` (seconds).",
+    "description": "Conceito Fiscal API — emissão de NFS-e, NF-e e NFC-e no padrão nacional (Conceito Tecnologia).\n\n## Authentication & Scopes\nSend your key in the `x-api-key` header. Keys come in two environments:\n\n- `corvo_test_...` works on the **test** environment (homologação, sem valor fiscal).\n- `corvo_live_...` works on the **live** environment (produção).\n\nKeys support multiple granular scopes: `nfse:ler`, `nfse:emitir`, `nfse:cancelar`, `clientes:ler`, `clientes:escrever`, `webhooks:gerenciar` e `full_access` (legacy `invoices_*` scopes remain supported). Missing scope returns `403` with `{\"error\":\"insufficient_scope\",\"required\":\"<scope>\"}`.\n\n## Responses\nSuccessful answers are wrapped: `{ \"data\": ... }`. Lists are `{ \"data\": [...], \"pagination\": { \"limit\", \"hasMore\", \"nextCursor\" } }`: pass `nextCursor` as `cursor` to get the next page. Errors are `{ \"statusCode\", \"code\", \"message\", \"details\"?, \"requestId\" }`.\n\n## Issuing & Webhooks\n`POST /invoices` answers `202` with the invoice queued. Follow it with `GET /invoices/{id}` or signed webhooks (`X-Conceito-Signature: t=<unix>,v1=<hex>` HMAC-SHA256 of `<t>.<rawBody>`, plus `X-Conceito-Event-Id` and `X-Conceito-Event-Type`).\n\n## Idempotency\nSend an `Idempotency-Key` header on `POST /invoices`, `POST /invoices/{id}/cancel`, `POST /invoices/{id}/substitute` and `POST /invoices/{id}/email`. Repeating with the same key and body returns the first result; a different body returns `409 ERROR_IDEMPOTENCY_CONFLICT`.\n\n## Rate limits\nEvery answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (epoch seconds). When exceeded the API answers `429` with `Retry-After` (seconds).",
     "license": {
       "name": "AGPL-3.0-only",
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     },
-    "title": "Corvo API",
+    "title": "Conceito Fiscal API",
     "version": "0.4.0"
   },
   "servers": [
     {
-      "description": "Production (corvo.tech)",
-      "url": "https://api.corvo.tech/v1"
+      "description": "Instância configurada (substitua SEU-DOMINIO pelo domínio oficial)",
+      "url": "https://api.SEU-DOMINIO/v1"
     },
     {
       "description": "Self-hosted instance: use the public API address (`PUBLIC_API_URL`) of your installation.",
       "url": "https://{host}/v1",
       "variables": {
         "host": {
-          "default": "api.example.com"
+          "default": "api.SEU-DOMINIO"
         }
       }
     }
@@ -86,7 +86,7 @@
   ],
   "externalDocs": {
     "description": "Guides and examples",
-    "url": "https://corvo.tech/docs"
+    "url": "https://SEU-DOMINIO/pt/docs"
   },
   "paths": {
     "/billing/plan": {
@@ -3633,7 +3633,7 @@
     },
     "/customers": {
       "get": {
-        "description": "Customers saved from accepted invoices, most recently used first. `search` matches part of the name or the first digits of the CPF/CNPJ. The `cursor` is the offset of the next page and is opaque to clients.\n\nPermission: `nfse.invoices.view`.",
+        "description": "Customers saved from accepted invoices, most recently used first. `search` matches part of the name or the first digits of the CPF/CNPJ. The `cursor` is the offset of the next page and is opaque to clients.\n\nPermission: `nfse.customers.view`.",
         "operationId": "customers_search",
         "parameters": [
           {
@@ -3733,13 +3733,13 @@
           "Customers"
         ],
         "x-required-permissions": [
-          "nfse.invoices.view"
+          "nfse.customers.view"
         ]
       }
     },
     "/customers/{taxId}": {
       "delete": {
-        "description": "Forgets a saved customer. Issued invoices are not changed.\n\nPermission: `nfse.invoices.issue`.",
+        "description": "Forgets a saved customer. Issued invoices are not changed.\n\nPermission: `nfse.customers.manage`.",
         "operationId": "customers_delete",
         "parameters": [
           {
@@ -3813,11 +3813,11 @@
           "Customers"
         ],
         "x-required-permissions": [
-          "nfse.invoices.issue"
+          "nfse.customers.manage"
         ]
       },
       "get": {
-        "description": "A customer saved from an accepted invoice, found by CPF or CNPJ (digits).\n\nPermission: `nfse.invoices.view` or `nfe.documents.issue`.",
+        "description": "A customer saved from an accepted invoice, found by CPF or CNPJ (digits).\n\nPermission: `nfse.customers.view` or `nfe.documents.issue`.",
         "operationId": "customers_get",
         "parameters": [
           {
@@ -3890,12 +3890,12 @@
           "Customers"
         ],
         "x-required-permissions": [
-          "nfse.invoices.view",
+          "nfse.customers.view",
           "nfe.documents.issue"
         ]
       },
       "patch": {
-        "description": "Corrects the name, e-mail, NF-e address (`address`), `indIeDest` or state registration of a saved customer. Send a field as `null` to clear it. An NF-e that is accepted saves its recipient here, and the NF-e form fills the recipient from it. Issued invoices are not changed.\n\nPermission: `nfse.invoices.issue`.",
+        "description": "Corrects the name, e-mail, NF-e address (`address`), `indIeDest` or state registration of a saved customer. Send a field as `null` to clear it. An NF-e that is accepted saves its recipient here, and the NF-e form fills the recipient from it. Issued invoices are not changed.\n\nPermission: `nfse.customers.manage`.",
         "operationId": "customers_update",
         "parameters": [
           {
@@ -3981,7 +3981,7 @@
           "Customers"
         ],
         "x-required-permissions": [
-          "nfse.invoices.issue"
+          "nfse.customers.manage"
         ]
       }
     },
@@ -6477,7 +6477,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "List the payment platforms Corvo can connect to",
+        "summary": "List the payment platforms Conceito Fiscal can connect to",
         "tags": [
           "Integrations"
         ],
@@ -7123,7 +7123,7 @@
     },
     "/invoices/{id}/cancel": {
       "post": {
-        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Corvo checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.issue` or `nfe.documents.manage`.",
+        "description": "Answers 200 when a queued invoice is cancelled locally, and 202 while the NFS-e cancellation event is processed or when the request is registered on an invoice still being issued (`processing`, with `cancellationRequestedAt` set). `description` (15 to 255 characters) is required. An authorized invoice is cancelled at the Sefin (event 101101) and its credit is not refunded; if a processing emission ends rejected or failed the request is discarded and the reservation is refunded as usual. Repeating the request returns the current state (the first request wins). `retry_pending`, `reconciliation_required` and `manual_review` answer 409 `ERROR_INVOICE_NOT_CANCELLABLE`.\n\n**For an NF-e:** Only for an NF-e in `authorized`. The body is the justification (15 to 255 characters, `422 JUSTIFICATION_LENGTH`). Answers `202` with the NF-e in `cancelling`; the SEFAZ answer comes by webhook (`nfe.document.cancelled`, or `nfe.document.cancellation_rejected` with the reason as the SEFAZ wrote it, and the NF-e goes back to `authorized`) and in `GET /invoices/{id}/events`. If the SEFAZ does not answer, the event stays `pending_check` and Corvo checks by the key; the same signed request is the only one ever sent. The legal deadline depends on the state: past it, the SEFAZ rejection is shown as it comes. **Cancelling does not give the credit back** (the NF-e was authorized). Any other state answers `409 NFE_INVALID_STATE`.\n\n**For a NFC-e:** Same as the NF-e, with `nfce.document.cancelled` and `nfce.document.cancellation_rejected`. The state allows a short window after the authorization (30 minutes in SP); past it the SEFAZ refuses, the NFC-e goes back to `authorized` and `lastError` carries the refusal with a `hint`.\n\nPermission: `nfse.invoices.cancel` or `nfe.documents.manage`.",
         "operationId": "invoices_cancel",
         "parameters": [
           {
@@ -7261,7 +7261,7 @@
           "Invoices"
         ],
         "x-required-permissions": [
-          "nfse.invoices.issue",
+          "nfse.invoices.cancel",
           "nfe.documents.manage"
         ]
       }
@@ -10610,6 +10610,328 @@
       }
     }
   },
+  "webhooks": {
+    "nfse.invoice.authorized": {
+      "post": {
+        "description": "Assinado com HMAC-SHA256 em `X-Conceito-Signature: t=<unix>,v1=<hex>` sobre `<t>.<rawBody>`. Inclui `X-Conceito-Event-Id` e `X-Conceito-Event-Type`.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Conceito-Signature",
+            "required": true,
+            "schema": {
+              "example": "t=1700000000,v1=abcdef...",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Type",
+            "required": true,
+            "schema": {
+              "example": "nfse.invoice.authorized",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "createdAt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "data": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "environment": {
+                    "enum": [
+                      "test",
+                      "live"
+                    ],
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "example": "nfse.invoice.authorized",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "environment",
+                  "createdAt",
+                  "data"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook recebido com sucesso"
+          }
+        },
+        "summary": "NFS-e autorizada pela Sefin"
+      }
+    },
+    "nfse.invoice.cancelled": {
+      "post": {
+        "description": "Assinado com HMAC-SHA256 em `X-Conceito-Signature: t=<unix>,v1=<hex>` sobre `<t>.<rawBody>`. Inclui `X-Conceito-Event-Id` e `X-Conceito-Event-Type`.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Conceito-Signature",
+            "required": true,
+            "schema": {
+              "example": "t=1700000000,v1=abcdef...",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Type",
+            "required": true,
+            "schema": {
+              "example": "nfse.invoice.cancelled",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "createdAt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "data": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "environment": {
+                    "enum": [
+                      "test",
+                      "live"
+                    ],
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "example": "nfse.invoice.cancelled",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "environment",
+                  "createdAt",
+                  "data"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook recebido com sucesso"
+          }
+        },
+        "summary": "NFS-e cancelada"
+      }
+    },
+    "nfse.invoice.failed": {
+      "post": {
+        "description": "Assinado com HMAC-SHA256 em `X-Conceito-Signature: t=<unix>,v1=<hex>` sobre `<t>.<rawBody>`. Inclui `X-Conceito-Event-Id` e `X-Conceito-Event-Type`.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Conceito-Signature",
+            "required": true,
+            "schema": {
+              "example": "t=1700000000,v1=abcdef...",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Type",
+            "required": true,
+            "schema": {
+              "example": "nfse.invoice.failed",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "createdAt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "data": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "environment": {
+                    "enum": [
+                      "test",
+                      "live"
+                    ],
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "example": "nfse.invoice.failed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "environment",
+                  "createdAt",
+                  "data"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook recebido com sucesso"
+          }
+        },
+        "summary": "Falha permanente na emissão"
+      }
+    },
+    "nfse.invoice.rejected": {
+      "post": {
+        "description": "Assinado com HMAC-SHA256 em `X-Conceito-Signature: t=<unix>,v1=<hex>` sobre `<t>.<rawBody>`. Inclui `X-Conceito-Event-Id` e `X-Conceito-Event-Type`.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Conceito-Signature",
+            "required": true,
+            "schema": {
+              "example": "t=1700000000,v1=abcdef...",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Conceito-Event-Type",
+            "required": true,
+            "schema": {
+              "example": "nfse.invoice.rejected",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "createdAt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "data": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "environment": {
+                    "enum": [
+                      "test",
+                      "live"
+                    ],
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "example": "nfse.invoice.rejected",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "environment",
+                  "createdAt",
+                  "data"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook recebido com sucesso"
+          }
+        },
+        "summary": "NFS-e rejeitada pela Sefin"
+      }
+    }
+  },
   "components": {
     "headers": {
       "Retry-After": {
@@ -10697,7 +11019,7 @@
             }
           }
         },
-        "description": "The key lacks the permission, or the resource belongs to the other environment (`ERROR_PERMISSION_DENIED`, `ERROR_TENANT_ACCESS_DENIED`, `ERROR_COMPANY_BLOCKED`)."
+        "description": "The key lacks the required scope (`{\"error\":\"insufficient_scope\",\"required\":\"...\"}`), or the resource belongs to the other environment (`ERROR_PERMISSION_DENIED`, `ERROR_TENANT_ACCESS_DENIED`, `ERROR_COMPANY_BLOCKED`)."
       },
       "Error404": {
         "content": {
@@ -19310,10 +19632,15 @@
     },
     "securitySchemes": {
       "ApiKeyAuth": {
-        "description": "Your API key: `corvo_test_...` for the test environment, `corvo_live_...` for live.",
+        "description": "Chave de API (`corvo_test_...` para teste, `corvo_live_...` para produção) com escopos granulares.",
         "in": "header",
         "name": "x-api-key",
         "type": "apiKey"
+      },
+      "McpBearerAuth": {
+        "description": "OAuth MCP ou API key via Bearer (`Authorization: Bearer corvo_...`) para o servidor `/mcp`.",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   }

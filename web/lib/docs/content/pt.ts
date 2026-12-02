@@ -190,7 +190,7 @@ const ptWithRetiredCredits: DocsTree = {
             ["`Content-Type: application/json`", "Corpos JSON."],
             [
               "`Idempotency-Key`",
-              "Opcional na emissão e na solicitação de email; recomendado para repetição segura dessas operações.",
+              "Suportado na emissão, cancelamento, substituição e solicitação de e-mail; repetir chave com corpo diferente retorna `409`/`422`.",
             ],
           ],
         },
@@ -217,21 +217,20 @@ const ptWithRetiredCredits: DocsTree = {
         { kind: "heading", level: 2, body: "Escopos" },
         {
           kind: "table",
-          head: ["Código", "Escopo", "O que permite"],
+          head: ["Escopo", "Legado equivalente", "O que permite"],
           rows: [
-            ["F", "`full_access`", "Todas as operações listadas nesta documentação."],
-            ["I", "`invoices_issue`", "Emitir notas e solicitar email."],
-            ["V", "`invoices_view`", "Consultar notas, documentos, eventos e URL de download."],
-            [
-              "RW",
-              "`invoices_read_write`",
-              "Emissão e consulta de notas, consulta de empresas, listagem de certificados e consulta de webhooks/entregas/estatísticas.",
-            ],
+            ["`nfse:ler`", "`invoices_view`", "Consultar notas, PDF/XML, eventos, cálculo e empresas."],
+            ["`nfse:emitir`", "`invoices_issue`", "Emitir, substituir e enviar e-mail de notas."],
+            ["`nfse:cancelar`", "—", "Cancelar notas."],
+            ["`clientes:ler`", "—", "Listar e consultar clientes salvos."],
+            ["`clientes:escrever`", "—", "Atualizar e remover clientes salvos."],
+            ["`webhooks:gerenciar`", "—", "Criar, listar, testar, reenviar e remover webhooks."],
+            ["`full_access`", "`invoices_read_write` (parcial)", "Acesso completo às rotas habilitadas para API key."],
           ],
         },
         {
           kind: "text",
-          body: "`invoices_read_write` não permite alterar empresas, certificados, webhooks, créditos ou planos. Mesmo `full_access` só acessa rotas habilitadas para API key; permissões do escopo não abrem outras rotas.",
+          body: "Uma chave pode combinar vários escopos granulares (ex.: `nfse:ler` + `nfse:emitir`). Escopos legados continuam traduzidos automaticamente. Quando falta permissão, a API responde `403` com `{\"error\":\"insufficient_scope\",\"required\":\"<escopo>\"}`.",
         },
         { kind: "heading", level: 2, body: "Exemplo" },
         {
@@ -2692,7 +2691,7 @@ const invoiceId = await emitirComRetry(pedido, \`pedido_\${pedido.externalId}_em
           kind: "list",
           items: [
             "Método: `POST`.",
-            "Headers: `Content-Type: application/json`, `X-Conceito Fiscal-Signature: sha256=<hex>`.",
+            "Headers: `Content-Type: application/json`, `X-Conceito-Signature: t=<unix>,v1=<hex>`, `X-Conceito-Event-Id: <id>`, `X-Conceito-Event-Type: <evento>`.",
             "Corpo: envelope JSON com `id`, `type`, `environment`, `createdAt` e `data`.",
           ],
         },
@@ -2750,7 +2749,7 @@ const invoiceId = await emitirComRetry(pedido, \`pedido_\${pedido.externalId}_em
         { kind: "heading", level: 2, body: "Verificação de assinatura" },
         {
           kind: "text",
-          body: "A assinatura é HMAC-SHA256 do corpo JSON enviado, com o `secret` da configuração, em hexadecimal. Verifique os bytes brutos do corpo recebido — não faça parse e stringify antes de verificar.",
+          body: "A assinatura é HMAC-SHA256 da string `<t>.<rawBody>` (timestamp Unix + ponto + bytes brutos do corpo JSON) usando o `secret` da configuração, em hexadecimal. Verifique os bytes brutos recebidos — não faça parse e stringify antes — e rejeite timestamps fora da janela de tolerância (padrão: 300 segundos).",
         },
         {
           kind: "code",
@@ -2758,19 +2757,21 @@ const invoiceId = await emitirComRetry(pedido, \`pedido_\${pedido.externalId}_em
           language: "js",
           code: `import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export function verifyWebhook(rawBody, signatureHeader, secret) {
+export function verifyWebhookSignature(rawBody, signatureHeader, secret, toleranceSec = 300) {
   if (typeof signatureHeader !== 'string') return false;
-  const match = /^sha256=([a-f0-9]{64})$/.exec(signatureHeader);
-  if (!match) return false;
-  const received = Buffer.from(match[1], 'hex');
-  const expected = createHmac('sha256', secret).update(rawBody).digest();
-  return timingSafeEqual(received, expected);
+  const parts = Object.fromEntries(signatureHeader.split(',').map((p) => p.split('=')));
+  const timestamp = Number(parts.t);
+  if (!Number.isFinite(timestamp) || !/^[a-f0-9]{64}$/.test(parts.v1 ?? '')) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > toleranceSec) return false;
+  const payload = Buffer.concat([Buffer.from(\`\${parts.t}.\`), Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(rawBody)]);
+  const expected = createHmac('sha256', secret).update(payload).digest();
+  return timingSafeEqual(Buffer.from(parts.v1, 'hex'), expected);
 }`,
         },
         {
           kind: "callout",
           tone: "warn",
-          body: "Compare em tempo constante (`timingSafeEqual`) e sempre sobre os bytes brutos do corpo. A assinatura atual não inclui um timestamp separado de verificação — deduplicação por evento é necessária no receptor.",
+          body: "Compare em tempo constante (`timingSafeEqual`), valide a tolerância do timestamp e deduplique usando `X-Conceito-Event-Id` (ou `id` do envelope).",
         },
         { kind: "heading", level: 2, body: "Repetição e idempotência" },
         {
@@ -3099,7 +3100,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "Ao aprovar, você escolhe o ambiente da conexão: `test` (notas sem valor fiscal) ou `live` (notas reais, com consumo de créditos). Cada conexão fica em um ambiente; para trocar, reconecte o agente. Comece pelo teste."
+          "body": "O endpoint `/mcp` aceita OAuth 2.1 + PKCE no navegador e também autenticação direta por API key via `X-API-Key` ou `Authorization: Bearer <api_key>` (respeitando os escopos granulares da chave por ferramenta). Ao aprovar via OAuth, você escolhe o ambiente (`test` ou `live`). Comece pelo teste."
         },
         {
           "kind": "heading",
@@ -3424,16 +3425,16 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "heading",
           "level": 2,
-          "body": "Prévia e confirmação nas ações grandes"
+          "body": "Prévia e confirmação em 2 fases (`confirmation_token`)"
         },
         {
           "kind": "text",
-          "body": "Sete ferramentas fazem algo grande ou sem volta, então pedem confirmação em dois passos: `import_emit`, `nfse_issue_batch`, `nfse_cancel` (também com `type` `nfe` e `nfce`), `nfse_substitute`, `nfe_inutilize`, `customer_delete` e `credits_purchase`. Chamadas sem `confirm: true` não mudam nada e respondem `{ status: \"preview\", done: false, message, preview }`: o que aconteceria (a nota, o valor, a quantidade de linhas, as empresas, se algum e-mail sai). O agente mostra para você e só chama de novo com `confirm: true` depois que você concordar. A emissão de uma nota só (`nfse_issue`) continua direta."
+          "body": "`nfse_issue` e `nfse_cancel` operam em duas fases para evitar emissões ou cancelamentos acidentais por agentes de IA: na 1ª chamada (sem `confirmation_token`), validam os dados (tomador, serviço, alíquota/ISS, município), calculam os valores e devolvem uma prévia legível junto com um `confirmation_token` de uso único (validade de 10 minutos, amarrado à empresa, à chave/usuário e ao hash exato do payload). O agente deve mostrar a prévia ao humano e só chamar novamente com o mesmo payload + `confirmation_token` após aprovação explícita (o token também atua como `Idempotency-Key`, evitando duplicidade). Para obter apenas a prévia sem gerar token, envie `dry_run: true`. Outras ações grandes (`import_emit`, `nfse_issue_batch`, `nfse_substitute`, `nfe_inutilize`, `customer_delete`, `credits_purchase`) exigem `confirm: true` na 2ª chamada."
         },
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "Mudança que quebra clientes MCP que chamam essas ferramentas direto: sem `confirm: true` a chamada agora devolve a prévia e não faz nada. Acrescente `confirm: true` depois que a pessoa concordar."
+          "body": "Se o payload mudar entre a prévia e a 2ª chamada de `nfse_issue` ou `nfse_cancel`, ou se o `confirmation_token` expirar ou já tiver sido usado, o servidor recusa a execução."
         },
         {
           "kind": "text",

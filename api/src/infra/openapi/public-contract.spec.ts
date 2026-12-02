@@ -64,14 +64,19 @@ function refs(node: unknown, found: string[] = []): string[] {
 
 describe('public OpenAPI contract', () => {
   it('describes the API and where it lives', () => {
-    expect(document.openapi).toMatch(/^3\.0\./);
-    expect(document.info.title).toBe('Corvo API');
-    expect(document.servers[0].url).toBe('https://api.corvo.tech/v1');
+    expect(document.openapi).toMatch(/^3\.1\./);
+    expect(document.info.title).toBe('Conceito Fiscal API');
+    expect(document.servers[0].url).toBe('https://api.SEU-DOMINIO/v1');
     expect(document.components.securitySchemes.ApiKeyAuth).toMatchObject({
       type: 'apiKey',
       in: 'header',
       name: 'x-api-key',
     });
+    expect(document.components.securitySchemes.McpBearerAuth).toMatchObject({
+      type: 'http',
+      scheme: 'bearer',
+    });
+    expect(document.webhooks).toHaveProperty(['nfse.invoice.authorized']);
   });
 
   it('contains the operations the SDKs call', () => {

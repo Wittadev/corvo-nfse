@@ -2,8 +2,8 @@
 
 `openapi.json` (and the same document as `openapi.yaml`) is the contract of the **public API**: the routes a customer calls with an API key. The SDK repositories (`corvo-nfse-node`, `-python`, `-php`, `-ruby`, `-java`, `-dotnet`, `-go`, `-elixir`, `-rust`) are updated from it.
 
-- Download: <https://corvo.tech/openapi.json> (same file as `docs/openapi/openapi.json`).
-- Production base URL: `https://api.corvo.tech/v1`. A self-hosted instance uses its own address (`PUBLIC_API_URL`, path `/v1`).
+- Download: <https://SEU-DOMINIO/openapi.json> (same file as `docs/openapi/openapi.json`).
+- Production base URL: `https://api.SEU-DOMINIO/v1` (replace `SEU-DOMINIO` with your deployment domain). A self-hosted instance uses its own address (`PUBLIC_API_URL`, path `/v1`).
 - Version of the contract: `0.4.0`. What changed since the SDKs' `0.2.0` is in [CHANGELOG.md](./CHANGELOG.md), with the breaking changes first.
 
 ## How to use it
@@ -193,7 +193,7 @@ Where each part lives:
 | `integrationOperations_listPending` | GET | `/integrations/operations` | 0.3.0 | Sales of all connections that wait for you to complete them |
 | `integrationOperations_resolve` | POST | `/integrations/operations/{id}/resolve` | 0.3.0 | Complete the data of a sale (customer, service) and issue its invoice |
 | `integrationOperations_retry` | POST | `/integrations/operations/{id}/retry` | 0.3.0 | Try to issue the invoice of an operation again |
-| `integrations_listProviders` | GET | `/integrations/providers` | 0.3.0 | List the payment platforms Corvo can connect to |
+| `integrations_listProviders` | GET | `/integrations/providers` | 0.3.0 | List the payment platforms Conceito Fiscal can connect to |
 | **NF-e** | | | | |
 | `companies_getNfeSettings` | GET | `/companies/{id}/nfe-settings` | 0.4.0 | Get the NF-e settings of the company |
 | `companies_updateNfeSettings` | PUT | `/companies/{id}/nfe-settings` | 0.4.0 | Set the NF-e settings of the company |

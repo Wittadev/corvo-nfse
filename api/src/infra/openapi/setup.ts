@@ -13,10 +13,34 @@ export function createOpenApiDocument(
   const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
-      .setTitle('Corvo API')
+      .setTitle('Conceito Fiscal API')
+      .setDescription(
+        'API REST e servidor MCP para emissão de NFS-e, NF-e e NFC-e (Conceito Tecnologia).',
+      )
       .setVersion(version)
-      .addApiKey({ type: 'apiKey', in: 'header', name: 'x-api-key' })
-      .addCookieAuth('corvo_session')
+      .addServer(
+        'https://api.SEU-DOMINIO/v1',
+        'Substitua pelo domínio oficial da instalação',
+      )
+      .addApiKey(
+        {
+          type: 'apiKey',
+          in: 'header',
+          name: 'x-api-key',
+          description:
+            'Chave de API com escopos granulares (nfse:ler, nfse:emitir, nfse:cancelar, clientes:ler, clientes:escrever, webhooks:gerenciar).',
+        },
+        'ApiKeyAuth',
+      )
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          description: 'OAuth MCP ou API key via Bearer para /mcp.',
+        },
+        'McpBearerAuth',
+      )
+      .addCookieAuth('conceito_session')
       .build(),
     {
       extraModels: [

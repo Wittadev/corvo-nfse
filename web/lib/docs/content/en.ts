@@ -186,7 +186,7 @@ const enWithRetiredCredits: DocsTree = {
           rows: [
             ["`X-API-Key`", "Required for key authentication."],
             ["`Content-Type: application/json`", "JSON bodies."],
-            ["`Idempotency-Key`", "Optional on issuance and email requests; recommended for safe retries of those operations."],
+            ["`Idempotency-Key`", "Supported on issuance, cancellation, substitution and email requests; reusing a key with a different payload returns `409`/`422`."],
           ],
         },
         {
@@ -212,17 +212,20 @@ const enWithRetiredCredits: DocsTree = {
         { kind: "heading", level: 2, body: "Scopes" },
         {
           kind: "table",
-          head: ["Code used in this reference", "Scope"],
+          head: ["Scope", "Legacy alias", "What it allows"],
           rows: [
-            ["F", "`full_access`"],
-            ["I", "`invoices_issue`"],
-            ["V", "`invoices_view`"],
-            ["RW", "`invoices_read_write`"],
+            ["`nfse:ler`", "`invoices_view`", "Read invoices, PDF/XML, events, tax calculation and companies."],
+            ["`nfse:emitir`", "`invoices_issue`", "Issue, substitute and resend invoice emails."],
+            ["`nfse:cancelar`", "—", "Cancel invoices."],
+            ["`clientes:ler`", "—", "List and read saved customers."],
+            ["`clientes:escrever`", "—", "Update and delete saved customers."],
+            ["`webhooks:gerenciar`", "—", "Create, list, test, retry and delete webhooks."],
+            ["`full_access`", "`invoices_read_write` (partial)", "Full access to API-key-enabled routes."],
           ],
         },
         {
           kind: "text",
-          body: "F accepts every operation listed. I allows issuing and requesting email. V allows fetching invoices, documents, events and download URLs. RW combines invoice issuance and fetching, company fetching, certificate listing, and fetching of webhooks/deliveries/statistics. RW does not allow modifying companies, certificates, webhooks, credits or plans. Even F only reaches API-key-enabled routes; scope permissions do not open other routes.",
+          body: "A key can combine multiple granular scopes (e.g. `nfse:ler` + `nfse:emitir`). Legacy scopes are translated automatically. Missing scopes return `403` `{\"error\":\"insufficient_scope\",\"required\":\"<scope>\"}`.",
         },
         { kind: "heading", level: 2, body: "Example" },
         {
@@ -2716,7 +2719,7 @@ async function issueWithRetry(buildBody, attempts = 3) {
           kind: "list",
           items: [
             "Method: `POST`.",
-            "Headers: `Content-Type: application/json`, `X-Conceito Fiscal-Signature: sha256=<hex>`.",
+            "Headers: `Content-Type: application/json`, `X-Conceito-Signature: t=<unix>,v1=<hex>`, `X-Conceito-Event-Id: <id>`, `X-Conceito-Event-Type: <event>`.",
             "Body: a JSON envelope with `id`, `type`, `environment`, `createdAt` and `data`.",
           ],
         },
@@ -2774,7 +2777,7 @@ async function issueWithRetry(buildBody, attempts = 3) {
         { kind: "heading", level: 2, body: "Signature verification" },
         {
           kind: "text",
-          body: "The signature is the HMAC-SHA256 of the sent JSON body with the configuration's `secret`, in hex. Verify the raw received body bytes — do not parse and stringify before verifying.",
+          body: "The signature is the HMAC-SHA256 of `<t>.<rawBody>` (Unix timestamp + dot + raw JSON body bytes) with the configuration's `secret`, in hex. Verify the raw received body bytes — do not parse and stringify before verifying — and reject timestamps outside your tolerance window (default: 300 seconds).",
         },
         {
           kind: "code",
@@ -2782,19 +2785,21 @@ async function issueWithRetry(buildBody, attempts = 3) {
           language: "js",
           code: `import { createHmac, timingSafeEqual } from "node:crypto";
 
-export function verifyWebhook(rawBody, signatureHeader, secret) {
+export function verifyWebhookSignature(rawBody, signatureHeader, secret, toleranceSec = 300) {
   if (typeof signatureHeader !== "string") return false;
-  const match = /^sha256=([a-f0-9]{64})$/.exec(signatureHeader);
-  if (!match) return false;
-  const received = Buffer.from(match[1], "hex");
-  const expected = createHmac("sha256", secret).update(rawBody).digest();
-  return timingSafeEqual(received, expected);
+  const parts = Object.fromEntries(signatureHeader.split(",").map((p) => p.split("=")));
+  const timestamp = Number(parts.t);
+  if (!Number.isFinite(timestamp) || !/^[a-f0-9]{64}$/.test(parts.v1 ?? "")) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > toleranceSec) return false;
+  const payload = Buffer.concat([Buffer.from(\`\${parts.t}.\`), Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(rawBody)]);
+  const expected = createHmac("sha256", secret).update(payload).digest();
+  return timingSafeEqual(Buffer.from(parts.v1, "hex"), expected);
 }`,
         },
         {
           kind: "callout",
           tone: "warn",
-          body: "Always compare in constant time (`timingSafeEqual`) and verify against the raw body bytes.",
+          body: "Always compare in constant time (`timingSafeEqual`), check the timestamp tolerance window and deduplicate by `X-Conceito-Event-Id` (or the envelope `id`).",
         },
         { kind: "heading", level: 2, body: "Retries and delivery semantics" },
         {
@@ -3122,7 +3127,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "When you approve, you choose the connection environment: `test` (invoices with no fiscal value) or `live` (real invoices, using credits). Each connection stays in one environment; to switch, reconnect the agent. Start with test."
+          "body": "The `/mcp` endpoint accepts OAuth 2.1 + PKCE in the browser as well as direct API key authentication via `X-API-Key` or `Authorization: Bearer <api_key>` (enforcing the key's granular scopes per tool). When approving via OAuth, you choose the environment (`test` or `live`). Start with test."
         },
         {
           "kind": "heading",
@@ -3427,16 +3432,16 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "heading",
           "level": 2,
-          "body": "Preview and confirm for big actions"
+          "body": "Two-phase preview and confirmation (`confirmation_token`)"
         },
         {
           "kind": "text",
-          "body": "Seven tools do something big or irreversible, so they ask for a confirmation in two steps: `import_emit`, `nfse_issue_batch`, `nfse_cancel` (also for `type` `nfe` and `nfce`), `nfse_substitute`, `nfe_inutilize`, `customer_delete` and `credits_purchase`. Called without `confirm: true` they change nothing and answer `{ status: \"preview\", done: false, message, preview }`: what would happen (the note, the amount, the quantity of rows, the companies, whether e-mails go out). The agent shows it to you and only calls again with `confirm: true` after you agree. A single `nfse_issue` stays direct."
+          "body": "`nfse_issue` and `nfse_cancel` operate in two phases so AI agents never issue or cancel accidentally: on the 1st call (without `confirmation_token`), they validate inputs (customer, service, tax rate/ISS, municipality), compute amounts and return a human-readable preview alongside a single-use `confirmation_token` (10-minute TTL, bound to the company, key/user and exact payload hash). The agent must present the preview to the human and only call again with the exact same payload + `confirmation_token` after explicit approval (the token also acts as `Idempotency-Key`, preventing duplicates). Pass `dry_run: true` for a preview without generating a token. Other high-impact tools (`import_emit`, `nfse_issue_batch`, `nfse_substitute`, `nfe_inutilize`, `customer_delete`, `credits_purchase`) require `confirm: true` on the 2nd call."
         },
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "Breaking change for MCP clients that call these tools directly: without `confirm: true` the call now returns the preview and does nothing. Add `confirm: true` after the person agrees."
+          "body": "If the payload changes between the preview and the 2nd call of `nfse_issue` or `nfse_cancel`, or if the `confirmation_token` has expired or already been used, the server rejects the request."
         },
         {
           "kind": "text",
