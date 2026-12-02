@@ -1,0 +1,43 @@
+{
+  "name": "Conceito Fiscal - Emitir NFS-e",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Executar Manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.SEU-DOMINIO/v1/invoices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.CONCEITO_API_KEY }}" },
+            { "name": "Idempotency-Key", "value": "={{ 'n8n-' + $execution.id }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"companyTaxId\": \"11222333000181\",\n  \"amount\": 150.0,\n  \"competenceDate\": \"2026-12-02\",\n  \"service\": {\n    \"code\": \"100901\",\n    \"description\": \"Consultoria em tecnologia\"\n  },\n  \"customer\": {\n    \"taxId\": \"12345678909\",\n    \"name\": \"Maria Souza\",\n    \"email\": \"maria@exemplo.com.br\"\n  }\n}",
+        "options": {}
+      },
+      "id": "emit-invoice",
+      "name": "Emitir NFS-e (Conceito Fiscal)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Executar Manualmente": {
+      "main": [[{ "node": "Emitir NFS-e (Conceito Fiscal)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

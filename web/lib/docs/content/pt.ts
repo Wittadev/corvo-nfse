@@ -3100,7 +3100,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "O endpoint `/mcp` aceita OAuth 2.1 + PKCE no navegador e também autenticação direta por API key via `X-API-Key` ou `Authorization: Bearer <api_key>` (respeitando os escopos granulares da chave por ferramenta). Ao aprovar via OAuth, você escolhe o ambiente (`test` ou `live`). Comece pelo teste."
+          "body": "O endpoint `/mcp` aceita OAuth 2.1 + PKCE no navegador e também autenticação direta por API key via `X-API-Key` ou `Authorization: Bearer <api_key>` (respeitando os escopos granulares da chave por ferramenta). Ao aprovar via OAuth, você escolhe o ambiente (`test` ou `live`). Comece pelo teste. Veja exemplos prontos (Claude Desktop, Cursor, OpenAI/Anthropic tool calling, n8n e receptores de webhook) em `examples/README.md`."
         },
         {
           "kind": "heading",

@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "typeRoots": ["../api/node_modules/@types"],
+    "paths": {
+      "express": ["../api/node_modules/@types/express"]
+    }
+  },
+  "include": ["tool-calling/**/*.ts", "webhook-receivers/node/**/*.ts"]
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "conceito-fiscal": {
+      "url": "https://api.SEU-DOMINIO/mcp",
+      "headers": {
+        "X-API-Key": "cf_live_SUA_CHAVE"
+      }
+    }
+  }
+}

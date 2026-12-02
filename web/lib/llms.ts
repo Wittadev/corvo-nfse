@@ -43,7 +43,7 @@ Conceito Fiscal registers issuer companies, stores their A1 certificates, calcul
 - Idempotency & errors: send \`Idempotency-Key\` on \`POST /v1/invoices\`, \`POST /v1/invoices/:id/cancel\`, \`POST /v1/invoices/:id/substitute\` and \`POST /v1/invoices/:id/email\`. Reusing a key with a different payload returns \`409\`/\`422\`. Standard error codes: \`400\`, \`401\`, \`403\` (\`insufficient_scope\`), \`409\`, \`422\`, \`429\` (with \`Retry-After\`). Default rate limits: 300 req/min per API key/session (10 req/min on \`/v1/invoices/batches\`).
 - Tax regimes: MEI and Simples Nacional only (\`taxRegime\` \`MEI\` or \`Simples Nacional\`; others return \`422 ERROR_TAX_REGIME_NOT_SUPPORTED\`). \`POST /v1/invoices/calculate\` previews taxes without consuming credits.
 - Saved customers: after an invoice with a customer is accepted, Conceito Fiscal keeps CPF/CNPJ, name and email. Manage via \`GET/PATCH/DELETE /v1/customers/:taxId\` or MCP \`customer_list\`, \`customer_update\`, \`customer_delete\`.
-- Pricing & OpenAPI: plans and public endpoints are described in \`/openapi.json\`.`;
+- Pricing & OpenAPI: plans and public endpoints are described in \`/openapi.json\`. Integration examples (MCP, OpenAI/Anthropic tool calling, n8n workflows, Node/Python/PHP webhook receivers) live in \`examples/\` (see \`examples/README.md\`).`;
 
 const ptIntro = (live: boolean) => `# Conceito Fiscal
 
@@ -61,7 +61,8 @@ O Conceito Fiscal cadastra empresas emissoras, guarda os certificados A1, calcul
 - Webhooks e verificação HMAC: as entregas enviam \`X-Conceito-Signature: t=<unix>,v1=<hex>\` (HMAC-SHA256 de \`<t>.<rawBody>\`), \`X-Conceito-Event-Id\` (para deduplicação) e \`X-Conceito-Event-Type\`. Valide em tempo constante respeitando janela de tolerância de timestamp (padrão 300s). Retentativas com backoff (60s, 160s, 15m, 30m).
 - Idempotência, erros e limites: envie \`Idempotency-Key\` em \`POST /v1/invoices\`, \`POST /v1/invoices/:id/cancel\`, \`POST /v1/invoices/:id/substitute\` e \`POST /v1/invoices/:id/email\`. Mesma chave com corpo diferente retorna \`409\`/\`422\`. Erros padronizados: \`400\`, \`401\`, \`403\` (\`insufficient_scope\`), \`409\`, \`422\`, \`429\` (com \`Retry-After\`). Limites padrão: 300 req/min por chave/sessão (10 req/min em \`/v1/invoices/batches\`).
 - Regimes: só MEI e Simples Nacional (\`422 ERROR_TAX_REGIME_NOT_SUPPORTED\` para outros). \`POST /v1/invoices/calculate\` simula tributos sem gastar crédito.
-- Clientes salvos: CPF/CNPJ, nome e e-mail ficam salvos após emissão aceita (\`GET/PATCH/DELETE /v1/customers/:taxId\`; MCP \`customer_list\`, \`customer_update\`, \`customer_delete\`).`;
+- Clientes salvos: CPF/CNPJ, nome e e-mail ficam salvos após emissão aceita (\`GET/PATCH/DELETE /v1/customers/:taxId\`; MCP \`customer_list\`, \`customer_update\`, \`customer_delete\`).
+- Exemplos prontos de integração (MCP Claude Desktop/Cursor, tool calling OpenAI/Anthropic, workflows n8n e receptores de webhook Node/Python/PHP): veja \`examples/README.md\` no repositório.`;
 
 interface Labels {
   docs: string;

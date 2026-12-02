@@ -1,0 +1,58 @@
+{
+  "name": "Conceito Fiscal - Webhook Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "conceito-fiscal-webhook",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Conceito Fiscal",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst secret = $env.CONCEITO_WEBHOOK_SECRET;\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sigHeader = headers['x-conceito-signature'] || headers['X-Conceito-Signature'] || '';\nconst rawBody = typeof item.binary?.data === 'string' ? item.binary.data : (item.json.rawBody || JSON.stringify(item.json.body || item.json));\n\nconst parts = Object.fromEntries(String(sigHeader).split(',').map((p) => p.split('=')));\nconst timestamp = Number(parts.t);\nconst v1 = (parts.v1 || '').toLowerCase();\nif (!secret || !Number.isInteger(timestamp) || !/^[0-9a-f]{64}$/.test(v1)) {\n  throw new Error('Assinatura X-Conceito-Signature inválida');\n}\nif (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) {\n  throw new Error('Timestamp do webhook fora da tolerância (300s)');\n}\nconst expected = crypto.createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');\nif (!crypto.timingSafeEqual(Buffer.from(v1, 'hex'), Buffer.from(expected, 'hex'))) {\n  throw new Error('Assinatura HMAC não confere');\n}\n\nconst payload = item.json.body || JSON.parse(rawBody);\nreturn [{ json: { eventId: headers['x-conceito-event-id'] || payload.id, eventType: headers['x-conceito-event-type'] || payload.type, payload } }];"
+      },
+      "id": "verify-hmac",
+      "name": "Verificar X-Conceito-Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.eventType }}",
+        "rules": {
+          "rules": [
+            { "value2": "nfse.invoice.authorized", "output": 0 },
+            { "value2": "nfse.invoice.rejected", "output": 1 },
+            { "value2": "nfse.invoice.cancelled", "output": 2 },
+            { "value2": "nfse.invoice.failed", "output": 3 }
+          ]
+        }
+      },
+      "id": "switch-event",
+      "name": "Ramificar por Tipo de Evento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Conceito Fiscal": {
+      "main": [[{ "node": "Verificar X-Conceito-Signature", "type": "main", "index": 0 }]]
+    },
+    "Verificar X-Conceito-Signature": {
+      "main": [[{ "node": "Ramificar por Tipo de Evento", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "conceito-fiscal": {
+      "url": "https://api.SEU-DOMINIO/mcp",
+      "headers": {
+        "Authorization": "Bearer cf_live_SUA_CHAVE"
+      }
+    }
+  }
+}
